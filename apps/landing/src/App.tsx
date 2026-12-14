@@ -283,7 +283,7 @@ export function App() {
         meshPoints={mesh.pointCount}
         faceLocked={mesh.metrics.aligned}
         ghost={
-          scanning && guideReady && stepId !== 'hair'
+          scanning && guideReady
             ? { guideId, pose: ghostPose, label: SCAN_STEPS[scan.stepIndex]?.label ?? '' }
             : null
         }
