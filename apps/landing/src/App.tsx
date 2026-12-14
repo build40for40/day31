@@ -62,7 +62,8 @@ const IS_DEV = import.meta.env.DEV;
 function getInitialMirrorState(): MirrorPreviewState {
   if (IS_DEV) return 'morning';
   const hour = new Date().getHours();
-  return hour >= 5 && hour < 17 ? 'morning' : 'night';
+  // Morning until 2pm, then the evening routine
+  return hour >= 4 && hour < 14 ? 'morning' : 'night';
 }
 
 export function App() {
@@ -240,6 +241,18 @@ export function App() {
   useEffect(() => {
     if (status === 'live' && !askedRef.current && !journey.answered && scan.phase === 'idle') openAsk();
   }, [status, journey.answered, scan.phase, openAsk]);
+  // The main button's check-in: camera, the question (first time), the scan,
+  // the plan, then the ritual. checkInRef is true while it's under way, and
+  // pendingScanRef waits for the camera to open before scanning.
+  const checkInRef = useRef(false);
+  const pendingScanRef = useRef(false);
+  useEffect(() => {
+    if (!pendingScanRef.current || status !== 'live' || scan.phase !== 'idle') return;
+    pendingScanRef.current = false;
+    if (journey.answered || askDone) runScan();
+    else if (!askedRef.current) openAsk();
+    // Otherwise the ask effect above has just opened the question
+  }, [status, scan.phase, journey.answered, askDone, runScan, openAsk]);
   // Read back what it understood, while the ask screen is up
   useEffect(() => {
     // Their own words first, so they know they've been heard, then the match
@@ -445,16 +458,61 @@ export function App() {
     };
   }, [mirrorState, allStepsDone]);
 
-  const handlePrimaryCta = useCallback(() => {
-    if (mirrorState === 'pre-setup') {
-      setJourneyView('picker');
+  // The routine follows the mirror's time of day (dev starts on the morning preset)
+  useEffect(() => {
+    setPeriod(mirrorState === 'night' ? 'evening' : 'morning');
+    // Only on load: the dev switcher sets both itself
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const beginRitual = useCallback(() => {
+    if (steps.length === 0) {
+      // A plan with nothing for this time of day: say so instead of an empty card
+      showToast(period === 'morning' ? 'Nothing on your morning list today' : 'Nothing on your evening list tonight');
       return;
     }
     const firstIncomplete = steps.findIndex((s) => !s.done);
     setActiveStepIndex(firstIncomplete === -1 ? 0 : firstIncomplete);
     setPhotoPromptOpen(false);
     setRitualActive(true);
-  }, [mirrorState, steps]);
+  }, [steps, period, showToast]);
+
+  // End of the check-in (plan closed or started): on to the ritual
+  const finishCheckIn = useCallback(() => {
+    setJourneyView('none');
+    if (!checkInRef.current) return;
+    checkInRef.current = false;
+    beginRitual();
+  }, [beginRitual]);
+
+  // Camera refused: no scan today, so the ritual goes ahead without it
+  useEffect(() => {
+    if (!pendingScanRef.current || (status !== 'denied' && status !== 'unsupported')) return;
+    pendingScanRef.current = false;
+    checkInRef.current = false;
+    beginRitual();
+  }, [status, beginRitual]);
+
+  const handlePrimaryCta = useCallback(() => {
+    if (mirrorState === 'pre-setup') {
+      setJourneyView('picker');
+      return;
+    }
+    // Scanned already this visit, ritual done, or no camera to scan with:
+    // straight to the steps
+    const noCamera = status === 'unsupported' || status === 'denied';
+    if (scanPhoto !== null || allStepsDone || noCamera) {
+      beginRitual();
+      return;
+    }
+    checkInRef.current = true;
+    if (status === 'live') {
+      startScan();
+      return;
+    }
+    pendingScanRef.current = true;
+    void enableCamera();
+  }, [mirrorState, status, scanPhoto, allStepsDone, beginRitual, startScan, enableCamera]);
 
   const handleCompleteCurrentStep = useCallback(() => {
     const current = steps[activeStepIndex];
@@ -680,8 +738,12 @@ export function App() {
           }}
           onClose={() => {
             // Closing the question counts as "not now": don't ask again this visit
-            if (journeyView === 'ask') setAskDone(true);
-            setJourneyView('none');
+            if (journeyView === 'ask') {
+              setAskDone(true);
+              setJourneyView('none');
+            } else {
+              finishCheckIn();
+            }
           }}
           freeText={{
             text: freeText.text,
@@ -714,7 +776,8 @@ export function App() {
           }
           afterPicture={<AfterPicture plan={journey.plan} photo={scanPhoto} />}
           onEdit={() => setJourneyView('picker')}
-          onClose={() => setJourneyView('none')}
+          onClose={finishCheckIn}
+          onStart={checkInRef.current ? finishCheckIn : undefined}
         />
       )}
 

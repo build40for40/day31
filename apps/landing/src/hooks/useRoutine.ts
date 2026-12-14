@@ -29,7 +29,8 @@ function todayKey(): string {
 
 function getInitialPeriod(): RitualPeriod {
   const hour = new Date().getHours();
-  return hour >= 5 && hour < 17 ? 'morning' : 'evening';
+  // Same split as the mirror's main button: morning until 2pm
+  return hour >= 4 && hour < 14 ? 'morning' : 'evening';
 }
 
 /** Ticks are for today only: a stored set from another day is dropped. */
