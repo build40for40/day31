@@ -31,6 +31,7 @@ import { ASK_SPOKEN } from './lib/concerns/copy';
 import { DEFAULT_GUIDE_ID, GUIDES, ROOM_LIGHT_BIAS, type GuidePose } from './lib/guides';
 import { addDays, getDayRecord, toDateKey } from './lib/mirror/demoHistory';
 import { MemoryClient } from './lib/memory/client';
+import { wipeEverything } from './lib/memory/wipe';
 import { CORRECTIONS, DONE_LINE, PRAISE, RETRY_LINES, SKIP_HINT_LINE, STEP_LINES } from './lib/scan/voiceLines';
 import { HINT_COPY, NO_FACE, inOvalForTurn } from './lib/vision/alignment';
 import { nearestByIta } from './lib/vision/skinTone';
@@ -633,6 +634,11 @@ export function App() {
         onStartScan={startScan}
         onOpenPlan={() => setJourneyView('picker')}
         onOpenMemory={() => setMemoryOpen(true)}
+        onWipeEverything={async () => {
+          await wipeEverything(memoryClient);
+          // Back to a first visit: fresh state everywhere, simplest by reload
+          window.location.reload();
+        }}
         authStatus={auth.status}
         authUser={auth.user}
         authBusy={auth.busy}

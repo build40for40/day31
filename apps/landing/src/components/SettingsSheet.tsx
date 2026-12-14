@@ -3,6 +3,8 @@ import {
   type AuthStatus,
   type AuthUser,
 } from '../hooks/useAuth';
+import { useEffect, useState } from 'react';
+
 import type { CameraStatus } from '../hooks/useMirrorCamera';
 
 interface SettingsSheetProps {
@@ -24,6 +26,8 @@ interface SettingsSheetProps {
   authError: string | null;
   onSignIn: () => void;
   onSignOut: () => void;
+  /** Clears everything the mirror has saved and starts again from a first visit. */
+  onWipeEverything: () => Promise<void>;
 }
 
 /**
@@ -50,7 +54,20 @@ export function SettingsSheet({
   authError,
   onSignIn,
   onSignOut,
+  onWipeEverything,
 }: SettingsSheetProps) {
+  // Two taps: the first arms it for a few seconds, the second wipes
+  const [wipeArmed, setWipeArmed] = useState(false);
+  const [wiping, setWiping] = useState(false);
+  useEffect(() => {
+    if (!wipeArmed) return;
+    const t = window.setTimeout(() => setWipeArmed(false), 4000);
+    return () => window.clearTimeout(t);
+  }, [wipeArmed]);
+  useEffect(() => {
+    if (!open) setWipeArmed(false);
+  }, [open]);
+
   if (!open) return null;
 
   const isLive = cameraStatus === 'live';
@@ -174,6 +191,34 @@ export function SettingsSheet({
           {authError && (
             <p className="settings-sheet__error" role="status">
               {authError}
+            </p>
+          )}
+        </div>
+
+        <div className="settings-sheet__divider" />
+
+        <div className="settings-sheet__group">
+          <button
+            type="button"
+            className={`settings-row settings-row--danger ${wipeArmed ? 'is-armed' : ''}`}
+            disabled={wiping}
+            onClick={() => {
+              if (!wipeArmed) {
+                setWipeArmed(true);
+                return;
+              }
+              setWiping(true);
+              void onWipeEverything();
+            }}
+          >
+            <span className="settings-row__label">{wipeArmed ? 'Tap again to wipe' : 'Wipe everything'}</span>
+            <span className="settings-row__value">
+              {wiping ? 'Wiping…' : wipeArmed ? 'Sure?' : authStatus === 'signed-in' ? 'Here and saved' : 'This browser'}
+            </span>
+          </button>
+          {wipeArmed && (
+            <p className="settings-sheet__note" role="status">
+              Clears your concerns, scans, routine ticks, journal and photos{authStatus === 'signed-in' ? ', here and on the server' : ''}, then starts fresh. You stay signed in.
             </p>
           )}
         </div>
