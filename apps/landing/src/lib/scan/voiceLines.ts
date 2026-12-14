@@ -2,13 +2,12 @@ import type { ScanStep } from '../../hooks/useGuidedScan';
 
 /** What the mirror says out loud at each step. Warm, short, no dashes. */
 export const STEP_LINES: Record<ScanStep['id'], string> = {
-  straight: "Let's begin. Look straight at me and pop your face inside the oval.",
+  straight: "Let's begin. If your hair covers your face, tie it back. Then look straight at me and pop your face inside the oval.",
   left: 'Now turn your head slowly to your left, like your guide.',
   right: 'Now slowly over to your right.',
   up: 'Chin up a touch.',
   down: "Now chin down, like you're reading a good book.",
-  hair: 'Pull your hair back off your face for me.',
-  still: 'Perfect. Hold still for three quick snaps.',
+  still: 'Now hold still for three quick snaps.',
 };
 
 /** Said only when face tracking actually saw the last turn. */

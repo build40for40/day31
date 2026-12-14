@@ -14,18 +14,17 @@ import { NO_FACE, poseReached, type AlignmentMetrics, type TurnPose } from '../l
 export type ScanPhase = 'idle' | 'aligning' | 'capturing' | 'done' | 'error';
 
 export interface ScanStep {
-  id: 'straight' | TurnPose | 'hair' | 'still';
+  id: 'straight' | TurnPose | 'still';
   label: string;
   hint: string;
 }
 
 export const SCAN_STEPS: readonly ScanStep[] = [
-  { id: 'straight', label: 'Look straight ahead', hint: 'Pop your face inside the oval, chin level.' },
+  { id: 'straight', label: 'Look straight ahead', hint: 'Hair off your face, then pop it inside the oval, chin level.' },
   { id: 'left', label: 'Turn to your left', hint: 'Gently, like you’re checking your profile.' },
   { id: 'right', label: 'Now to your right', hint: 'Slow and easy, follow your guide.' },
   { id: 'up', label: 'Chin up a touch', hint: 'Eyes to the ceiling for a second.' },
   { id: 'down', label: 'Chin down', hint: 'Like you’re reading a good book.' },
-  { id: 'hair', label: 'Pull your hair back', hint: 'So we can see your whole face, forehead included.' },
   { id: 'still', label: 'Hold still', hint: 'Three quick snaps, then you can relax.' },
 ];
 
@@ -97,7 +96,6 @@ const STEP_MS: Record<ScanStep['id'], number> = {
   right: 1800,
   up: 1600,
   down: 1600,
-  hair: 2600,
   still: 0,
 };
 /** With the mesh: hold a turn this long before snapping it, or give up after the timeout. */
@@ -238,7 +236,7 @@ export function useGuidedScan({
         }
         if (!held && !meshOn() && !halt()) await waitTimed(STEP_MS.straight, stale, progress);
         baseline = metrics();
-      } else if (step.id === 'hair' || step.id === 'still') {
+      } else if (step.id === 'still') {
         await waitTimed(STEP_MS[step.id], stale, progress);
       } else {
         const pose = step.id;
