@@ -64,6 +64,10 @@ export interface InvariantReport {
   medianChromaDelta: number;
   /** Biggest landmark move as a share of face width, or null when the after landmarks were not given. */
   maxLandmarkShift: number | null;
+  /** Lab L of the median under eye pixel, after minus before. Must be a real lift, never a fall. */
+  underEyeLDelta: number;
+  /** Share of under eye pixels that got visibly darker. Must be close to zero. */
+  underEyeDarkerShare: number;
   /** Largest per pixel colour change (Lab distance) inside the face. */
   maxPixelDeltaE: number;
   /** Pixels outside the face area that changed. Must be zero. */

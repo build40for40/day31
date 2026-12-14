@@ -18,6 +18,12 @@ export const LIMITS = {
   maxLandmarkShift: 0.01,
   /** No single pixel in the face may change more than this (Lab distance). */
   maxPixelDeltaE: 9,
+  /** The median under eye pixel must get at least this much lighter, or there is nothing honest to show. */
+  minUnderEyeLift: 0.4,
+  /** A pixel under the eye that loses more than this much L counts as darker. */
+  darkerBy: 1,
+  /** At most this share of under eye pixels may be darker. */
+  maxUnderEyeDarkerShare: 0.01,
 } as const;
 
 /**
@@ -46,6 +52,21 @@ export function checkInvariants(
   if (medianLDelta > LIMITS.maxMedianLRise) failures.push(`skin tone got lighter (L +${medianLDelta.toFixed(2)})`);
   if (medianLDelta < -LIMITS.maxMedianLFall) failures.push(`skin tone got darker (L ${medianLDelta.toFixed(2)})`);
   if (medianChromaDelta > LIMITS.maxMedianChroma) failures.push(`skin colour shifted (${medianChromaDelta.toFixed(2)})`);
+
+  // The one thing this picture is for: the under eyes must get lighter, never darker
+  const under = regions.masks.underEyes;
+  const underL = (plane: Float32Array) => maskedMedian(plane, under);
+  const underEyeLDelta = underL(b.L) - underL(a.L);
+  let underN = 0;
+  let underDarker = 0;
+  for (let i = 0; i < under.length; i += 1) {
+    if (under[i] < 0.5) continue;
+    underN += 1;
+    if (b.L[i] < a.L[i] - LIMITS.darkerBy) underDarker += 1;
+  }
+  const underEyeDarkerShare = underN > 0 ? underDarker / underN : 0;
+  if (underEyeLDelta < LIMITS.minUnderEyeLift) failures.push(`the under eyes did not get lighter (L ${underEyeLDelta.toFixed(2)})`);
+  if (underEyeDarkerShare > LIMITS.maxUnderEyeDarkerShare) failures.push('some of the under eye got darker');
 
   let maxPixelDeltaE = 0;
   let changedOutsideFace = 0;
@@ -89,6 +110,8 @@ export function checkInvariants(
     medianLDelta,
     medianChromaDelta,
     maxLandmarkShift,
+    underEyeLDelta,
+    underEyeDarkerShare,
     maxPixelDeltaE,
     changedOutsideFace,
     failures,

@@ -27,7 +27,7 @@ const REFUSALS = {
   medical:
     'This one is best looked at by a GP or dermatologist, so we do not show a picture for it.',
   'no-face': 'We could not find your face map, so there is no picture this time.',
-  'invariant-failed': 'The picture did not look enough like you, so we are not showing it.',
+  'invariant-failed': 'We could not make a picture that helps here, so we are not showing one. Your plan is exactly the same.',
   'nothing-renderable': 'Nothing in this plan is something a picture can show honestly, so there is no picture.',
 } as const;
 
@@ -62,12 +62,16 @@ export function renderAfterPicture(input: RenderInput): AfterResult {
     if (hit) EFFECTS[concern](ctx, hit.strength);
   }
 
-  // Never lighter overall: take back any rise in the median skin brightness
+  // The under eyes only ever get lighter: whatever an effect did, never below the original
+  const under = regions.masks.underEyes;
+  for (let i = 0; i < under.length; i += 1) if (under[i] > 0 && out.L[i] < src.L[i]) out.L[i] = src.L[i];
+
+  // Never lighter overall: take back any rise in the median skin brightness, but not from the under eyes
   const skin = regions.masks.skin;
   const rise = maskedMedian(out.L, skin) - skinMedian.L;
   if (rise > LIMITS.maxMedianLRise * 0.4) {
     const take = rise - LIMITS.maxMedianLRise * 0.4;
-    for (let i = 0; i < skin.length; i += 1) out.L[i] -= skin[i] * take;
+    for (let i = 0; i < skin.length; i += 1) out.L[i] -= skin[i] * (1 - under[i]) * take;
   }
 
   // Write back, touching only pixels inside the face box that actually changed

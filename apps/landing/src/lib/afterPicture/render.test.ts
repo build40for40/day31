@@ -197,3 +197,36 @@ describe('the invariant checker itself', () => {
     expect(rep.failures.join(' ')).toContain('skin colour shifted');
   });
 });
+
+describe('the under eyes never get darker', () => {
+  for (const tone of Object.keys(SKIN_TONES) as (keyof typeof SKIN_TONES)[]) {
+    it(`${tone} skin: no under eye pixel is darker than before, and the median is lighter`, () => {
+      const before = painted(tone);
+      const r = rendered(render(before, ['dark-circles'], 2));
+      const a = toLab(before.data, TEST_W, TEST_H);
+      const b = toLab(r.image.data, TEST_W, TEST_H);
+      const under = regions.masks.underEyes;
+      for (let i = 0; i < under.length; i += 1) if (under[i] >= 0.5) expect(b.L[i]).toBeGreaterThanOrEqual(a.L[i] - LIMITS.darkerBy);
+      expect(r.invariants.underEyeLDelta).toBeGreaterThanOrEqual(LIMITS.minUnderEyeLift);
+      expect(r.invariants.underEyeDarkerShare).toBeLessThanOrEqual(LIMITS.maxUnderEyeDarkerShare);
+    });
+  }
+
+  it('refuses, with no image, when there is no shadow to lift (a plain face)', () => {
+    const r = render(syntheticPortrait(SKIN_TONES.medium), ['dark-circles'], 2);
+    expect(r.status).toBe('refused');
+    expect(r).not.toHaveProperty('image');
+  });
+
+  it('the invariant checker rejects an after picture whose under eyes are darker', () => {
+    const before = painted('medium');
+    const darker = new Uint8ClampedArray(before.data);
+    const lab = toLab(before.data, TEST_W, TEST_H);
+    for (let i = 0; i < lab.L.length; i += 1) {
+      if (regions.masks.underEyes[i] > 0.5) darker.set(labToRgb(lab.L[i] - 4, lab.a[i], lab.b[i]), i * 4);
+    }
+    const rep = checkInvariants(before, { ...before, data: darker }, regions, PORTRAIT_LANDMARKS);
+    expect(rep.ok).toBe(false);
+    expect(rep.failures.join(' ')).toContain('under eye');
+  });
+});
