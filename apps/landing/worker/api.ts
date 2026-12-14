@@ -12,6 +12,7 @@ import {
 import { handleConcernsMap, isConcernsRoute } from './concerns/map';
 import { handlePlan, isPlanRoute } from './plan/plan';
 import { handleMemoryRequest, isMemoryRoute } from './memory/handler';
+import { handleWeatherRequest } from './weather';
 
 export const API_PREFIX = '/day31/api';
 
@@ -51,6 +52,10 @@ export async function handleApiRequest(
 
   if (request.method === 'GET' && route === '/auth/config') {
     return json({ clientId });
+  }
+
+  if (request.method === 'GET' && route === '/weather') {
+    return handleWeatherRequest(request);
   }
 
   if (request.method === 'GET' && route === '/me') {
