@@ -3,6 +3,7 @@ import type { Plan } from '@day31/journey';
 import { shoppingList } from '@day31/plan';
 import { NOT_MEDICAL_ADVICE_NOTE, SEE_A_PROFESSIONAL_NOTE } from '@day31/voice';
 
+import { labelFor } from '../lib/concerns/picker';
 import { formatGBP, formatMinutes, groupByPeriod } from '../lib/plan/preview';
 import '../styles/plan-preview.css';
 
@@ -28,6 +29,9 @@ interface PlanPreviewProps {
 export function PlanPreview({ plan, placeholder, controls, afterPicture, onEdit, onClose }: PlanPreviewProps) {
   const groups = groupByPeriod(plan);
   const shopping = shoppingList(plan);
+  // The concern names the person recognises, from the plan itself, with the catalogue name as the fallback
+  const nameOf = new Map(plan.concerns.map((c) => [c.id, c.label] as const));
+  const forConcerns = (ids: readonly string[]) => ids.map((id) => nameOf.get(id) ?? labelFor(id)).join(', ');
 
   return (
     <section className="plan-preview" aria-label="Your plan">
@@ -67,6 +71,7 @@ export function PlanPreview({ plan, placeholder, controls, afterPicture, onEdit,
                   {group.steps.map((step) => (
                     <li key={step.entryId}>
                       <span className="plan-preview__step-name">{step.name}</span>
+                      <span className="plan-preview__step-concern">For: {forConcerns(step.concerns)}</span>
                       <span className="plan-preview__step-meta">
                         {formatMinutes(step.minutesPerDay)} · {formatGBP(step.costGBP)}
                       </span>
@@ -88,6 +93,7 @@ export function PlanPreview({ plan, placeholder, controls, afterPicture, onEdit,
                       {g.items.map((item) => (
                         <li key={item.entryId}>
                           <span className="plan-preview__step-name">{item.name}</span>
+                          <span className="plan-preview__step-concern">For: {forConcerns(item.concerns)}</span>
                           <span className="plan-preview__step-meta">{formatGBP(item.costGBP)}</span>
                         </li>
                       ))}
