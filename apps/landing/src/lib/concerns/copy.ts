@@ -15,15 +15,18 @@ export const FREE_TEXT_SEND = 'Tell the mirror';
 export const FREE_TEXT_WORKING = 'Working it out';
 export const FREE_TEXT_MAX = MAX_FREE_TEXT_CHARS;
 
-/** Small print under the box. Honest about both places the words can go. */
+/** Small print under the input. Honest about privacy and both places the words can go. */
 export const FREE_TEXT_PRIVACY =
-  "What you type may be sent to our assistant so it can understand it. If you use the mic, your browser's own speech service may process your voice, depending on the browser. You can always just look instead and skip this.";
+  "What you type may be sent to our assistant, and your browser's own speech service handles the mic. Never stored.";
 
 export const MIC_START = 'Speak your concerns';
 export const MIC_STOP = 'Stop listening';
-export const MIC_LISTENING = 'Listening. Tap the mic again when you are done, then tap the button to send.';
+export const MIC_TAP_TO_SPEAK = 'Tap to speak';
+export const MIC_LISTENING = 'Listening…';
 export const MIC_BLOCKED = 'The microphone is blocked here. You can type instead.';
 export const MIC_FAILED = 'I could not hear that. You can try again, or type it.';
+export const TYPE_INSTEAD = 'Type instead';
+export const USE_VOICE = 'Use voice';
 
 export const NO_MATCH_MESSAGE = 'I could not match that to anything yet. Try describing it another way, like how your skin looks or feels, or what you would love to change.';
 
@@ -34,11 +37,11 @@ export const NO_MATCH_MESSAGE = 'I could not match that to anything yet. Try des
  */
 export const ASK_EYEBROW = 'Before we look';
 export const ASK_TITLE = 'What would you like to work on?';
-export const ASK_SUBTITLE = "Say it how you'd say it to a friend. Then we'll take a look together.";
+export const ASK_SUBTITLE = 'Speak freely, like you would to a friend.';
 export const ASK_SPOKEN = "Morning. Before we look, what would you like to work on? Tell me in your own words, or just say you're not sure.";
 /** Shown over the matched concern tags, and when nothing matched yet. */
 export const TAGS_LABEL = 'What I am working on with you';
-export const TAGS_EMPTY = 'Nothing yet. Tell me in your own words what you would like to work on, or just have a look.';
+export const TAGS_EMPTY = 'Nothing yet.';
 export const TAG_REMOVE = (label: string): string => `Remove ${label}`;
 export const NOTHING_TO_WORK_ON = 'Nothing to work on, just look';
 export const CLARIFY_ANSWER_LABEL = 'Your answer';
@@ -83,9 +86,12 @@ export const FREE_TEXT_COPY: readonly string[] = [
   FREE_TEXT_PRIVACY,
   MIC_START,
   MIC_STOP,
+  MIC_TAP_TO_SPEAK,
   MIC_LISTENING,
   MIC_BLOCKED,
   MIC_FAILED,
+  TYPE_INSTEAD,
+  USE_VOICE,
   NO_MATCH_MESSAGE,
   MEDICAL_ONLY_MESSAGE,
   PART_MEDICAL_MESSAGE,

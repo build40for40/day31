@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import type { RitualPeriod, RoutineStep } from '../hooks/useRoutine';
 
 interface RitualOverlayProps {
@@ -6,12 +7,17 @@ interface RitualOverlayProps {
   activeStepIndex: number;
   photoPromptOpen: boolean;
   cameraLive: boolean;
+  onEnableCamera?: () => void;
   onSelectStep: (index: number) => void;
   onToggleStep: (id: string) => void;
   onCompleteCurrentStep: () => void;
   onSnapPhoto: () => void;
   onSkipPhoto: () => void;
   onClose: () => void;
+}
+
+function stepMinutes(minutes?: number): number {
+  return Math.max(1, Math.round(minutes ?? 1));
 }
 
 /**
@@ -26,6 +32,7 @@ export function RitualOverlay({
   activeStepIndex,
   photoPromptOpen,
   cameraLive,
+  onEnableCamera,
   onSelectStep,
   onToggleStep,
   onCompleteCurrentStep,
@@ -33,18 +40,38 @@ export function RitualOverlay({
   onSkipPhoto,
   onClose,
 }: RitualOverlayProps) {
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
   const currentStep = steps[activeStepIndex] ?? steps[0];
   const isLastStep = activeStepIndex >= steps.length - 1;
   const periodTitle = period === 'morning' ? 'Morning ritual' : 'Night ritual';
+  const totalMinutes = steps.reduce((sum, s) => sum + stepMinutes(s.minutes), 0);
+  const currentMinutes = currentStep ? stepMinutes(currentStep.minutes) : 1;
+  const primaryStepLabel = isLastStep
+    ? 'Finish ritual'
+    : currentStep?.done
+      ? 'Next'
+      : 'Done · Next';
 
   return (
     <>
       {/* Minimal vertical checklist on the bottom-left */}
       <aside className="ritual-checklist" aria-label={`${periodTitle} steps`}>
-        <p className="ritual-checklist__eyebrow">{periodTitle}</p>
+        <p className="ritual-checklist__eyebrow">
+          {periodTitle} · {totalMinutes} min
+        </p>
         <ol className="ritual-checklist__list">
           {steps.map((step, idx) => {
             const isActive = !photoPromptOpen && idx === activeStepIndex;
+            const mins = stepMinutes(step.minutes);
             return (
               <li key={step.id} className="ritual-checklist__item">
                 <button
@@ -62,6 +89,7 @@ export function RitualOverlay({
                     {step.done ? '✓' : ''}
                   </span>
                   <span className="ritual-checklist__label">{step.label}</span>
+                  <span className="ritual-checklist__time">{mins}m</span>
                 </button>
               </li>
             );
@@ -78,12 +106,22 @@ export function RitualOverlay({
             <p className="ritual-card__hint">
               {cameraLive
                 ? 'Saved privately to your timeline.'
-                : 'Uses your current mirror view — private to your timeline.'}
+                : 'Turn on your mirror camera to save a private reflection.'}
             </p>
             <div className="ritual-card__actions">
-              <button type="button" className="central-cta central-cta--compact" onClick={onSnapPhoto}>
-                Snap photo
-              </button>
+              {cameraLive ? (
+                <button type="button" className="central-cta central-cta--compact" onClick={onSnapPhoto}>
+                  Snap photo
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="central-cta central-cta--compact"
+                  onClick={() => onEnableCamera?.()}
+                >
+                  Open camera
+                </button>
+              )}
               <button type="button" className="glass-pill glass-pill--subtle" onClick={onSkipPhoto}>
                 Skip
               </button>
@@ -94,7 +132,7 @@ export function RitualOverlay({
             <div className="ritual-card">
               <div className="ritual-card__top">
                 <span className="ritual-card__eyebrow">
-                  Step {activeStepIndex + 1} of {steps.length}
+                  Step {activeStepIndex + 1} of {steps.length} · {currentMinutes} min
                 </span>
                 <button
                   type="button"
@@ -107,12 +145,21 @@ export function RitualOverlay({
               </div>
               <h2 className="ritual-card__title">{currentStep.label}</h2>
               <div className="ritual-card__actions">
+                {activeStepIndex > 0 && (
+                  <button
+                    type="button"
+                    className="glass-pill glass-pill--subtle"
+                    onClick={() => onSelectStep(activeStepIndex - 1)}
+                  >
+                    Back
+                  </button>
+                )}
                 <button
                   type="button"
                   className="central-cta central-cta--compact"
                   onClick={onCompleteCurrentStep}
                 >
-                  {isLastStep ? 'Finish ritual' : 'Done · Next'}
+                  {primaryStepLabel}
                 </button>
               </div>
             </div>

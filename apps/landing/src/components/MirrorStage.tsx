@@ -53,7 +53,8 @@ export function MirrorStage({
   statusLabel,
 }: MirrorStageProps) {
   const isLive = status === 'live';
-  const showOval = isLive && scanPhase !== 'done';
+  const showOval =
+    isLive && (scanPhase === 'aligning' || scanPhase === 'capturing' || scanPhase === 'error');
   const scanning = scanPhase === 'aligning' || scanPhase === 'capturing';
   const ringPct = Math.round(Math.max(0, Math.min(1, stepProgress)) * 100);
 
@@ -139,16 +140,18 @@ export function MirrorStage({
         data-layer="face-tracking-overlay"
       />
 
-      <HudOverlay
-        status={status}
-        videoRef={videoRef}
-        scanPhase={scanPhase}
-        stepIndex={scanStepIndex}
-        framesTaken={framesTaken}
-        frameCount={frameCount}
-        meshStatus={meshStatus}
-        meshPoints={meshPoints}
-      />
+      {scanPhase !== 'idle' && (
+        <HudOverlay
+          status={status}
+          videoRef={videoRef}
+          scanPhase={scanPhase}
+          stepIndex={scanStepIndex}
+          framesTaken={framesTaken}
+          frameCount={frameCount}
+          meshStatus={meshStatus}
+          meshPoints={meshPoints}
+        />
+      )}
 
       {/* Soft peripheral edge gradients to keep side-rail text legible without touching the center face */}
       <div className="mirror-edge-scrim mirror-edge-scrim--left" aria-hidden="true" />

@@ -23,6 +23,8 @@ interface SettingsSheetProps {
   onStartScan: () => void;
   onOpenPlan: () => void;
   onOpenMemory: () => void;
+  period?: 'morning' | 'evening';
+  onChangePeriod?: (next: 'morning' | 'evening') => void;
   authStatus: AuthStatus;
   authUser: AuthUser | null;
   authBusy: boolean;
@@ -53,6 +55,8 @@ export function SettingsSheet({
   onStartScan,
   onOpenPlan,
   onOpenMemory,
+  period,
+  onChangePeriod,
   authStatus,
   authUser,
   authBusy,
@@ -72,6 +76,16 @@ export function SettingsSheet({
   useEffect(() => {
     if (!open) setWipeArmed(false);
   }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -102,8 +116,12 @@ export function SettingsSheet({
             type="button"
             className="settings-row"
             onClick={() => {
-              if (isLive) onDisableCamera();
-              else onEnableCamera();
+              if (isLive) {
+                onDisableCamera();
+              } else {
+                onClose();
+                onEnableCamera();
+              }
             }}
             disabled={isRequesting || cameraStatus === 'unsupported'}
           >
@@ -143,6 +161,19 @@ export function SettingsSheet({
             <span className="settings-row__label">Concerns &amp; plan</span>
             <span className="settings-row__value">Edit</span>
           </button>
+
+          {period && onChangePeriod && (
+            <button
+              type="button"
+              className="settings-row"
+              onClick={() => onChangePeriod(period === 'morning' ? 'evening' : 'morning')}
+            >
+              <span className="settings-row__label">Ritual</span>
+              <span className="settings-row__value">
+                {period === 'morning' ? 'Morning' : 'Night'}
+              </span>
+            </button>
+          )}
 
           {voiceSupported && (
             <>

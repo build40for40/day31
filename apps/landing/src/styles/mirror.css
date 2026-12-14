@@ -416,7 +416,7 @@ body,
   right: clamp(20px, 3vw, 36px);
   bottom: clamp(20px, 3vw, 36px);
   width: min(320px, 86vw);
-  z-index: 10;
+  z-index: 45;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -424,6 +424,9 @@ body,
   border-radius: 16px;
   border: 1px solid var(--line);
   background: rgba(22, 19, 16, 0.88);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.55), 0 4px 16px rgba(0, 0, 0, 0.32);
   text-align: left;
   color: var(--ink);
   pointer-events: auto;

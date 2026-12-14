@@ -4,6 +4,9 @@ interface BottomDockProps {
   /** Softer treatment when the current ritual is already complete. */
   ctaSubtle?: boolean;
   onPrimaryAction: () => void;
+  /** Optional whisper-quiet secondary action below the primary CTA row. */
+  secondaryLabel?: string | null;
+  onSecondaryAction?: () => void;
   /** Quiet confirmation toast floating briefly above the CTA (e.g. "Reflection captured"). */
   toast?: string | null;
 }
@@ -16,6 +19,8 @@ export function BottomDock({
   ctaLabel,
   ctaSubtle = false,
   onPrimaryAction,
+  secondaryLabel = null,
+  onSecondaryAction,
   toast = null,
 }: BottomDockProps) {
   return (
@@ -45,6 +50,16 @@ export function BottomDock({
           </svg>
         </button>
       </div>
+
+      {secondaryLabel && onSecondaryAction && (
+        <button
+          type="button"
+          className="bottom-dock__secondary"
+          onClick={onSecondaryAction}
+        >
+          {secondaryLabel}
+        </button>
+      )}
     </div>
   );
 }

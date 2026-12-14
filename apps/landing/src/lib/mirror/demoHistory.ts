@@ -103,6 +103,7 @@ export function getDayRecord(
   todayDateKey: string,
   realCheckIns: JournalCheckIn[],
   baseUrl: string,
+  includeDemoHistory = false,
 ): DayRecord {
   const realForDay = realCheckIns.filter((c) => c.dateKey === dateKey);
 
@@ -115,6 +116,27 @@ export function getDayRecord(
       voiceNote: latestNote,
       routines: [],
       hasEntry: realForDay.length > 0,
+    };
+  }
+
+  if (!includeDemoHistory) {
+    if (realForDay.length === 0) {
+      return {
+        dateKey,
+        photoUrl: null,
+        voiceNote: null,
+        routines: [],
+        hasEntry: false,
+      };
+    }
+
+    const latestNote = realForDay.map((c) => c.note).filter(Boolean).pop() ?? null;
+    return {
+      dateKey,
+      photoUrl: null,
+      voiceNote: latestNote,
+      routines: [],
+      hasEntry: true,
     };
   }
 

@@ -45,6 +45,8 @@ export function AltimeterDial({
   const wheelAccumRef = useRef(0);
   const dragStartYRef = useRef<number | null>(null);
   const dragStartIndexRef = useRef(0);
+  const pointerIdRef = useRef<number | null>(null);
+  const didDragRef = useRef(false);
 
   const stepBy = useCallback(
     (delta: number) => {
@@ -76,16 +78,24 @@ export function AltimeterDial({
     (e: PointerEvent<HTMLDivElement>) => {
       dragStartYRef.current = e.clientY;
       dragStartIndexRef.current = activeIndex;
-      e.currentTarget.setPointerCapture(e.pointerId);
+      pointerIdRef.current = e.pointerId;
+      didDragRef.current = false;
     },
     [activeIndex],
   );
 
   const handlePointerMove = useCallback(
     (e: PointerEvent<HTMLDivElement>) => {
-      if (dragStartYRef.current === null) return;
+      if (dragStartYRef.current === null || pointerIdRef.current !== e.pointerId) return;
       // Pulling down brings older days (above) into the center needle
       const dy = e.clientY - dragStartYRef.current;
+      if (!didDragRef.current) {
+        if (Math.abs(dy) < 4) return;
+        didDragRef.current = true;
+        if (!e.currentTarget.hasPointerCapture(e.pointerId)) {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }
+      }
       const deltaSteps = Math.round(dy / TICK_SPACING_PX);
       const next = Math.max(0, Math.min(dates.length - 1, dragStartIndexRef.current + deltaSteps));
       if (dates[next] !== selectedDateKey) {
@@ -96,7 +106,9 @@ export function AltimeterDial({
   );
 
   const handlePointerUp = useCallback((e: PointerEvent<HTMLDivElement>) => {
+    if (pointerIdRef.current !== null && pointerIdRef.current !== e.pointerId) return;
     dragStartYRef.current = null;
+    pointerIdRef.current = null;
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
@@ -181,6 +193,10 @@ export function AltimeterDial({
               }}
               onClick={(e) => {
                 e.stopPropagation();
+                if (didDragRef.current) {
+                  didDragRef.current = false;
+                  return;
+                }
                 onSelectDate(dateKey);
               }}
               aria-label={formatShortDialDate(dateKey)}
