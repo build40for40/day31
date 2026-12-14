@@ -33,8 +33,13 @@ A pnpm workspace, so the day can add artifacts without restructuring.
 
 The units of work are cards 1 to 12 on the Superthread `day31` board.
 
+- **First 10 minutes, everyone:** agree the shared `Concern` (analysis output, plan input) and `Plan` (plan output, read by the results screen and the routine) types in one TypeScript file.
 - **Samira with Jade (today's guest):** Samira briefs Jade on the ladder catalogue (card 5), building the plan (card 6) and the mirror's personality, wording and guardrails (card 10), then they work on them together.
-- **Lawrence and Ben:** each working out their own tasks separately, then assigning roles. To be filled in.
+- **Lawrence, camera side (`apps/landing`):** guided scan (card 1), an oval guide then the MediaPipe face mesh (card 2), and the results screen (card 8).
+- **Ben, server side (`workers/memory`):** the Claude vision analysis route (card 4), saving photos (card 3), and writing the accepted plan into routines (card 9).
+- **Last 30 minutes, everyone:** hook it up end to end (scan, analyse, plan, results, routine), deploy, then a demo run with Jade as the face.
+
+If time runs short, cut in this order: the MediaPipe mesh, the time and budget sliders (card 7), then fall back to the user picking their own concerns if analysis isn't working. Cards 11 and 12 are off today.
 
 ## The problem
 
