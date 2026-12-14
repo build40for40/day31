@@ -19,7 +19,10 @@ import { SCAN_STEPS } from './hooks/useGuidedScan';
 import { FRAME_COUNT, useGuidedScan, type ScanPhoto } from './hooks/useGuidedScan';
 import { useJournal } from './hooks/useJournal';
 import { useMirrorCamera } from './hooks/useMirrorCamera';
+import { activeCatalogue } from '@day31/catalogue/active';
+import { useFreeText } from './hooks/useFreeText';
 import { usePlan } from './hooks/usePlan';
+import { useSpeechInput } from './hooks/useSpeechInput';
 import { useRoutine } from './hooks/useRoutine';
 import { MemoryClient } from './lib/memory/client';
 
@@ -52,6 +55,26 @@ export function App() {
   // over the 'plan' view.
   const [journeyView, setJourneyView] = useState<'none' | 'picker' | 'plan'>('none');
   const journey = usePlan();
+
+  // "Tell me in your own words": typed or spoken text is matched to catalogue concerns and
+  // pre-selects the chips below it. Signed in people get the assistant with the offline mapper as
+  // fallback; guests only use the offline mapper. It never submits a plan.
+  const freeText = useFreeText({
+    catalogue: activeCatalogue,
+    onUnderstood: journey.addPicks,
+    isAuthenticated: auth.status === 'signed-in',
+    getAccessToken: auth.getAccessToken,
+  });
+  const speech = useSpeechInput();
+  const { setText: setFreeText, text: freeTextValue } = freeText;
+  const toggleDictation = useCallback(() => {
+    if (speech.listening) {
+      speech.stop();
+      return;
+    }
+    const base = freeTextValue.trim();
+    speech.start((heard) => setFreeText(base ? `${base} ${heard}` : heard));
+  }, [speech, freeTextValue, setFreeText]);
 
   // Seam for the rest of the journey: card 4 sends photo.blob to Ben's
   // /analyze route here and feeds its Concern[] into usePlan, then card 8
@@ -275,6 +298,19 @@ export function App() {
           onToggleNothing={journey.toggleNothing}
           onShowPlan={() => setJourneyView('plan')}
           onClose={() => setJourneyView('none')}
+          freeText={{
+            text: freeText.text,
+            onTextChange: freeText.setText,
+            working: freeText.working,
+            result: freeText.result,
+            onSubmit: () => void freeText.submit(),
+            speech: {
+              supported: speech.supported,
+              listening: speech.listening,
+              problem: speech.problem,
+              onToggle: toggleDictation,
+            },
+          }}
         />
       )}
 

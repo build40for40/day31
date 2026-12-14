@@ -9,6 +9,7 @@ import {
   type VerifyWorkosOptions,
   type WorkosSession,
 } from './auth';
+import { handleConcernsMap, isConcernsRoute } from './concerns/map';
 import { handleMemoryRequest, isMemoryRoute } from './memory/handler';
 
 export const API_PREFIX = '/day31/api';
@@ -62,6 +63,16 @@ export async function handleApiRequest(
         sessionId: session.sessionId ?? null,
       },
     });
+  }
+
+  // Optional assistant for "tell me in your own words". Needs a signed in session like the memory routes,
+  // so guests use the offline mapper in the browser and never reach this. Nothing is stored or logged.
+  if (isConcernsRoute(route)) {
+    const session = await verify(request, { clientId });
+    if (!session) {
+      return json({ error: 'Sign in to continue.' }, 401);
+    }
+    return handleConcernsMap(request, env);
   }
 
   if (isMemoryRoute(route)) {
