@@ -77,6 +77,14 @@ export function buildPlan(input: PlanInput, catalogue: Catalogue, now: Date = ne
       const rung = usable.filter((e) => e.tier === tier);
       if (rung.some(fitsAlone)) {
         for (const e of rung) chosen.set(e.id, { entry: e, professional: chosen.get(e.id)?.professional ?? false });
+        // Habits alone are a thin plan, so when tier 0 was usable also offer the one cheapest everyday
+        // product (tier 1) that fits. It ranks after the habits, so tight sliders drop it first.
+        if (tier === 0) {
+          const product = usable
+            .filter((e) => e.tier === 1 && fitsAlone(e))
+            .sort((a, b) => a.costGBP - b.costGBP || a.minutesPerDay - b.minutesPerDay || a.id.localeCompare(b.id))[0];
+          if (product) chosen.set(product.id, { entry: product, professional: chosen.get(product.id)?.professional ?? false });
+        }
         break;
       }
       // Nothing on this rung can be used. Remember it for the dropped list, then climb.

@@ -14,7 +14,7 @@ const list = shoppingList(plan);
 
 For Samira and Jade.
 
-1. **Start gentle.** Every concern starts at tier 0 (habits and natural remedies). A higher rung is only used when the one below can't be: the catalogue has nothing there for that concern, or nothing there fits the person's minutes or budget. It climbs one rung at a time and never skips one.
+1. **Start gentle.** Every concern starts at tier 0 (habits and natural remedies). A higher rung is only used when the one below can't be: the catalogue has nothing there for that concern, or nothing there fits the person's minutes or budget. It climbs one rung at a time and never skips one. When tier 0 is usable it also adds the one cheapest everyday product (tier 1) per concern that fits, so a default plan is habits plus a small shopping list. That product ranks after the habits, so tight sliders drop it first.
 2. **Climbing on purpose.** After a check-in, if the gentler rungs have had their time, rebuild with `startTiers` (for example `{ "breakouts": 1 }`) to start that concern one rung up.
 3. **Tier 3 is a conversation.** It only comes in as a step when the concern looks medical (`seeAProfessional`), or when it is the rung that is left. It carries its safety note, and the plan sets `leadsWithProfessional` so the results screen opens with that.
 4. **Tier 4 is never a to-do.** Education only entries go in `learnMore` and nowhere else.
