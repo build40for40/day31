@@ -1,5 +1,6 @@
 import type { RefObject } from 'react';
 import type { ScanPhase } from '../hooks/useGuidedScan';
+import type { MeshStatus } from '../hooks/useFaceMesh';
 import type { CameraStatus } from '../hooks/useMirrorCamera';
 import { HudOverlay } from './HudOverlay';
 
@@ -12,6 +13,10 @@ interface MirrorStageProps {
   scanStepIndex: number;
   framesTaken: number;
   frameCount: number;
+  overlayCanvasRef: RefObject<HTMLCanvasElement | null>;
+  meshStatus: MeshStatus;
+  meshPoints: number;
+  faceLocked: boolean;
 }
 
 const STOCK_IMAGE_SRC = `${import.meta.env.BASE_URL}mirror-placeholder.jpg`;
@@ -24,6 +29,10 @@ export function MirrorStage({
   scanStepIndex,
   framesTaken,
   frameCount,
+  overlayCanvasRef,
+  meshStatus,
+  meshPoints,
+  faceLocked,
 }: MirrorStageProps) {
   const isLive = status === 'live';
   const showOval = isLive && scanPhase !== 'done';
@@ -56,7 +65,10 @@ export function MirrorStage({
 
       {/* Oval face guide (card 2a). Plain CSS, no ML; the face mesh (2b) comes later */}
       {showOval && (
-        <div className={`scan-oval scan-oval--${scanPhase}`} aria-hidden="true">
+        <div
+          className={`scan-oval scan-oval--${scanPhase} ${faceLocked ? 'is-locked' : ''}`}
+          aria-hidden="true"
+        >
           <svg className="scan-oval__svg" viewBox="0 0 300 400" preserveAspectRatio="none">
             <ellipse className="scan-oval__ring" cx="150" cy="200" rx="148" ry="198" />
             <ellipse className="scan-oval__ticks" cx="150" cy="200" rx="140" ry="190" />
@@ -65,8 +77,9 @@ export function MirrorStage({
         </div>
       )}
 
-      {/* Reserved overlay layer for future face-tracking & training guides (TBC) */}
+      {/* Face mesh layer (card 2b), drawn in on-screen, already mirrored coordinates */}
       <canvas
+        ref={overlayCanvasRef}
         className="mirror-overlay-canvas"
         aria-hidden="true"
         data-layer="face-tracking-overlay"
@@ -79,6 +92,8 @@ export function MirrorStage({
         stepIndex={scanStepIndex}
         framesTaken={framesTaken}
         frameCount={frameCount}
+        meshStatus={meshStatus}
+        meshPoints={meshPoints}
       />
 
       {/* Soft peripheral edge gradients to keep side-rail text legible without touching the center face */}

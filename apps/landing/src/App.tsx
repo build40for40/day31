@@ -1,9 +1,10 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { LeftRail } from './components/LeftRail';
 import { MirrorStage } from './components/MirrorStage';
 import { RightRail } from './components/RightRail';
 import { ScanPanel } from './components/ScanPanel';
 import { useAuth } from './hooks/useAuth';
+import { useFaceMesh, type UseFaceMeshResult } from './hooks/useFaceMesh';
 import { FRAME_COUNT, useGuidedScan, type ScanPhoto } from './hooks/useGuidedScan';
 import { useJournal } from './hooks/useJournal';
 import { useMirrorCamera } from './hooks/useMirrorCamera';
@@ -41,11 +42,32 @@ export function App() {
     setScanPhoto(photo);
   }, []);
 
+  // The scan reads the mesh and the mesh runs during the scan, so the scan
+  // reads it through a ref that's filled in just below.
+  const meshRef = useRef<UseFaceMeshResult | null>(null);
+  const readAlignment = useCallback(
+    () => ({
+      available: meshRef.current?.status === 'ready',
+      aligned: meshRef.current?.readMetrics().aligned ?? false,
+    }),
+    [],
+  );
+
   const scan = useGuidedScan({
     captureFrame,
     cameraLive: status === 'live',
     onScanComplete: handleScanComplete,
+    readAlignment,
   });
+
+  const overlayCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const mesh = useFaceMesh({
+    videoRef,
+    canvasRef: overlayCanvasRef,
+    enabled: status === 'live',
+    active: scan.phase === 'aligning' || scan.phase === 'capturing',
+  });
+  meshRef.current = mesh;
 
   const {
     period,
@@ -81,6 +103,10 @@ export function App() {
         scanStepIndex={scan.stepIndex}
         framesTaken={scan.frameScores.length}
         frameCount={FRAME_COUNT}
+        overlayCanvasRef={overlayCanvasRef}
+        meshStatus={mesh.status}
+        meshPoints={mesh.pointCount}
+        faceLocked={mesh.metrics.aligned}
       />
 
       <div className="mirror-rails">
@@ -117,7 +143,7 @@ export function App() {
           onSignIn={auth.signIn}
           onSignOut={auth.signOut}
           scanActive={scan.phase === 'aligning' || scan.phase === 'capturing' || scan.phase === 'done'}
-          scanSlot={<ScanPanel scan={scan} hasScan={scanPhoto !== null} />}
+          scanSlot={<ScanPanel scan={scan} hasScan={scanPhoto !== null} meshStatus={mesh.status} alignment={mesh.metrics} />}
         />
       </div>
     </main>

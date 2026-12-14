@@ -1,6 +1,7 @@
 import { useEffect, useState, type RefObject } from 'react';
 
 import type { ScanPhase } from '../hooks/useGuidedScan';
+import type { MeshStatus } from '../hooks/useFaceMesh';
 import type { CameraStatus } from '../hooks/useMirrorCamera';
 
 interface HudOverlayProps {
@@ -10,7 +11,16 @@ interface HudOverlayProps {
   stepIndex: number;
   framesTaken: number;
   frameCount: number;
+  meshStatus: MeshStatus;
+  meshPoints: number;
 }
+
+const MESH_LABELS: Record<MeshStatus, string> = {
+  off: 'Mesh off',
+  loading: 'Mesh loading',
+  ready: 'Mesh ready',
+  failed: 'Mesh offline',
+};
 
 const ukTime = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Europe/London',
@@ -39,6 +49,8 @@ export function HudOverlay({
   stepIndex,
   framesTaken,
   frameCount,
+  meshStatus,
+  meshPoints,
 }: HudOverlayProps) {
   const [now, setNow] = useState(() => new Date());
   const isLive = status === 'live';
@@ -76,6 +88,8 @@ export function HudOverlay({
         <span>{resolution}</span>
         <span className="hud-sep">/</span>
         <span>Mirrored</span>
+        <span className="hud-sep">/</span>
+        <span>{meshPoints > 0 ? `Mesh ${meshPoints} pts` : MESH_LABELS[meshStatus]}</span>
       </div>
 
       <div className="hud-line hud-line--bottom">
