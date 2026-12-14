@@ -27,6 +27,19 @@ export const MIC_FAILED = 'I could not hear that. You can try again, type it, or
 
 export const NO_MATCH_MESSAGE = 'I could not match that to anything yet. You can pick from the list below.';
 
+/**
+ * Ask first (Jade's order): the mirror asks what you'd like to work on before
+ * it looks at you, so you lead and the scan follows. DRAFT wording for
+ * Samira and Jade (card 10) to rewrite.
+ */
+export const ASK_EYEBROW = 'Before we look';
+export const ASK_TITLE = 'What would you like to work on?';
+export const ASK_SUBTITLE = "Say it how you'd say it to a friend. Then we'll take a look together.";
+export const ASK_SPOKEN = "Morning. Before we look, what would you like to work on? Tell me in your own words, or just say you're not sure.";
+export const ASK_LIST_TOGGLE = 'Or pick from a list';
+export const ASK_SCAN = "Now let's take a look";
+export const ASK_JUST_LOOK = 'Not sure, just look';
+
 /** "A", "A and B", "A, B and C". */
 export function joinLabels(labels: readonly string[]): string {
   if (labels.length <= 1) return labels.join('');
@@ -60,4 +73,11 @@ export const FREE_TEXT_COPY: readonly string[] = [
   NO_MATCH_MESSAGE,
   MEDICAL_ONLY_MESSAGE,
   PART_MEDICAL_MESSAGE,
+  ASK_EYEBROW,
+  ASK_TITLE,
+  ASK_SUBTITLE,
+  ASK_SPOKEN,
+  ASK_LIST_TOGGLE,
+  ASK_SCAN,
+  ASK_JUST_LOOK,
 ];
