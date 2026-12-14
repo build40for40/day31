@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Plan } from '@day31/journey';
-import { NOT_MEDICAL_ADVICE_NOTE, SEE_A_PROFESSIONAL_NOTE, getVoice } from '@day31/voice';
+import { NOT_MEDICAL_ADVICE_NOTE, SEE_A_PROFESSIONAL_NOTE, getVoice, type VoiceId } from '@day31/voice';
 
 import { labelFor } from '../lib/concerns/picker';
 import { effortOf, formatGBP, formatMinutes, groupByPeriod, itemsToBuy } from '../lib/plan/preview';
@@ -8,6 +8,8 @@ import '../styles/plan-preview.css';
 
 interface PlanPreviewProps {
   plan: Plan;
+  /** The tone of voice the plan intro is written in. Defaults to the default voice. */
+  voiceId?: VoiceId;
   /** Show the "Demo data" badge: the catalogue is dummy content. */
   placeholder: boolean;
   /** The model is refining the plan. The plan shown is already a complete one. */
@@ -36,10 +38,10 @@ interface PlanPreviewProps {
  * App.tsx where <PlanPreview> is rendered from usePlan().plan, so swapping
  * it is one import and one element.
  */
-export function PlanPreview({ plan, summary, refining = false, personalised = false, standardReason, placeholder, controls, afterPicture, onEdit, onClose, onStart, startLabel = 'Start my ritual' }: PlanPreviewProps) {
+export function PlanPreview({ plan, voiceId, summary, refining = false, personalised = false, standardReason, placeholder, controls, afterPicture, onEdit, onClose, onStart, startLabel = 'Start my ritual' }: PlanPreviewProps) {
   const groups = groupByPeriod(plan);
   const toBuy = itemsToBuy(plan);
-  const intro = getVoice().planIntro;
+  const intro = getVoice(voiceId).planIntro;
   // The concern names the person recognises, from the plan itself, with the catalogue name as the fallback
   const nameOf = new Map(plan.concerns.map((c) => [c.id, c.label] as const));
   const forConcerns = (ids: readonly string[]) => ids.map((id) => nameOf.get(id) ?? labelFor(id)).join(', ');

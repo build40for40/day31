@@ -31,7 +31,7 @@ export interface ElevenLabsVoiceProfile {
  * Premade ElevenLabs voice profiles mapped to the three card 588 voices:
  * - corporate-babe: Alice (clear, polished, warm British female)
  * - excited-and-flamboyant: Charlie (energetic, playful, expressive male)
- * - big-sister: Lily (soft, velvety, reassuring British female)
+ * - big-sister: Lily (British female, pushed more expressive for the bubbly Essex big sister)
  */
 export const ELEVENLABS_VOICES: Record<VoiceId, ElevenLabsVoiceProfile> = {
   'corporate-babe': {
@@ -42,15 +42,15 @@ export const ELEVENLABS_VOICES: Record<VoiceId, ElevenLabsVoiceProfile> = {
   },
   'excited-and-flamboyant': {
     elevenLabsVoiceId: 'IKne3meq5aSn9XLyUdCD',
-    stability: 0.3,
+    stability: 0.25,
     similarityBoost: 0.75,
-    style: 0.7,
+    style: 0.85,
   },
   'big-sister': {
     elevenLabsVoiceId: 'pFZP5JQG7iQjIQuC4Bku',
-    stability: 0.65,
+    stability: 0.4,
     similarityBoost: 0.75,
-    style: 0.2,
+    style: 0.55,
   },
 };
 
