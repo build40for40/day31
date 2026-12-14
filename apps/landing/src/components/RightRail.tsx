@@ -135,7 +135,7 @@ export function RightRail({
         <p className="eyebrow">Your plan</p>
         <p className="rail-copy rail-copy--muted">No scan needed. Tell the mirror what you would like to work on.</p>
         <button type="button" className="mirror-action mirror-action--primary" onClick={onPickConcerns}>
-          Pick what to work on
+          Tell me what to work on
         </button>
       </section>
 

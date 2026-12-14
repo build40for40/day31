@@ -3,17 +3,21 @@ import { NOT_MEDICAL_ADVICE_NOTE } from '@day31/voice';
 import {
   ASK_EYEBROW,
   ASK_JUST_LOOK,
-  ASK_LIST_TOGGLE,
   ASK_SCAN,
   ASK_SUBTITLE,
   ASK_TITLE,
+  NOTHING_TO_WORK_ON,
+  TAGS_EMPTY,
+  TAGS_LABEL,
+  TAG_REMOVE,
 } from '../lib/concerns/copy';
-import { NOTHING_LABEL, type PickerOption } from '../lib/concerns/picker';
+import { labelFor } from '../lib/concerns/picker';
 import { FreeTextBox, type FreeTextBoxProps } from './FreeTextBox';
 import '../styles/concern-picker.css';
 
 interface ConcernPickerProps {
-  options: PickerOption[];
+  /** Kept so the caller does not change: the list of every concern is no longer shown. */
+  options?: unknown;
   picked: string[];
   nothing: boolean;
   answered: boolean;
@@ -21,58 +25,54 @@ interface ConcernPickerProps {
   onToggleNothing: () => void;
   onShowPlan: () => void;
   onClose: () => void;
-  /** The "in your own words" box. Left out, the picker is just the list. */
+  /** The "in your own words" box. */
   freeText?: FreeTextBoxProps;
   /**
-   * Ask first mode: shown before the scan. Your own words lead, the list is
-   * tucked away, and the footer goes on to the scan instead of the plan.
+   * Ask first mode: shown before the scan. Your own words lead, and the footer
+   * goes on to the scan instead of the plan.
    */
   ask?: { onScan: () => void; onJustLook: () => void };
 }
 
 /**
- * "What would you like to work on?" The fallback for card 4's analysis: the
- * person taps their own concerns. Lives in a side panel, never over the face.
+ * Only what the mirror understood, as removable tags with the catalogue's own
+ * names. There is no list of the other concerns to browse: people say it in
+ * their own words, and take a tag off if it got one wrong.
  */
-export function ConcernPicker({
-  options,
-  picked,
-  nothing,
-  answered,
-  onToggle,
-  onToggleNothing,
-  onShowPlan,
-  onClose,
-  freeText,
-  ask,
-}: ConcernPickerProps) {
-  const chips = (
-    <div className="picker-chips" role="group" aria-label="Concerns">
-      {options.map((option) => (
-        <button
-          key={option.id}
-          type="button"
-          className={`picker-chip ${picked.includes(option.id) ? 'is-picked' : ''}`}
-          aria-pressed={picked.includes(option.id)}
-          onClick={() => onToggle(option.id)}
-        >
-          {option.label}
+export function ConcernTags({ picked, nothing, onRemove, onToggleNothing }: { picked: readonly string[]; nothing: boolean; onRemove: (id: string) => void; onToggleNothing?: () => void }) {
+  return (
+    <div className="picker-tags" role="group" aria-label={TAGS_LABEL}>
+      {picked.length === 0 && !nothing && <p className="rail-copy rail-copy--muted picker-tags__empty">{TAGS_EMPTY}</p>}
+      {picked.length > 0 && (
+        <ul className="picker-chips">
+          {picked.map((id) => (
+            <li key={id}>
+              <button type="button" className="picker-chip is-picked picker-tag" aria-label={TAG_REMOVE(labelFor(id))} onClick={() => onRemove(id)}>
+                {labelFor(id)}
+                <span aria-hidden="true" className="picker-tag__x">
+                  {' '}
+                  &times;
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {onToggleNothing && (
+        <button type="button" className={`picker-chip picker-chip--nothing ${nothing ? 'is-picked' : ''}`} aria-pressed={nothing} onClick={onToggleNothing}>
+          {NOTHING_TO_WORK_ON}
         </button>
-      ))}
-      <button
-        type="button"
-        className={`picker-chip picker-chip--nothing ${nothing ? 'is-picked' : ''}`}
-        aria-pressed={nothing}
-        onClick={onToggleNothing}
-      >
-        {NOTHING_LABEL}
-      </button>
+      )}
     </div>
   );
+}
 
+/**
+ * "What would you like to work on?" The person says it in their own words,
+ * typed or spoken. Lives in a side panel, never over the face.
+ */
+export function ConcernPicker({ picked, nothing, answered, onToggle, onToggleNothing, onShowPlan, onClose, freeText, ask }: ConcernPickerProps) {
   if (ask) {
-    // Picks already made (typed, spoken or tapped) keep the list open
-    const anyPicked = picked.length > 0 || nothing;
     return (
       <section className="picker-panel picker-panel--ask" aria-label={ASK_TITLE}>
         <header className="picker-panel__header">
@@ -87,10 +87,7 @@ export function ConcernPicker({
 
         {freeText && <FreeTextBox {...freeText} />}
 
-        <details className="picker-list" open={anyPicked || !freeText}>
-          <summary className="picker-or">{ASK_LIST_TOGGLE}</summary>
-          {chips}
-        </details>
+        <ConcernTags picked={picked} nothing={false} onRemove={onToggle} />
 
         <div className="picker-panel__footer">
           <button type="button" className="mirror-action mirror-action--primary" onClick={ask.onScan} disabled={!answered}>
@@ -106,7 +103,7 @@ export function ConcernPicker({
   }
 
   return (
-    <section className="picker-panel" aria-label="Pick what to work on">
+    <section className="picker-panel" aria-label="What to work on">
       <header className="picker-panel__header">
         <p className="eyebrow">Your call</p>
         <button type="button" className="mirror-action mirror-action--ghost" onClick={onClose}>
@@ -115,16 +112,11 @@ export function ConcernPicker({
       </header>
 
       <h2 className="picker-panel__title">What would you like to work on?</h2>
-      <p className="rail-copy rail-copy--muted">Tap as many as feel right. You can change your mind any time.</p>
+      <p className="rail-copy rail-copy--muted">Say it how you would say it to a friend. You can change your mind any time.</p>
 
-      {freeText && (
-        <>
-          <FreeTextBox {...freeText} />
-          <p className="picker-or">Or pick from the list</p>
-        </>
-      )}
+      {freeText && <FreeTextBox {...freeText} />}
 
-      {chips}
+      <ConcernTags picked={picked} nothing={nothing} onRemove={onToggle} onToggleNothing={onToggleNothing} />
 
       <div className="picker-panel__footer">
         <button type="button" className="mirror-action mirror-action--primary" onClick={onShowPlan} disabled={!answered}>

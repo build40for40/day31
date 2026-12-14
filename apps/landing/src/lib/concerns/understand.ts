@@ -9,6 +9,12 @@ import { reflectWords } from './reflect';
 export interface RemoteMapResult {
   ids: string[];
   seeAProfessional: boolean;
+  /** The ids ranked by what matters most to the person. */
+  priorities?: string[];
+  /** One or two kind sentences in the mirror's voice, already through the guardrails on the Worker. */
+  reflection?: string;
+  /** One gentle follow up question, when the words were too ambiguous to map with confidence. */
+  clarify?: string;
 }
 
 /** Asks the assistant. Resolves null on any failure: guest, offline, no key, bad answer. */
@@ -24,6 +30,12 @@ export interface Understood {
   seeAProfessional: boolean;
   /** The cleaned text, to show back as "I heard". */
   heard: string;
+  /** The ids ranked by what matters most, most important first. Always a permutation of ids. */
+  priorities: ConcernId[];
+  /** The mirror's kind line about what it heard. Only the assistant writes one. */
+  reflection?: string;
+  /** A single gentle follow up question. Only the assistant asks one, and only when it is not sure. */
+  clarify?: string;
   /** Where the answer came from. The person is never told to care: either way they can untick. */
   source: 'assistant' | 'local';
   /** The sentence to show, and announce, for this result. */
@@ -41,6 +53,7 @@ export async function understandConcerns(
   text: string,
   catalogue: Catalogue,
   remote?: RemoteMapper,
+  options: { /** True when the text already includes the person's answer to a follow up: do not ask again. */ answered?: boolean } = {},
 ): Promise<Understood> {
   const heard = cleanFreeText(text);
   const local = mapFreeText(heard, catalogue);
@@ -71,7 +84,29 @@ export async function understandConcerns(
         ? MEDICAL_ONLY_MESSAGE
         : NO_MATCH_MESSAGE;
 
-  const spoken = [heardBack(reflectWords(heard)), message].filter(Boolean).join(' ');
+  // The assistant may have something to say even when it matched nothing ("a bit of everything"), so
+  // its reflection and question are kept whenever it answered at all.
+  // (Not when the offline mapper found things the assistant did not: its line would be about something else.)
+  const sameStory = useRemote || ids.length === 0;
+  const reflection = sameStory ? remoteResult?.reflection : undefined;
+  const clarify = options.answered || !sameStory ? undefined : remoteResult?.clarify;
+  const ranked = useRemote ? (remoteResult!.priorities ?? []).map((id) => normaliseConcern(String(id))).filter((id) => ids.includes(id)) : [];
+  const priorities = [...new Set([...ranked, ...ids])];
 
-  return { outcome, ids, labels, seeAProfessional, heard, source: useRemote ? 'assistant' : 'local', message, spoken };
+  // When the mirror has its own kind line it replaces the word for word playback, so it is not said twice.
+  const spoken = [reflection ?? heardBack(reflectWords(heard)), message, clarify].filter(Boolean).join(' ');
+
+  return {
+    outcome,
+    ids,
+    labels,
+    seeAProfessional,
+    heard,
+    priorities,
+    ...(reflection ? { reflection } : {}),
+    ...(clarify ? { clarify } : {}),
+    source: useRemote ? 'assistant' : 'local',
+    message,
+    spoken,
+  };
 }

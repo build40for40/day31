@@ -10,6 +10,8 @@ export interface RefinerState {
   /** The key the plan was made for, or null when there is no model plan. */
   key: string | null;
   plan: Plan | null;
+  /** The plan's short summary from the model, when it wrote one. */
+  summary?: string;
 }
 
 export interface PlanRefiner {
@@ -44,14 +46,17 @@ export function createPlanRefiner(
 
   const run = async (id: number, key: string, input: LlmPlanInput, ctl: AbortController) => {
     let plan: Plan | null = null;
+    let summary: string | undefined;
     try {
-      plan = (await planner(input, ctl.signal))?.plan ?? null;
+      const result = await planner(input, ctl.signal);
+      plan = result?.plan ?? null;
+      summary = result?.summary;
     } catch {
       plan = null;
     }
     if (id !== latest) return;
     controller = undefined;
-    onState({ loading: false, key: plan ? key : null, plan });
+    onState({ loading: false, key: plan ? key : null, plan, ...(summary ? { summary } : {}) });
   };
 
   return {

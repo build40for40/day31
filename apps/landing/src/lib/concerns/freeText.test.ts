@@ -8,6 +8,20 @@ const ids = (text: string, catalogue: Catalogue = activeCatalogue) => mapFreeTex
 
 describe('mapFreeText: everyday wording to catalogue ids', () => {
   const table: [string, string[]][] = [
+    ['smoother skin', ['dry-skin']],
+    ['I want glowy skin', ['dull-skin']],
+    ['my skin feels rough', ['dry-skin']],
+    ['my skin feels flaky', ['dry-skin']],
+    ['I want to look less drained', ['dull-skin']],
+    ['my forehead lines', ['fine-lines']],
+    ['sun damage', ['uneven-tone']],
+    ['my pores', ['breakouts']],
+    ['big pores and an oily T-zone', ['breakouts']],
+    ['I want to look younger', ['fine-lines']],
+    ['red cheeks', ['uneven-tone']],
+    ['scars', ['uneven-tone']],
+    ['bags', ['dark-circles']],
+    ['tired looking', ['dull-skin']],
     ['my under eyes look puffy and tired, and I get spots', ['dark-circles', 'breakouts']],
     ['I have bags under my eyes', ['dark-circles']],
     ['dark circles', ['dark-circles']],

@@ -5,7 +5,7 @@
  * enforced here rather than hoped for.
  */
 import type { Catalogue, CatalogueEntry, ConcernId } from '@day31/catalogue';
-import type { Concern, DroppedStep, Plan, PlanConstraints, PlanFit, PlanStep } from '@day31/journey';
+import type { Concern, DroppedStep, Plan, PlanConstraints, PlanFit, PlanStep, RoutinePeriod } from '@day31/journey';
 import { EMPTY_PLAN_CHECK_IN_DAYS, MAX_CHECK_IN_DAYS, MIN_CHECK_IN_DAYS, passGuardrails, periodFor, writeWhy } from '@day31/plan';
 
 /** Most steps the model may propose. A plan longer than this is not a gentle one. */
@@ -13,16 +13,30 @@ export const MAX_STEPS = 12;
 /** A why longer than this is replaced rather than shown. */
 export const MAX_WHY_CHARS = 400;
 export const MAX_NOTE_CHARS = 300;
+/** A plan summary longer than this is dropped rather than shown. */
+export const MAX_SUMMARY_CHARS = 500;
+/** Longest piece of the person's own words passed on to the planner. */
+export const MAX_WORDS_CHARS = 500;
+/** Longest mapper reflection passed on to the planner. */
+export const MAX_REFLECTION_CHARS = 320;
 
 export interface PlanRequest {
   concerns: Concern[];
   constraints: PlanConstraints;
+  /** The person's own words, cleaned and capped. Data only. */
+  words?: string;
+  /** Concern ids ranked by what matters most to them, known ids only. The concerns are already in this order. */
+  priorities?: string[];
+  /** The mapper's kind line about what it heard. Data only. */
+  reflection?: string;
 }
 
 export interface ValidatedPlan {
   plan: Plan;
   /** A short extra line from the model, after the guardrails. Optional. */
   note?: string;
+  /** Two or three kind sentences on the approach and what to expect, after the guardrails. Optional. */
+  summary?: string;
 }
 
 const PERIOD_ORDER = { morning: 0, any: 1, evening: 2 } as const;
@@ -56,6 +70,19 @@ interface Candidate {
   firstConcern: number;
   order: number;
   why: string | null;
+  /** The model's suggestion, only ever used when allowedPeriods includes it. */
+  suggestedPeriod: unknown;
+}
+
+/**
+ * The periods a step may be placed in. The catalogue rule (periodFor) is authoritative: an entry it puts
+ * in the morning (sunscreen) or evening (retinoid, sleep) stays there, and anything that is not a daily
+ * habit stays "any". Only an entry the rule leaves as "any" may be moved by the model, to morning or evening.
+ */
+export function allowedPeriods(entry: CatalogueEntry): RoutinePeriod[] {
+  const base = periodFor(entry);
+  if (base !== 'any' || entry.tier >= 3 || entry.minutesPerDay === 0) return [base];
+  return ['any', 'morning', 'evening'];
 }
 
 /**
@@ -91,17 +118,17 @@ export function validatePlanAnswer(
   let order = 0;
   for (const item of answer.steps.slice(0, MAX_STEPS * 2)) {
     if (!item || typeof item !== 'object') continue;
-    const { entryId, why } = item as { entryId?: unknown; why?: unknown };
+    const { entryId, why, period } = item as { entryId?: unknown; why?: unknown; period?: unknown };
     if (typeof entryId !== 'string') continue;
     const entry = byId.get(entryId.trim());
     if (!entry) continue;
     if (entry.educationOnly || entry.tier === 4) return null;
     if (!relevant.has(entry.id) || candidates.has(entry.id)) continue;
-    candidates.set(entry.id, makeCandidate(entry, typeof why === 'string' ? why : null, order++));
+    candidates.set(entry.id, makeCandidate(entry, typeof why === 'string' ? why : null, order++, period));
     if (candidates.size >= MAX_STEPS) break;
   }
 
-  function makeCandidate(entry: CatalogueEntry, why: string | null, position: number): Candidate {
+  function makeCandidate(entry: CatalogueEntry, why: string | null, position: number, suggestedPeriod?: unknown): Candidate {
     const helped = helpedBy(entry);
     return {
       entry,
@@ -111,6 +138,7 @@ export function validatePlanAnswer(
       firstConcern: Math.min(...helped.map((id) => concernIndex.get(id) ?? 0)),
       order: position,
       why,
+      suggestedPeriod,
     };
   }
 
@@ -134,6 +162,7 @@ export function validatePlanAnswer(
       Number(b.professional) - Number(a.professional) ||
       a.entry.tier - b.entry.tier ||
       b.impact - a.impact ||
+      a.firstConcern - b.firstConcern ||
       a.entry.costGBP - b.entry.costGBP ||
       a.entry.minutesPerDay - b.entry.minutesPerDay ||
       a.order - b.order,
@@ -164,11 +193,17 @@ export function validatePlanAnswer(
   if (kept.length === 0) return null;
 
   // 4. Order: a professional pointer first, then gentlest rung, morning, any, evening, then the model's order.
+  const periodOf = (c: Candidate): RoutinePeriod => {
+    const allowed = allowedPeriods(c.entry);
+    const wanted = c.suggestedPeriod;
+    return typeof wanted === 'string' && (allowed as string[]).includes(wanted) ? (wanted as RoutinePeriod) : periodFor(c.entry);
+  };
   const ordered = [...kept].sort(
     (a, b) =>
       Number(b.professional) - Number(a.professional) ||
       a.entry.tier - b.entry.tier ||
-      PERIOD_ORDER[periodFor(a.entry)] - PERIOD_ORDER[periodFor(b.entry)] ||
+      PERIOD_ORDER[periodOf(a)] - PERIOD_ORDER[periodOf(b)] ||
+      a.firstConcern - b.firstConcern ||
       a.order - b.order,
   );
   const steps: PlanStep[] = ordered.map((c) => ({
@@ -176,7 +211,7 @@ export function validatePlanAnswer(
     name: c.entry.name,
     tier: c.entry.tier,
     concerns: c.helped,
-    period: periodFor(c.entry),
+    period: periodOf(c),
     minutesPerDay: c.entry.minutesPerDay,
     costGBP: c.entry.costGBP,
     why: safeWhy(c),
@@ -239,5 +274,7 @@ export function validatePlanAnswer(
 
   const noteText = typeof answer.note === 'string' ? oneLine(answer.note) : '';
   const note = noteText && noteText.length <= MAX_NOTE_CHARS ? (passGuardrails(noteText) ?? undefined) : undefined;
-  return note ? { plan, note } : { plan };
+  const summaryText = typeof answer.summary === 'string' ? oneLine(answer.summary) : '';
+  const summary = summaryText && summaryText.length <= MAX_SUMMARY_CHARS ? (passGuardrails(summaryText) ?? undefined) : undefined;
+  return { plan, ...(note ? { note } : {}), ...(summary ? { summary } : {}) };
 }
