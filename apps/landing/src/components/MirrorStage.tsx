@@ -19,8 +19,14 @@ interface MirrorStageProps {
   meshStatus: MeshStatus;
   meshPoints: number;
   faceLocked: boolean;
-  /** The hologram guide to show in the oval, or null for none. */
-  ghost: { guideId: string; pose: GuidePose } | null;
+  /** The hologram guide to show beside the oval, or null for none. */
+  ghost: { guideId: string; pose: GuidePose; label: string } | null;
+  /** 0 to 1 through the current step: fills the ring round the oval. */
+  stepProgress: number;
+  /** Bumps on every photo taken, to flash the stage. */
+  shots: number;
+  /** What the mirror is doing right now, in the chip above the oval. */
+  statusLabel: string | null;
 }
 
 const STOCK_IMAGE_SRC = `${import.meta.env.BASE_URL}mirror-placeholder.jpg`;
@@ -38,9 +44,14 @@ export function MirrorStage({
   meshPoints,
   faceLocked,
   ghost,
+  stepProgress,
+  shots,
+  statusLabel,
 }: MirrorStageProps) {
   const isLive = status === 'live';
   const showOval = isLive && scanPhase !== 'done';
+  const scanning = scanPhase === 'aligning' || scanPhase === 'capturing';
+  const ringPct = Math.round(Math.max(0, Math.min(1, stepProgress)) * 100);
 
   return (
     <div className="mirror-stage" aria-label="Mirror reflection">
@@ -78,10 +89,43 @@ export function MirrorStage({
             <ellipse className="scan-oval__ring" cx="150" cy="200" rx="148" ry="198" />
             <ellipse className="scan-oval__ticks" cx="150" cy="200" rx="140" ry="190" />
             <path className="scan-oval__cardinal" d="M150 0v14M150 386v14M0 200h14M286 200h14" />
+            {scanning && (
+              <>
+                {/* A short arc racing round the oval: the mirror is looking */}
+                <ellipse className="scan-oval__sweep" cx="150" cy="200" rx="148" ry="198" pathLength={100} />
+                {/* Fills as you hold the pose; full means it's got you */}
+                <ellipse
+                  className="scan-oval__progress"
+                  cx="150"
+                  cy="200"
+                  rx="148"
+                  ry="198"
+                  pathLength={100}
+                  strokeDasharray={`${ringPct} 100`}
+                />
+              </>
+            )}
           </svg>
-          {ghost && <GhostGuide guideId={ghost.guideId} pose={ghost.pose} locked={faceLocked && ghost.pose === 'straight'} />}
+          {statusLabel && (
+            <div className={`scan-status scan-status--${scanPhase} ${faceLocked ? 'is-locked' : ''}`}>
+              <span className="scan-status__dot" />
+              {statusLabel}
+            </div>
+          )}
         </div>
       )}
+
+      {/* The guide stands beside you, not over you: copy her pose */}
+      {isLive && ghost && (
+        <div className="ghost-dock" aria-hidden="true">
+          <span className="ghost-dock__label">Guide</span>
+          <GhostGuide guideId={ghost.guideId} pose={ghost.pose} locked={false} />
+          <span className="ghost-dock__pose">{ghost.label}</span>
+        </div>
+      )}
+
+      {/* A soft flash on every photo, keyed so each shot replays it */}
+      {shots > 0 && <div key={shots} className="scan-flash" aria-hidden="true" />}
 
       {/* Face mesh layer (card 2b), drawn in on-screen, already mirrored coordinates */}
       <canvas

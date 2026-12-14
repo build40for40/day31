@@ -959,3 +959,174 @@ body,
     animation: none;
   }
 }
+
+/* Scan status: a chip above the oval saying exactly what's happening */
+.scan-status {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--hud-faint);
+  border-radius: 999px;
+  background: rgba(18, 15, 12, 0.45);
+  backdrop-filter: blur(6px);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+  white-space: nowrap;
+  text-shadow: none;
+}
+
+.scan-status__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f5c76b;
+  box-shadow: 0 0 8px rgba(245, 199, 107, 0.8);
+  animation: hud-blink 0.9s steps(2, start) infinite;
+}
+
+.scan-status.is-locked,
+.scan-status--capturing {
+  border-color: var(--hud-accent);
+  color: var(--hud-accent);
+}
+
+.scan-status.is-locked .scan-status__dot,
+.scan-status--capturing .scan-status__dot {
+  background: var(--hud-accent);
+  box-shadow: 0 0 10px rgba(191, 232, 224, 0.9);
+  animation: none;
+}
+
+/* The sweep: a short bright arc racing round the oval while it looks */
+.scan-oval__sweep {
+  stroke: var(--hud-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 7 93;
+  opacity: 0.85;
+  filter: drop-shadow(0 0 6px rgba(191, 232, 224, 0.9));
+  animation: oval-sweep 1.6s linear infinite;
+}
+
+.scan-oval.is-locked .scan-oval__sweep,
+.scan-oval--capturing .scan-oval__sweep {
+  animation-duration: 0.6s;
+}
+
+/* The progress ring: fills as you hold the pose */
+.scan-oval__progress {
+  stroke: var(--hud-accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  transition: stroke-dasharray 120ms linear;
+  filter: drop-shadow(0 0 8px rgba(191, 232, 224, 0.7));
+}
+
+@keyframes oval-sweep {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* Photo flash */
+.scan-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, 0.55), rgba(191, 232, 224, 0.15) 60%, transparent 80%);
+  animation: scan-flash 380ms ease-out both;
+}
+
+@keyframes scan-flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Guide panel: the hologram stands beside you, never over your face */
+.ghost-dock {
+  position: absolute;
+  top: 50%;
+  right: calc(50% + min(58dvh, 108vw) * 0.375 + 28px);
+  height: min(38dvh, 340px);
+  aspect-ratio: 3 / 4;
+  transform: translateY(-52%);
+  pointer-events: none;
+  border: 1px solid var(--hud-faint);
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 40%, rgba(150, 220, 230, 0.12), rgba(10, 12, 14, 0.55) 75%);
+  box-shadow: 0 0 30px rgba(191, 232, 224, 0.12), inset 0 0 24px rgba(191, 232, 224, 0.08);
+  overflow: hidden;
+  animation: ghost-in 600ms ease both;
+}
+
+.ghost-dock .ghost-guide {
+  -webkit-mask-image: radial-gradient(ellipse 48% 50% at 50% 45%, #000 60%, transparent 100%);
+  mask-image: radial-gradient(ellipse 48% 50% at 50% 45%, #000 60%, transparent 100%);
+}
+
+.ghost-dock .ghost-guide__face {
+  height: 175%;
+  top: -30%;
+}
+
+.ghost-dock .ghost-guide__face.is-shown {
+  opacity: 0.85;
+}
+
+.ghost-dock__label,
+.ghost-dock__pose {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hud);
+  text-shadow: var(--text-shadow);
+}
+
+.ghost-dock__label {
+  top: 10px;
+}
+
+.ghost-dock__pose {
+  bottom: 10px;
+  color: var(--hud-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-oval__sweep,
+  .scan-status__dot,
+  .scan-flash {
+    animation: none;
+  }
+}
+
+/* Phones: no room beside the oval, so the guide tucks in at the right edge */
+@media (max-width: 760px) {
+  .ghost-dock {
+    right: 6px;
+    height: 112px;
+    top: 58%;
+  }
+
+  .scan-status {
+    font-size: 0.62rem;
+    padding: 5px 10px;
+  }
+}
