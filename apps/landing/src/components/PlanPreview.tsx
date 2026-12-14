@@ -17,6 +17,8 @@ interface PlanPreviewProps {
   summary?: string;
   /** The plan came from the model, choosing only from the catalogue. */
   personalised?: boolean;
+  /** Why the plan is the standard one: a guest (sign in for the personalised plan) or the model did not answer. */
+  standardReason?: 'guest' | 'unavailable';
   /** Optional slot for the fit sliders (card 7), shown above the plan. */
   controls?: ReactNode;
   /** Optional slot for the opt-in after picture, shown under the steps. */
@@ -32,7 +34,7 @@ interface PlanPreviewProps {
  * App.tsx where <PlanPreview> is rendered from usePlan().plan, so swapping
  * it is one import and one element.
  */
-export function PlanPreview({ plan, summary, refining = false, personalised = false, placeholder, controls, afterPicture, onEdit, onClose }: PlanPreviewProps) {
+export function PlanPreview({ plan, summary, refining = false, personalised = false, standardReason, placeholder, controls, afterPicture, onEdit, onClose }: PlanPreviewProps) {
   const groups = groupByPeriod(plan);
   const shopping = shoppingList(plan);
   // The concern names the person recognises, from the plan itself, with the catalogue name as the fallback
@@ -50,6 +52,14 @@ export function PlanPreview({ plan, summary, refining = false, personalised = fa
       </header>
 
       {controls}
+
+      {!refining && !personalised && standardReason && (
+        <p className="rail-copy rail-copy--muted" role="status" aria-live="polite">
+          {standardReason === 'guest'
+            ? 'This is the standard plan. Sign in and the mirror will personalise it for you.'
+            : 'This is the standard plan. The mirror could not personalise it just now.'}
+        </p>
+      )}
 
       {(refining || personalised) && (
         <p className="rail-copy rail-copy--muted" role="status" aria-live="polite">

@@ -255,13 +255,20 @@ export async function handlePlan(
       })
       .finalMessage();
 
-    if (message.stop_reason === 'refusal' || message.stop_reason === 'max_tokens') return json({ error: 'assistant_unavailable' }, 503);
+    if (message.stop_reason === 'refusal' || message.stop_reason === 'max_tokens') {
+      console.warn(JSON.stringify({ event: 'plan_failed', reason: 'stop_reason', stopReason: message.stop_reason }));
+      return json({ error: 'assistant_unavailable' }, 503);
+    }
     const block = message.content.find((b): b is Anthropic.TextBlock => b.type === 'text');
     const validated = block ? validatePlanAnswer(block.text, catalogue, input, deps.now) : null;
-    if (!validated) return json({ error: 'assistant_unavailable' }, 503);
+    if (!validated) {
+      console.warn(JSON.stringify({ event: 'plan_failed', reason: block ? 'validation' : 'no_text' }));
+      return json({ error: 'assistant_unavailable' }, 503);
+    }
     return json(validated);
   } catch (error) {
-    console.warn(JSON.stringify({ event: 'plan_failed', kind: error instanceof Error ? error.name : 'unknown' }));
+    const status = (error as { status?: unknown } | null)?.status;
+    console.warn(JSON.stringify({ event: 'plan_failed', reason: 'error', kind: error instanceof Error ? error.name : 'unknown', ...(typeof status === 'number' ? { status } : {}) }));
     return json({ error: 'assistant_unavailable' }, 503);
   }
 }
