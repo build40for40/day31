@@ -8,7 +8,9 @@ import { RightRail } from './components/RightRail';
 import { ScanPanel } from './components/ScanPanel';
 import { useAuth } from './hooks/useAuth';
 import { useFaceMesh, type UseFaceMeshResult } from './hooks/useFaceMesh';
-import { NO_FACE } from './lib/vision/alignment';
+import { HINT_COPY, NO_FACE } from './lib/vision/alignment';
+import { DONE_LINE, STEP_LINES } from './lib/scan/voiceLines';
+import { useVoiceGuide } from './hooks/useVoiceGuide';
 import { nearestByIta } from './lib/vision/skinTone';
 import { DEFAULT_GUIDE_ID, GUIDES, ROOM_LIGHT_BIAS, type GuidePose } from './lib/guides';
 import { nextGuideId } from './components/GhostGuide';
@@ -108,6 +110,60 @@ export function App() {
   // Wait for a skin tone reading (or a dead mesh) so the guide doesn't swap mid fade in
   const guideReady = pickedGuideId !== null || autoGuideId !== null || mesh.status !== 'ready';
 
+  // Voice guide: says each step out loud, plus a nudge if you drift
+  const voice = useVoiceGuide();
+  const { say } = voice;
+  const startScan = useCallback(() => {
+    // Speak inside the click so iOS Safari allows it
+    say(STEP_LINES.straight);
+    scan.start();
+  }, [say, scan]);
+  const retakeScan = useCallback(() => {
+    say(STEP_LINES.straight);
+    scan.retake();
+  }, [say, scan]);
+  const spokenStepRef = useRef(-1);
+  useEffect(() => {
+    if (scan.phase === 'aligning') {
+      if (spokenStepRef.current !== scan.stepIndex) {
+        // Step one was already said by the click that started it
+        if (scan.stepIndex > 0) say(STEP_LINES[SCAN_STEPS[scan.stepIndex].id]);
+        spokenStepRef.current = scan.stepIndex;
+      }
+    } else {
+      if (scan.phase === 'done') say(DONE_LINE);
+      if (scan.phase === 'error' && scan.errorMessage) say(scan.errorMessage);
+      spokenStepRef.current = -1;
+    }
+  }, [scan.phase, scan.stepIndex, scan.errorMessage, say]);
+  // Nudges only on straight ahead and hold still, only if the same one has
+  // stuck for a couple of seconds, and never more than every 4 seconds
+  const lastNudgeRef = useRef(0);
+  const hint = mesh.metrics.hint;
+  useEffect(() => {
+    if (scan.phase !== 'aligning' || (stepId !== 'straight' && stepId !== 'still')) return;
+    if (hint === 'locked') return;
+    const t = window.setTimeout(() => {
+      if (Date.now() - lastNudgeRef.current < 4000) return;
+      lastNudgeRef.current = Date.now();
+      say(HINT_COPY[hint]);
+    }, 2200);
+    return () => window.clearTimeout(t);
+  }, [hint, scan.phase, stepId, say]);
+
+  const scanStatus = (() => {
+    const total = SCAN_STEPS.length;
+    if (scan.phase === 'aligning') {
+      const step = SCAN_STEPS[scan.stepIndex];
+      const tracking = mesh.status === 'ready' && (stepId === 'straight' || stepId === 'still');
+      const state = tracking ? (mesh.metrics.aligned ? 'Locked' : mesh.metrics.found ? 'Tracking' : 'Searching') : 'Scanning';
+      return `${state} · ${scan.stepIndex + 1}/${total} · ${step.label}`;
+    }
+    if (scan.phase === 'capturing') return `Capturing · ${Math.min(scan.frameScores.length + 1, FRAME_COUNT)}/${FRAME_COUNT}`;
+    if (scan.phase === 'error') return 'Scan paused';
+    return null;
+  })();
+
   const {
     period,
     setPeriod,
@@ -146,7 +202,14 @@ export function App() {
         meshStatus={mesh.status}
         meshPoints={mesh.pointCount}
         faceLocked={mesh.metrics.aligned}
-        ghost={scanning && guideReady ? { guideId, pose: ghostPose } : null}
+        ghost={
+          scanning && guideReady && stepId !== 'hair'
+            ? { guideId, pose: ghostPose, label: SCAN_STEPS[scan.stepIndex]?.label ?? '' }
+            : null
+        }
+        stepProgress={scan.stepProgress}
+        shots={scan.shots}
+        statusLabel={scanStatus}
       />
 
       <div className="mirror-rails">
@@ -186,7 +249,12 @@ export function App() {
           scanActive={scan.phase === 'aligning' || scan.phase === 'capturing' || scan.phase === 'done'}
           scanSlot={
             <ScanPanel
-              scan={scan} hasScan={scanPhoto !== null} meshStatus={mesh.status}
+              scan={{ ...scan, start: startScan, retake: retakeScan }}
+              hasScan={scanPhoto !== null}
+              meshStatus={mesh.status}
+              voiceSupported={voice.supported}
+              voiceOn={voice.enabled}
+              onToggleVoice={voice.toggle}
               alignment={mesh.metrics}
               guideMatched={pickedGuideId === null && autoGuideId !== null}
               onChangeGuide={changeGuide}
