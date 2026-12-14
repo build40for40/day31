@@ -8,14 +8,30 @@ interface ScanPanelProps {
 
 /** Guided scan prompts and controls. Lives on the right rail, never over the face. */
 export function ScanPanel({ scan, hasScan }: ScanPanelProps) {
-  const { phase, stepIndex, errorMessage, start, retake, accept, cancel } = scan;
+  const { phase, stepIndex, frameScores, bestFrame, errorMessage, start, retake, accept, cancel } = scan;
   const scanning = phase === 'aligning' || phase === 'capturing';
+
+  // Nothing hidden: show every frame's sharpness and which one we kept
+  const telemetry = frameScores.length > 0 && (
+    <dl className="hud-readout" aria-label="Frame sharpness">
+      {frameScores.map((score, i) => (
+        <div key={i} className={`hud-readout__row ${i === bestFrame ? 'is-kept' : ''}`}>
+          <dt>Frame {i + 1}</dt>
+          <dd>
+            {Math.round(score)}
+            {i === bestFrame ? ' ◂ kept' : ''}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
 
   if (phase === 'done') {
     return (
       <div className="scan-panel" aria-live="polite">
         <p className="scan-step-label">Here's you today</p>
         <p className="rail-copy">Happy with this one? Next we'll take a gentle look at it together.</p>
+        {telemetry}
         <div className="scan-actions">
           <button type="button" className="mirror-action mirror-action--primary" onClick={accept}>
             Use this
@@ -46,6 +62,7 @@ export function ScanPanel({ scan, hasScan }: ScanPanelProps) {
         <p className="rail-copy rail-copy--muted scan-hint">
           {phase === 'capturing' ? 'Snapping now…' : current.hint}
         </p>
+        {telemetry}
         <button type="button" className="mirror-action mirror-action--ghost" onClick={cancel}>
           Stop scan
         </button>
