@@ -29,7 +29,7 @@ export interface Violation {
 }
 
 export interface SoftFinding {
-  rule: 'clash-warning' | 'professional-dropped-for-sliders' | 'priority-inversion' | 'empty-plan' | 'uncovered-concern' | 'own-step';
+  rule: 'clash-warning' | 'professional-dropped-for-sliders' | 'priority-inversion' | 'empty-plan' | 'uncovered-concern';
   detail: string;
 }
 
@@ -54,7 +54,8 @@ export function checkPlan(plan: Plan, input: { concerns: Concern[]; constraints:
   const seen = new Set<string>();
   for (const step of plan.steps) {
     if (step.entryId.startsWith('mirror-') && step.origin === 'mirror') {
-      // The mirror's own step: not in the catalogue, so check what can be checked and report it separately.
+      // Claude authored step (every step of a Claude plan): not in the catalogue, so the catalogue id checks do not
+      // apply. Time, budget, clash, guardrail wording and professional pointer invariants below still run on it.
       const own: CatalogueEntry = {
         id: step.entryId,
         name: step.name,
@@ -72,9 +73,9 @@ export function checkPlan(plan: Plan, input: { concerns: Concern[]; constraints:
       seen.add(step.entryId);
       if (step.tier > 2) add('tier-4-step', step.entryId);
       if (step.tier === 2 && !step.safetyNotes) add('guardrail', `${step.entryId}: active without a safety note`);
-      const ownVerdict = checkGuardrails(step.why);
+      const ownVerdict = checkGuardrails(`${step.name}. ${step.why}`);
       if (!ownVerdict.ok) add('guardrail', `${step.entryId}: ${ownVerdict.violations.map((v) => v.rule).join(',')}`);
-      soft.push({ rule: 'own-step', detail: step.entryId });
+      if (step.period !== 'morning' && /\b(sunscreen|spf)\b/i.test(step.name)) add('spf-not-morning', `${step.entryId} is ${step.period}`);
       continue;
     }
     const entry = byId.get(step.entryId);

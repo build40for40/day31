@@ -5,6 +5,7 @@ import { isPlaceholderCatalogue } from '@day31/plan';
 
 import type { PlanIntent } from './useFreeText';
 import { createLlmPlanner, type LlmPlanInput } from '../lib/plan/llmPlan';
+import { choosePlan, type PlanStatus } from '../lib/plan/choose';
 import { createPlanRefiner } from '../lib/plan/refine';
 import {
   EMPTY_PICKS,
@@ -18,10 +19,10 @@ import {
 } from '../lib/concerns/picker';
 
 export interface UsePlanOptions {
-  /** Signed in people can get the model plan. Guests only ever see the catalogue plan. */
+  /** Guests and signed in people both ask Claude (guests through a rate limit). */
   isAuthenticated?: boolean;
   getAccessToken?: () => Promise<string | null>;
-  /** Ask the model for the plan. Pass true once the person has asked for it (the plan screen is open). */
+  /** Ask Claude for the plan. Pass true once the person has asked for it (the plan screen is open). */
   refine?: boolean;
 }
 
@@ -56,14 +57,25 @@ export interface UsePlanResult {
   setConstraints: (constraints: PlanConstraints) => void;
   /** The plan for the current picks and constraints, memoised. */
   plan: Plan;
-  /** 'model' when the plan came from the model (choosing only catalogue entries), else 'catalogue', the deterministic builder. */
+  /** 'model' when the plan was written by Claude (also while a newer one is loading), else 'catalogue', the hidden fallback builder. */
   source: 'model' | 'catalogue';
-  /** True while the model plan is being fetched. The catalogue plan is already showing. */
+  /**
+   * 'idle': nothing picked yet. 'loading': Claude is building the plan (the previous Claude plan, if there is one
+   * for these concerns, stays in `plan`, otherwise `plan` has no steps yet). 'model': Claude's plan for exactly
+   * these inputs. 'fallback': Claude failed, so `plan` is the standard catalogue plan.
+   */
+  status: PlanStatus;
+  /** True while Claude's plan is being fetched. */
   loading: boolean;
   /** The model's short summary of the approach, when the plan came from the model and it wrote one. */
   summary?: string;
   /** True when the catalogue is dummy content, so the UI shows a "Demo data" badge. */
   placeholder: boolean;
+}
+
+/** The concerns key a Claude plan was made for, read back from the plan's own concerns. */
+function modelResultConcerns(plan: Plan): string {
+  return JSON.stringify(plan.concerns.map((c) => [c.id, c.seeAProfessional]));
 }
 
 /**
@@ -91,12 +103,15 @@ export function usePlan(planOptions: UsePlanOptions = {}): UsePlanResult {
   // createdAt is stamped when the inputs change, not on every render.
   const catalogueRoute = useMemo(() => planFromConcerns(concerns, constraints, activeCatalogue), [concerns, constraints]);
 
-  // The model plan. The catalogue plan above is always built and always the fallback: the model plan is
-  // swapped in only when it is for exactly the current concerns and sliders, so a stale one never shows.
+  // Claude writes the plan. The catalogue plan above is only the hidden fallback for when Claude fails. The last
+  // Claude plan is kept while a new one loads (shown dimmed), so the catalogue plan never flashes in between.
   const [modelResult, setModelResult] = useState<{ key: string; plan: Plan; summary?: string } | null>(null);
+  // The input key of a request that failed. The standard plan is shown for exactly that input.
+  const [failedKey, setFailedKey] = useState<string | null>(null);
   // What the person said in their own words, kept for the planner.
   const [intent, setIntent] = useState<PlanIntent | null>(null);
   const [loading, setLoading] = useState(false);
+  const concernsKey = useMemo(() => JSON.stringify(concerns.map((c) => [c.id, c.seeAProfessional])), [concerns]);
   const inputKey = useMemo(
     () =>
       JSON.stringify([
@@ -115,7 +130,10 @@ export function usePlan(planOptions: UsePlanOptions = {}): UsePlanResult {
       planner
         ? createPlanRefiner(planner, (state) => {
             setLoading(state.loading);
-            if (state.plan && state.key) setModelResult({ key: state.key, plan: state.plan, summary: state.summary });
+            if (state.plan && state.key) {
+              setModelResult({ key: state.key, plan: state.plan, summary: state.summary });
+              setFailedKey(null);
+            } else if (state.failed && state.failedKey) setFailedKey(state.failedKey);
           })
         : null,
     [planner],
@@ -132,18 +150,36 @@ export function usePlan(planOptions: UsePlanOptions = {}): UsePlanResult {
   useEffect(() => {
     if (!refine || !refiner || concerns.length === 0) {
       refiner?.cancel();
-      if (!refine) requestedWhileOpen.current = false;
+      if (!refine) {
+        requestedWhileOpen.current = false;
+        // Reopening the plan screen is a fresh chance: a plan that failed earlier is asked for again.
+        setFailedKey(null);
+      }
       return;
     }
-    if (modelKey === inputKey) return;
+    if (modelKey === inputKey || failedKey === inputKey) return;
     // The first ask goes straight away. After that it waits for the sliders to settle.
     refiner.request(inputKey, latest.current, !requestedWhileOpen.current);
     requestedWhileOpen.current = true;
     return () => refiner.cancel();
-  }, [refine, refiner, inputKey, modelKey, concerns.length]);
+  }, [refine, refiner, inputKey, modelKey, failedKey, concerns.length]);
 
-  const useModel = modelResult !== null && modelResult.key === inputKey;
-  const plan = useModel ? modelResult.plan : catalogueRoute;
+  const exact = modelResult !== null && modelResult.key === inputKey;
+  const pending = useMemo<Plan>(
+    () => ({ ...catalogueRoute, steps: [], learnMore: [], totalMinutesPerDay: 0, totalCostGBP: 0 }),
+    [catalogueRoute],
+  );
+  const { status, plan, fromModel } = choosePlan({
+    hasConcerns: concerns.length > 0,
+    exact,
+    // A previous Claude plan for the same concerns stays on screen while the new one loads.
+    sameConcerns: modelResult !== null && modelResultConcerns(modelResult.plan) === concernsKey,
+    failedHere: !exact && failedKey === inputKey,
+    lastOutcomeFailed: failedKey !== null,
+    model: modelResult?.plan ?? null,
+    catalogue: catalogueRoute,
+    pending,
+  });
 
   const togglePick = useCallback((id: ConcernId) => dispatch({ type: 'toggle', id }), []);
   const addPicks = useCallback((ids: readonly ConcernId[], seeAProfessional = false, withIntent?: PlanIntent) => {
@@ -172,9 +208,11 @@ export function usePlan(planOptions: UsePlanOptions = {}): UsePlanResult {
     constraints,
     setConstraints,
     plan,
-    source: useModel ? 'model' : 'catalogue',
-    summary: useModel ? modelResult.summary : undefined,
-    loading,
+    source: fromModel ? 'model' : 'catalogue',
+    status,
+    summary: fromModel && modelResult ? modelResult.summary : undefined,
+    // Building the plan, including the moment before a request starts (the plan screen is not open yet).
+    loading: status === 'loading' || loading,
     placeholder: isPlaceholderCatalogue(activeCatalogue),
   };
 }

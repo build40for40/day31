@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Plan } from '@day31/journey';
 import { defaultMemoryClient, type MemoryClient, type RitualPeriod } from '../lib/memory/client';
 import { createPlanAccepter } from '../lib/routine/acceptPlan';
@@ -19,8 +19,10 @@ const STORAGE_KEY = 'day31.mirror.routine.v2';
 export interface RoutinePlanInput {
   /** The live plan. The routine on the rail follows it. */
   plan: Plan;
-  /** The model plan is on its way: the server copy waits for it. */
+  /** Claude's plan is on its way: nothing is sent to the server until it settles. */
   loading?: boolean;
+  /** False for the standard fallback plan: it shows on the rail but is never stored on the server as the person's routine. Defaults to true. */
+  storable?: boolean;
 }
 
 function todayKey(): string {
@@ -78,12 +80,18 @@ export function useRoutine(memoryClient: MemoryClient = defaultMemoryClient, pla
 
   const plan = planInput?.plan;
   const planLoading = planInput?.loading ?? false;
+  const storable = planInput?.storable ?? true;
   const livePlan = plan && !isEmptyPlan(plan) ? plan : null;
 
+  // While Claude is building the first plan, `plan` has concerns but no steps yet: hold the rows already on the rail.
+  const building = planLoading && livePlan !== null && livePlan.steps.length === 0;
+  const lastRows = useRef<RoutineLists | null>(null);
   const routines = useMemo<RoutineLists>(() => {
-    if (plan && livePlan) return routineFromPlan(plan, done);
+    if (building && lastRows.current) return withDone(lastRows.current, done);
+    if (plan && livePlan && !building) return routineFromPlan(plan, done);
     return withDone(remote ?? DEFAULT_ROUTINE, done);
-  }, [plan, livePlan, remote, done]);
+  }, [plan, livePlan, building, remote, done]);
+  lastRows.current = routines;
 
   // Signed in: keep the server routines matching the live plan.
   const accepter = useMemo(
@@ -103,9 +111,9 @@ export function useRoutine(memoryClient: MemoryClient = defaultMemoryClient, pla
   );
   useEffect(() => {
     if (!accepter) return;
-    if (livePlan) accepter.submit(livePlan, planLoading);
+    if (livePlan && storable) accepter.submit(livePlan, planLoading || building);
     return () => accepter.cancel();
-  }, [accepter, livePlan, planLoading]);
+  }, [accepter, livePlan, planLoading, storable]);
 
   const toggleStep = useCallback(
     (stepId: string) => {

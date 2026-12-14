@@ -18,11 +18,17 @@ const body = (overrides: Record<string, unknown> = {}) => ({
 const post = (userId: string, payload: unknown) =>
   apiFetch(ROUTE, userId, { method: 'POST', body: typeof payload === 'string' ? payload : JSON.stringify(payload) });
 const claudeSays = (value: unknown) => ({ content: [{ type: 'text' as const, text: typeof value === 'string' ? value : JSON.stringify(value) }] });
+const step = (over: Record<string, unknown> = {}) => ({
+  name: 'Glass of water',
+  why: 'A glass of water is a lovely way to start the day.',
+  kind: 'habit',
+  minutesPerDay: 1,
+  costGBP: 0,
+  period: 'morning',
+  ...over,
+});
 const goodAnswer = {
-  steps: [
-    { entryId: 'dry-water-habit', why: 'A glass of water is a lovely way to start the day.' },
-    { entryId: 'circles-sleep-habit', why: 'A little more rest feels good.' },
-  ],
+  steps: [step(), step({ name: 'Wind down before bed', why: 'A little more rest feels good.', minutesPerDay: 5, period: 'evening' })],
   learnMore: [{ entryId: 'circles-filler-info' }],
   checkInAfterDays: 21,
 };
@@ -93,20 +99,18 @@ describe('POST /day31/api/plan/build: auth and validation', () => {
 });
 
 describe('POST /day31/api/plan/build: the model', () => {
-  it('returns a real Plan built from the catalogue, with no-store caching', async () => {
+  it('returns a real Plan written by Claude, with no-store caching', async () => {
     mockClaude(claudeSays(goodAnswer));
     const res = await post(fakeUserId(), body());
     expect(res.status).toBe(200);
     expect(res.headers.get('Cache-Control')).toBe('no-store');
     const { plan } = (await res.json()) as { plan: any };
-    // The model's two steps come first. Spare time and budget are then filled from the catalogue, so a bigger slider only adds.
-    const ids = plan.steps.map((s: any) => s.entryId);
-    expect(ids).toEqual(expect.arrayContaining(['dry-water-habit', 'circles-sleep-habit']));
-    expect(ids.length).toBeGreaterThan(2);
+    // Exactly Claude's two steps: nothing is topped up from the catalogue.
+    expect(plan.steps.map((s: any) => s.entryId)).toEqual(['mirror-glass-of-water', 'mirror-wind-down-before-bed']);
+    expect(plan.steps.every((s: any) => s.origin === 'mirror')).toBe(true);
     expect(plan.steps[0].why).toBe('A glass of water is a lovely way to start the day.');
     expect(plan.learnMore).toEqual(['circles-filler-info']);
-    expect(plan.totalMinutesPerDay).toBeLessThanOrEqual(15);
-    expect(plan.totalCostGBP).toBeLessThanOrEqual(40);
+    expect(plan.totalMinutesPerDay).toBe(6);
     expect(plan.constraints).toEqual({ minutesPerDay: 15, budgetGBP: 40 });
     expect(plan.concerns.map((c: any) => c.id)).toEqual(['dry-skin', 'dark-circles']);
     expect(plan.fit).toBeDefined();
@@ -120,28 +124,27 @@ describe('POST /day31/api/plan/build: the model', () => {
     expect(mock.requests[0].messages[0].content).toContain('"budgetGBP":0');
   });
 
-  it('sends PERSONALITY_PROMPT, the catalogue ids and a schema constrained to them', async () => {
+  it('sends PERSONALITY_PROMPT, the NEVER rules and a schema where Claude authors every step', async () => {
     const mock = mockClaude(claudeSays(goodAnswer));
     await post(fakeUserId(), body());
     const request = mock.requests[0];
-    const { stepIds, learnIds } = allowedEntries(activeCatalogue, [{ id: 'dry-skin' }, { id: 'dark-circles' }]);
+    const { learnIds } = allowedEntries(activeCatalogue, [{ id: 'dry-skin' }, { id: 'dark-circles' }]);
     const system = typeof request.system === 'string' ? request.system : JSON.stringify(request.system);
     expect(system).toContain(PERSONALITY_PROMPT);
-    for (const id of [...stepIds, ...learnIds]) expect(system).toContain(`"id":"${id}"`);
-    // Entries for concerns that were not asked about are not offered
-    expect(system).not.toContain('"id":"lines-retinol"');
-    expect(request.output_config.format.type).toBe('json_schema');
+    expect(system).toMatch(/NEVER rules/);
+    // The catalogue's steps are not in the prompt, only education only reference entries.
+    expect(system).not.toContain('"id":"dry-water-habit"');
+    expect(system).toContain('"id":"circles-filler-info"');
     const props = request.output_config.format.schema.properties;
-    expect(props.steps.items.properties.entryId.enum).toEqual(stepIds);
+    expect(props.steps.items.properties.entryId).toBeUndefined();
+    expect(props.steps.items.required).toEqual(['name', 'why', 'kind', 'minutesPerDay', 'costGBP', 'period']);
     expect(props.learnMore.items.properties.entryId.enum).toEqual(learnIds);
-    expect(stepIds).not.toContain('circles-filler-info');
-    expect(learnIds).toContain('circles-filler-info');
   });
 
-  it('answers 503 for an unusable answer, an educationOnly step, or a Claude error', async () => {
+  it('answers 503 for an unusable answer, no valid steps, or a Claude error', async () => {
     mockClaude(claudeSays('Here is a lovely plan!'));
     expect((await post(fakeUserId(), body())).status).toBe(503);
-    mockClaude(claudeSays({ steps: [{ entryId: 'invented', why: 'x' }], learnMore: [], checkInAfterDays: 14 }));
+    mockClaude(claudeSays({ steps: [step({ name: 'Botox top up', why: 'Smooths lines.' })], learnMore: [], checkInAfterDays: 14 }));
     expect((await post(fakeUserId(), body())).status).toBe(503);
     mockClaude({ status: 500, message: 'boom' }, { status: 500, message: 'boom' });
     const res = await post(fakeUserId(), body());
@@ -149,22 +152,10 @@ describe('POST /day31/api/plan/build: the model', () => {
     expect(((await res.json()) as { error: string }).error).toBe('assistant_unavailable');
   });
 
-  it('drops a tier 4 step instead of failing the whole plan', async () => {
-    mockClaude(
-      claudeSays({
-        steps: [
-          { entryId: 'dry-water-habit', why: 'A glass of water is a lovely start.' },
-          { entryId: 'circles-filler-info', why: 'Try it.' },
-        ],
-        learnMore: [],
-        checkInAfterDays: 14,
-      }),
-    );
-    const res = await post(fakeUserId(), body());
-    expect(res.status).toBe(200);
-    const { plan } = (await res.json()) as { plan: { steps: { entryId: string }[]; learnMore: string[] } };
+  it('puts a tier 4 id named in learnMore there and never as a step', async () => {
+    mockClaude(claudeSays({ steps: [step()], learnMore: [{ entryId: 'circles-filler-info' }], checkInAfterDays: 14 }));
+    const { plan } = (await (await post(fakeUserId(), body())).json()) as { plan: { steps: { entryId: string }[]; learnMore: string[] } };
     expect(plan.steps.map((s) => s.entryId)).not.toContain('circles-filler-info');
-    expect(plan.steps.map((s) => s.entryId)).toContain('dry-water-habit');
     expect(plan.learnMore).toContain('circles-filler-info');
   });
 
@@ -183,12 +174,12 @@ describe('POST /day31/api/plan/build: the model', () => {
     expect((await post(fakeUserId(), body())).status).toBe(503);
   });
 
-  it('drops one of two exfoliating acids the model chose', async () => {
+  it('drops one of two exfoliating acids Claude wrote', async () => {
     mockClaude(
       claudeSays({
         steps: [
-          { entryId: 'dry-lactic-acid', why: 'A gentle acid can soften flaky patches. Read the safety note first.' },
-          { entryId: 'breakouts-salicylic', why: 'Salicylic acid can help clear pores. Read the safety note first.' },
+          step({ name: 'Lactic acid serum', kind: 'active', period: 'evening', safetyNote: 'Patch test first and build up slowly.' }),
+          step({ name: 'Salicylic acid toner', kind: 'active', period: 'evening', safetyNote: 'Patch test first and build up slowly.' }),
         ],
         learnMore: [],
         checkInAfterDays: 21,
@@ -196,8 +187,7 @@ describe('POST /day31/api/plan/build: the model', () => {
     );
     const res = await post(fakeUserId(), body({ concerns: [concern('dry-skin'), concern('breakouts')] }));
     const { plan } = (await res.json()) as { plan: { steps: { entryId: string }[] } };
-    const acids = plan.steps.filter((s) => ['dry-lactic-acid', 'breakouts-salicylic'].includes(s.entryId));
-    expect(acids).toHaveLength(1);
+    expect(plan.steps).toHaveLength(1);
   });
 
   it('keeps the person data out of the logs', async () => {
@@ -216,28 +206,25 @@ describe('POST /day31/api/plan/build: the model', () => {
 });
 
 describe('prompt and schema builders', () => {
-  it('state the limits and rules', () => {
-    const prompt = planSystemPrompt(activeCatalogue.entries.slice(0, 2), { minutesPerDay: 12, budgetGBP: 33 });
+  it('state the limits and rules, and leave every step to Claude', () => {
+    const prompt = planSystemPrompt([], { minutesPerDay: 12, budgetGBP: 33 });
     expect(prompt).toContain('12 minutes a day');
     expect(prompt).toContain('£33');
-    expect(prompt).toMatch(/educationOnly true/);
-    expect(prompt).toMatch(/gentlest rung/);
-  });
-
-  it('only includes safety notes for tier 2 and above', () => {
-    const entries = activeCatalogue.entries.filter((e) => e.tier === 0 || (e.tier === 2 && e.safetyNotes));
-    const lines = planSystemPrompt(entries, { minutesPerDay: 10, budgetGBP: 10 }).split('\n').filter((l) => l.startsWith('{'));
-    for (const line of lines) {
-      const parsed = JSON.parse(line);
-      expect('safetyNotes' in parsed).toBe(parsed.tier >= 2);
-    }
+    expect(prompt).toMatch(/You alone write the person's plan/);
+    expect(prompt).toMatch(/NEVER rules/);
+    expect(prompt).toMatch(/never a prescription only medicine/);
+    expect(prompt).toMatch(/never a procedure or injectable/);
+    expect(prompt).toMatch(/never a named brand/);
+    expect(prompt).toMatch(/Never go over either/);
+    expect(prompt).toMatch(/fuller plan/);
+    expect(prompt).not.toMatch(/Jade/);
   });
 
   it('leaves learnMore out of the schema when there is nothing to learn about', () => {
-    const schema = planSchema(['a'], []) as any;
+    const schema = planSchema([]) as any;
     expect(schema.properties.learnMore).toBeUndefined();
     expect(schema.required).toEqual(['steps', 'checkInAfterDays']);
-    expect(schema.properties.steps.items.properties.entryId.enum).toEqual(['a']);
+    expect(schema.properties.steps.items.properties.kind.enum).toEqual(['habit', 'product', 'active']);
   });
 });
 
@@ -284,28 +271,24 @@ describe('smarter planning: request, prompt and schema', () => {
     expect(body2.plan).toBeDefined();
   });
 
-  it('teaches the planner the clinical rules: priorities, gentlest first, value, clashes, sequencing, safety notes, professional first, summary', () => {
-    const prompt = planSystemPrompt(activeCatalogue.entries.slice(0, 2), { minutesPerDay: 12, budgetGBP: 33 });
+  it('teaches the planner the clinical rules: priorities, gentlest first, clashes, sequencing, safety notes, summary', () => {
+    const prompt = planSystemPrompt([], { minutesPerDay: 12, budgetGBP: 33 });
     expect(prompt).toMatch(/Order by what the person cares about most/);
     expect(prompt).toMatch(/gentlest rung/);
-    expect(prompt).toMatch(/best value steps/);
     expect(prompt).toMatch(/one step that serves several/);
-    expect(prompt).toMatch(/Do not stack clashing actives/);
-    expect(prompt).toMatch(/two exfoliating acids/);
-    expect(prompt).toMatch(/retinoid together with an exfoliating acid/);
+    expect(prompt).toMatch(/never two exfoliating acids/);
+    expect(prompt).toMatch(/never a retinoid with an exfoliating acid/);
     expect(prompt).toMatch(/Sunscreen and protective steps go in the morning/);
     expect(prompt).toMatch(/Actives, retinoids, acids and renewal steps go in the evening/);
-    expect(prompt).toMatch(/Honour every safetyNotes/);
-    expect(prompt).toMatch(/put a tier 3 entry for it first/);
+    expect(prompt).toMatch(/safetyNote/);
     expect(prompt).toMatch(/summary: two or three kind sentences/);
     expect(prompt).not.toMatch(/[^\n] [-–—] /);
   });
 
-  it('adds summary and an optional period per step to the schema', () => {
-    const schema = planSchema(['a'], ['b']) as any;
+  it('adds summary and a period, kind and numbers per step to the schema', () => {
+    const schema = planSchema(['b']) as any;
     expect(schema.properties.summary).toEqual({ type: 'string' });
     expect(schema.properties.steps.items.properties.period.enum).toEqual(['morning', 'evening', 'any']);
-    expect(schema.properties.steps.items.required).toEqual(['entryId', 'why']);
     expect(schema.required).not.toContain('summary');
   });
 });

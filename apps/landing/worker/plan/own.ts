@@ -1,16 +1,16 @@
 /**
- * The mirror's own steps: things Claude may add beside Jade's catalogue steps when they serve the person's words
- * better (a habit, a generic product type, a gentle active). The catalogue stays the vetted core; these are extras,
- * labelled `origin: 'mirror'`. Nothing here is trusted: names, words, numbers and the safety note are all checked,
- * and the hard NEVER list below is also in the prompt (see planSystemPrompt).
+ * The mirror's steps: since Samira's call on 14 Dec, Claude authors EVERY step of the plan (a habit, a generic
+ * product type or a mild active), labelled `origin: 'mirror'`. Nothing here is trusted: names, words, numbers and
+ * the safety note are all checked, and the hard NEVER list below is also in the prompt (see planSystemPrompt).
+ * These rails are not Jade's logic and stay on whatever builds the plan. Jade should review the lists.
  */
 import type { CatalogueEntry, ConcernId } from '@day31/catalogue';
 import type { Concern, RoutinePeriod } from '@day31/journey';
 import { NOT_MEDICAL_ADVICE_NOTE, checkGuardrails } from '@day31/voice';
 
-import { ownNameKind } from './clash';
+import { ownNameKind, textVariants } from './clash';
 
-export const MAX_OWN_STEPS = 4;
+export const MAX_OWN_STEPS = 8;
 export const MAX_OWN_NAME_CHARS = 60;
 export const MAX_OWN_WHY_CHARS = 240;
 export const MAX_OWN_SAFETY_CHARS = 240;
@@ -40,6 +40,7 @@ export const BANNED_PROCEDURES: readonly RegExp[] = [
   /\b(chemical peels?|clinic peels?|peels? at a clinic|tca peel|vampire facial|prp|mesotherapy|sclerotherapy|cryotherapy|cryolipolysis)\b/i,
   /\b(thread lifts?|facelift|face lift|blepharoplasty|surgery|surgical|cosmetic procedure|aesthetic clinic|polynucleotides?|profhilo)\b/i,
   /\b(laser|ablative)\b/i,
+  /\b(peel|peels|peeling|micro ?needle|micro ?needles|microneedling|dermastamp|derma stamp|stamp roller|at the clinic|in a clinic|clinic treatment)\b/i,
 ];
 
 /** Named brands, and any wording that points at one. A generic product type is the most a step may say. */
@@ -51,6 +52,7 @@ export const BANNED_BRANDS: readonly RegExp[] = [
 /** Wording that claims a cure, diagnoses, or leans on fear or comparison, beyond what checkGuardrails already holds. */
 export const BANNED_CLAIMS: readonly RegExp[] = [
   /\b(cures?|cured|heals? your|eliminates?|eradicates?|permanently (removes?|fix(es)?)|guaranteed|miracle)\b/i,
+  /\b(look(s|ing)? old|better than (what )?(other|most) (women|people|girls)|(do not|don'?t) ignore this|could be serious|act now|before it'?s too late)\b/i,
   /\b(you probably have|you may have|diagnos(e|is|ed)|symptoms? of)\b/i,
   /\b(eczema|rosacea|psoriasis|dermatitis|melasma)\b.*\b(treat|cure|clear)/i,
 ];
@@ -59,7 +61,7 @@ const BANNED_ALL: readonly RegExp[] = [...BANNED_MEDICINES, ...BANNED_PROCEDURES
 
 /** True when the text names a prescription medicine, a procedure, a brand or a claim. */
 export function mentionsBanned(text: string): boolean {
-  return BANNED_ALL.some((pattern) => pattern.test(text));
+  return textVariants(text).some((variant) => BANNED_ALL.some((pattern) => pattern.test(variant)));
 }
 
 export interface OwnStep {
@@ -113,8 +115,8 @@ export function readOwnSteps(raw: unknown, concerns: readonly Concern[], catalog
     const name = oneLine(r.name).slice(0, MAX_OWN_NAME_CHARS).trim();
     const why = oneLine(r.why).slice(0, MAX_OWN_WHY_CHARS).trim();
     // A name that reads as an acid or a retinoid is an active, whatever the model called it.
-    const nameKind = ownNameKind(name);
-    if (nameKind === 'retinoid' || nameKind === 'exfoliating-acid') kind = 'active';
+    // Whatever it is called, a step whose name or why reads as an acid, a retinoid, azelaic or vitamin C is an active.
+    if (ownNameKind(`${name} ${why}`) !== null) kind = 'active';
     const slug = slugOf(name);
     if (!name || !why || !slug) continue;
     const key = normaliseName(name);

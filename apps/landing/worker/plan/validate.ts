@@ -12,7 +12,7 @@ import { activeKind, canJoin } from './clash';
 import { ownAsEntry, ownTier, readOwnSteps } from './own';
 
 /** Most steps the model may propose. A plan longer than this is not a gentle one. */
-export const MAX_STEPS = 12;
+export const MAX_STEPS = 8;
 /** A why longer than this is replaced rather than shown. */
 export const MAX_WHY_CHARS = 400;
 export const MAX_NOTE_CHARS = 300;
@@ -110,7 +110,6 @@ export function validatePlanAnswer(
   catalogue: Catalogue,
   input: PlanRequest,
   now: Date = new Date(),
-  options: { fillSpare?: boolean } = {},
 ): ValidatedPlan | null {
   const answer = parse(raw);
   if (!answer || !Array.isArray(answer.steps)) return null;
@@ -122,33 +121,15 @@ export function validatePlanAnswer(
   const maxMinutes = Math.max(0, input.constraints.minutesPerDay);
   const maxPence = toPence(Math.max(0, input.constraints.budgetGBP));
 
-  const byId = new Map(catalogue.entries.map((e) => [e.id, e] as const));
   const relevant = new Set(relevantEntries(catalogue, concerns).map((e) => e.id));
   const helpedBy = (e: CatalogueEntry): ConcernId[] => concerns.filter((c) => e.concerns.includes(c.id)).map((c) => c.id);
 
-  // 1. Read the steps: catalogue ids only.
+  // 1. Read the steps. Claude authors every one (see own.ts): nothing is looked up by catalogue id, and every
+  // step is checked, clamped and labelled `origin: 'mirror'`. The catalogue only supplies the professional pointer.
   const candidates = new Map<string, Candidate>();
   const misplacedEducation = new Set<string>();
   let order = 0;
-  for (const item of answer.steps.slice(0, MAX_STEPS * 2)) {
-    if (!item || typeof item !== 'object') continue;
-    const { entryId, why, period } = item as { entryId?: unknown; why?: unknown; period?: unknown };
-    if (typeof entryId !== 'string') continue;
-    const entry = byId.get(entryId.trim());
-    if (!entry) continue;
-    if (entry.educationOnly || entry.tier === 4) {
-      // Never a step, but still worth reading about.
-      misplacedEducation.add(entry.id);
-      continue;
-    }
-    if (!relevant.has(entry.id) || candidates.has(entry.id)) continue;
-    candidates.set(entry.id, makeCandidate(entry, typeof why === 'string' ? why : null, order++, period));
-    if (candidates.size >= MAX_STEPS) break;
-  }
-
-  // 1b. The mirror's own steps, beside the catalogue ones. Same ranking, time, budget and clash rules below.
-  const catalogueNames = catalogue.entries.map((e) => e.name);
-  for (const own of readOwnSteps(answer.ownSteps, concerns, catalogueNames)) {
+  for (const own of readOwnSteps(answer.steps, concerns, [])) {
     if (candidates.size >= MAX_STEPS) break;
     const entry = ownAsEntry(own, ownTier(own.kind));
     const c = makeCandidate(entry, own.why, order++, own.period);
@@ -231,29 +212,6 @@ export function validatePlanAnswer(
   }
   if (kept.length === 0) return null;
 
-  // 3b. Raising a slider must never leave the plan the same. If the model left time and budget unused, the
-  // next best catalogue steps (tier 0 to 2, never education only) fill it, so a bigger budget only ever adds steps.
-  const haveIds = new Set(all.map((c) => c.entry.id));
-  const extras = (options.fillSpare ? catalogue.entries : [])
-    .filter((e) => relevant.has(e.id) && !haveIds.has(e.id) && !e.educationOnly && e.tier <= 2)
-    .map((e) => makeCandidate(e, null, order++))
-    .sort(
-      (a, b) =>
-        a.entry.tier - b.entry.tier ||
-        b.impact - a.impact ||
-        a.entry.costGBP - b.entry.costGBP ||
-        a.entry.minutesPerDay - b.entry.minutesPerDay ||
-        a.entry.id.localeCompare(b.entry.id),
-    );
-  for (const c of extras) {
-    if (kept.length >= MAX_STEPS) break;
-    if (c.entry.minutesPerDay > minutesLeft || toPence(c.entry.costGBP) > penceLeft) continue;
-    if (!canJoin(c.entry, kept.map((k) => k.entry))) continue;
-    kept.push(c);
-    minutesLeft -= c.entry.minutesPerDay;
-    penceLeft -= toPence(c.entry.costGBP);
-  }
-
   // 4. Order: a professional pointer first, then gentlest rung, morning, any, evening, then the model's order.
   const periodOf = (c: Candidate): RoutinePeriod => {
     if (c.entry.origin === 'mirror') {
@@ -276,7 +234,7 @@ export function validatePlanAnswer(
       a.firstConcern - b.firstConcern ||
       a.order - b.order,
   );
-  const steps: PlanStep[] = ordered.map((c) => ({
+  const steps: PlanStep[] = ordered.slice(0, MAX_STEPS).map((c) => ({
     entryId: c.entry.id,
     name: c.entry.name,
     tier: c.entry.tier,

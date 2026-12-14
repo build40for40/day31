@@ -9,7 +9,11 @@ export interface RefinerState {
   loading: boolean;
   /** The key the plan was made for, or null when there is no model plan. */
   key: string | null;
+  /** The key of a request that failed, so the caller can fall back for exactly that input. */
+  failedKey?: string;
   plan: Plan | null;
+  /** True when the request settled with no usable plan (the model failed), as opposed to being cancelled. */
+  failed?: boolean;
   /** The plan's short summary from the model, when it wrote one. */
   summary?: string;
 }
@@ -24,8 +28,8 @@ export interface PlanRefiner {
 /**
  * Debounces and sequences calls to the model planner so an old answer never
  * overwrites a newer one: every request bumps a counter and an answer is only
- * delivered if it is still the latest. Failures settle with no plan, so the
- * caller keeps its catalogue plan. Plain functions, so it tests without React.
+ * delivered if it is still the latest. Failures settle with no plan and `failed` set, so the
+ * caller can fall back to the standard plan. Plain functions, so it tests without React.
  */
 export function createPlanRefiner(
   planner: LlmPlanner,
@@ -56,7 +60,7 @@ export function createPlanRefiner(
     }
     if (id !== latest) return;
     controller = undefined;
-    onState({ loading: false, key: plan ? key : null, plan, ...(summary ? { summary } : {}) });
+    onState({ loading: false, key: plan ? key : null, plan, failed: plan === null, ...(plan === null ? { failedKey: key } : {}), ...(summary ? { summary } : {}) });
   };
 
   return {

@@ -13,7 +13,7 @@ interface PlanPreviewProps {
   voiceId?: VoiceId;
   /** Kept for caller compatibility. */
   placeholder?: boolean;
-  /** The model is refining the plan. The plan shown is already a complete one. */
+  /** The mirror is building the plan. With steps already on screen they are the previous plan and are dimmed. */
   refining?: boolean;
   /** Kept for caller compatibility. */
   summary?: string;
@@ -21,6 +21,8 @@ interface PlanPreviewProps {
   personalised?: boolean;
   /** Kept for caller compatibility. */
   standardReason?: 'guest' | 'unavailable';
+  /** Claude failed, so this is the standard plan. Said honestly, in one line. */
+  standardNote?: boolean;
   /** Optional slot for the fit sliders (time & budget). */
   controls?: ReactNode;
   /** Kept for caller compatibility. */
@@ -43,7 +45,7 @@ function stepMinutes(minutes?: number): number {
  * Time & budget sliders, Morning & Night routines with estimated duration,
  * compact shopping list, and a single Save plan action.
  */
-export function PlanPreview({ plan, refining = false, controls, onClose, onStart }: PlanPreviewProps) {
+export function PlanPreview({ plan, refining = false, standardNote = false, controls, onClose, onStart }: PlanPreviewProps) {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -61,12 +63,14 @@ export function PlanPreview({ plan, refining = false, controls, onClose, onStart
   const hasMorning = routines.morning.length > 0;
   const hasEvening = routines.evening.length > 0;
   const isEmpty = !hasMorning && !hasEvening;
+  // Building for the first time: a calm loading line instead of an empty plan.
+  const building = refining && isEmpty && plan.concerns.length > 0;
 
   return (
     <section className="plan-preview" aria-label="Your plan">
       <header className="plan-preview__header">
         <p className="eyebrow">Your routine</p>
-        {refining && (
+        {refining && !building && (
           <span className="plan-preview__refining" role="status" aria-live="polite">
             Refining…
           </span>
@@ -78,10 +82,15 @@ export function PlanPreview({ plan, refining = false, controls, onClose, onStart
 
       {controls}
 
-      <div className="plan-preview__body">
+      <div className={`plan-preview__body${refining && !isEmpty ? ' plan-preview__body--refining' : ''}`} aria-busy={refining}>
+        {standardNote && !refining && (
+          <p className="plan-preview__note">This is the standard plan. The mirror could not personalise it just now.</p>
+        )}
         {plan.leadsWithProfessional && <p className="plan-preview__note">{SEE_A_PROFESSIONAL_NOTE}</p>}
 
-        {isEmpty ? (
+        {building ? (
+          <p className="plan-preview__empty" role="status" aria-live="polite">The mirror is building your plan</p>
+        ) : isEmpty ? (
           <p className="plan-preview__empty">Nothing to change right now.</p>
         ) : (
           <>

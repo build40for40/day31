@@ -95,12 +95,12 @@ describe('reading a smarter brain', () => {
 describe('claude mode wiring, with a stand in client (no key, no network)', () => {
   const fakeClient = () => ({
     messages: {
-      stream: (params: { output_config?: { format?: { schema?: { properties?: Record<string, { items?: { properties?: { entryId?: { enum?: string[] } } } }> } } } }) => ({
+      stream: (params: { output_config?: { format?: { schema?: { properties?: Record<string, unknown> } } } }) => ({
         finalMessage: async () => {
           const props = params.output_config?.format?.schema?.properties;
-          const entryEnum = props?.steps?.items?.properties?.entryId?.enum;
-          const text = entryEnum
-            ? JSON.stringify({ steps: [{ entryId: entryEnum[0], why: 'A gentle start that suits you.' }], checkInAfterDays: 14, ...(props?.learnMore ? { learnMore: [] } : {}) })
+          // The plan schema has steps Claude authors itself (no catalogue ids).
+          const text = props?.steps
+            ? JSON.stringify({ steps: [{ name: 'Glass of water', why: 'A gentle start that suits you.', kind: 'habit', minutesPerDay: 1, costGBP: 0, period: 'morning' }], checkInAfterDays: 14, ...(props?.learnMore ? { learnMore: [] } : {}) })
             : JSON.stringify({ concernIds: ['dry-skin'], looksMedical: false });
           return { stop_reason: 'end_turn', content: [{ type: 'text', text }], usage: { input_tokens: 100, output_tokens: 10 } };
         },
