@@ -260,3 +260,13 @@ describe('smarter planning: request, prompt and schema', () => {
     expect(schema.required).not.toContain('summary');
   });
 });
+
+describe('the mirror thinks like a dermatologist and a holistic skin healer', () => {
+  it('puts the expert way of thinking in the plan prompt, without claiming to be a doctor', () => {
+    const prompt = planSystemPrompt([], { minutesPerDay: 10, budgetGBP: 30 });
+    expect(prompt).toContain('dermatologist');
+    expect(prompt).toContain('holistic');
+    expect(prompt).toContain('sleep, water, stress');
+    expect(prompt).toContain('never do: say you are a doctor or dermatologist');
+  });
+});
