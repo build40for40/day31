@@ -13,6 +13,8 @@ export interface UseMirrorCameraResult {
   videoRef: React.RefObject<HTMLVideoElement | null>;
   enableCamera: () => Promise<void>;
   disableCamera: () => void;
+  /** The current frame, mirrored to match the reflection, on a fresh canvas. */
+  captureFrame: () => HTMLCanvasElement | null;
   captureSnapshot: () => string | null;
 }
 
@@ -82,7 +84,7 @@ export function useMirrorCamera(): UseMirrorCameraResult {
     }
   }, [stopStream]);
 
-  const captureSnapshot = useCallback((): string | null => {
+  const captureFrame = useCallback((): HTMLCanvasElement | null => {
     const video = videoRef.current;
     if (!video || status !== 'live' || video.videoWidth === 0) {
       return null;
@@ -100,8 +102,13 @@ export function useMirrorCamera(): UseMirrorCameraResult {
     ctx.scale(-1, 1);
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-    return canvas.toDataURL('image/jpeg', 0.85);
+    return canvas;
   }, [status]);
+
+  const captureSnapshot = useCallback((): string | null => {
+    const canvas = captureFrame();
+    return canvas ? canvas.toDataURL('image/jpeg', 0.85) : null;
+  }, [captureFrame]);
 
   useEffect(() => {
     return () => {
@@ -115,6 +122,7 @@ export function useMirrorCamera(): UseMirrorCameraResult {
     videoRef,
     enableCamera,
     disableCamera,
+    captureFrame,
     captureSnapshot,
   };
 }
