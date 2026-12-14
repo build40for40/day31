@@ -52,7 +52,7 @@ describe('concern shape', () => {
   it('builds user concerns with confidence 1 and no professional flag', () => {
     expect(concernFromPick('dry-skin')).toMatchObject({
       id: 'dry-skin',
-      label: 'Skin feels thirsty',
+      label: 'Dry skin',
       confidence: 1,
       source: 'user',
       seeAProfessional: false,
