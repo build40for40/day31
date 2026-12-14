@@ -1,11 +1,18 @@
+import { useEffect, useState } from 'react';
+import type { JournalCheckIn } from '../hooks/useJournal';
 import type { CameraStatus } from '../hooks/useMirrorCamera';
+import type { RitualPeriod } from '../hooks/useRoutine';
+import { MemoryDrawer } from './MemoryDrawer';
 
 interface RightRailProps {
+  period: RitualPeriod;
   cameraStatus: CameraStatus;
   errorMessage: string | null;
   onEnableCamera: () => void;
   onDisableCamera: () => void;
-  onCaptureCheckIn: () => void;
+  onCaptureCheckIn: (options: { note: string; includePhoto: boolean }) => void;
+  onMemoryWiped: () => void;
+  todayEntry: JournalCheckIn | null;
   daysLogged: number;
   hasCheckedInToday: boolean;
   daysUntilReveal: number;
@@ -13,11 +20,14 @@ interface RightRailProps {
 }
 
 export function RightRail({
+  period,
   cameraStatus,
   errorMessage,
   onEnableCamera,
   onDisableCamera,
   onCaptureCheckIn,
+  onMemoryWiped,
+  todayEntry,
   daysLogged,
   hasCheckedInToday,
   daysUntilReveal,
@@ -25,6 +35,16 @@ export function RightRail({
 }: RightRailProps) {
   const isLive = cameraStatus === 'live';
   const isRequesting = cameraStatus === 'requesting';
+  const [note, setNote] = useState(todayEntry?.note ?? '');
+  const [memoryOpen, setMemoryOpen] = useState(false);
+
+  useEffect(() => {
+    setNote(todayEntry?.note ?? '');
+  }, [period, todayEntry?.id]);
+
+  const handleSave = (includePhoto: boolean) => {
+    onCaptureCheckIn({ note, includePhoto });
+  };
 
   return (
     <aside className="side-rail side-rail--right" aria-label="Mirror controls and journal">
@@ -52,13 +72,13 @@ export function RightRail({
             <button
               type="button"
               className="mirror-action mirror-action--primary"
-              onClick={onCaptureCheckIn}
+              onClick={() => handleSave(true)}
             >
               {justCaptured
                 ? 'Check-in saved'
                 : hasCheckedInToday
-                  ? 'Retake today’s check-in'
-                  : 'Log daily check-in'}
+                  ? 'Save with photo'
+                  : 'Log check-in + photo'}
             </button>
             <button
               type="button"
@@ -77,13 +97,39 @@ export function RightRail({
         )}
       </section>
 
-      <section className="rail-block journal-section" aria-label="Photo journal">
-        <p className="eyebrow">Daily journal</p>
+      <section className="rail-block journal-section" aria-label="Daily journal">
+        <p className="eyebrow">{period} journal</p>
         <p className="journal-metric">
           {daysLogged === 0
             ? 'No check-ins yet'
             : `${daysLogged} ${daysLogged === 1 ? 'day' : 'days'} logged`}
         </p>
+        <textarea
+          className="journal-note-input"
+          rows={2}
+          maxLength={400}
+          placeholder={`Quick ${period} note (optional photo)…`}
+          aria-label={`${period} journal note`}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
+        <div className="journal-actions">
+          <button
+            type="button"
+            className="mirror-action mirror-action--ghost"
+            onClick={() => handleSave(false)}
+            disabled={!note.trim()}
+          >
+            {justCaptured ? 'Saved' : todayEntry ? 'Update note' : 'Save note only'}
+          </button>
+          <button
+            type="button"
+            className="mirror-action mirror-action--ghost"
+            onClick={() => setMemoryOpen((open) => !open)}
+          >
+            What Still remembers
+          </button>
+        </div>
         <p className="rail-copy rail-copy--muted">
           {daysLogged === 0
             ? 'Capture daily, reflect weekly — so progress stays calm and grounded.'
@@ -92,6 +138,8 @@ export function RightRail({
               : `${daysUntilReveal} more ${daysUntilReveal === 1 ? 'day' : 'days'} until your next reflection.`}
         </p>
       </section>
+
+      <MemoryDrawer open={memoryOpen} onClose={() => setMemoryOpen(false)} onWiped={onMemoryWiped} />
 
       <footer className="rail-block rail-footer">
         <a href="https://build40for40.com" target="_blank" rel="noreferrer">

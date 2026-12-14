@@ -1,0 +1,24 @@
+{
+  "name": "memory",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Day 31 — Mirror on the Wall assistant memory Worker (per-person Durable Object with LLM wiki and typed routine/journal tables).",
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm wrangler dev",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "types": "pnpm wrangler types --env-interface Env --strict-vars false",
+    "deploy": "pnpm wrangler deploy",
+    "wrangler": "env -u CLOUDFLARE_API_KEY -u CLOUDFLARE_EMAIL wrangler --profile 40for40"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.4.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.6.0",
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.0",
+    "wrangler": "^4.158.0"
+  }
+}

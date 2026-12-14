@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
+import { defaultMemoryClient, type RitualPeriod } from '../lib/memory/client';
 
 export interface JournalCheckIn {
   id: string;
   dateKey: string; // YYYY-MM-DD
+  period: RitualPeriod;
+  note: string;
+  hasPhoto: boolean;
   capturedAt: string;
 }
 
-const STORAGE_KEY = 'day31.mirror.journal.v1';
+const STORAGE_KEY = 'day31.mirror.journal.v2';
+const LEGACY_STORAGE_KEY = 'day31.mirror.journal.v1';
 const REVEAL_CADENCE_DAYS = 7;
 
 function todayKey(): string {
@@ -15,13 +20,27 @@ function todayKey(): string {
 
 function loadCheckIns(): JournalCheckIn[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as JournalCheckIn[]) : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((item) => ({
+      id: String(item.id ?? `${item.dateKey}-morning`),
+      dateKey: String(item.dateKey ?? todayKey()),
+      period: item.period === 'evening' ? 'evening' : 'morning',
+      note: typeof item.note === 'string' ? item.note : '',
+      hasPhoto: typeof item.hasPhoto === 'boolean' ? item.hasPhoto : true,
+      capturedAt: String(item.capturedAt ?? new Date().toISOString()),
+    }));
   } catch {
     return [];
   }
+}
+
+export interface RecordCheckInInput {
+  period: RitualPeriod;
+  note?: string;
+  snapshotDataUrl?: string | null;
 }
 
 export function useJournal() {
@@ -36,22 +55,36 @@ export function useJournal() {
     }
   }, [checkIns]);
 
-  const recordCheckIn = useCallback((snapshotDataUrl: string | null) => {
-    if (!snapshotDataUrl) return false;
+  const recordCheckIn = useCallback(({ period, note = '', snapshotDataUrl = null }: RecordCheckInInput) => {
+    const trimmedNote = note.trim();
+    const hasPhoto = Boolean(snapshotDataUrl);
+    if (!trimmedNote && !hasPhoto) return false;
 
     const now = new Date();
     const dateKey = todayKey();
 
     setCheckIns((prev) => {
-      const withoutToday = prev.filter((item) => item.dateKey !== dateKey);
+      const withoutSameSlot = prev.filter((item) => !(item.dateKey === dateKey && item.period === period));
       return [
-        ...withoutToday,
+        ...withoutSameSlot,
         {
-          id: `${dateKey}-${now.getTime()}`,
+          id: `${dateKey}-${period}-${now.getTime()}`,
           dateKey,
+          period,
+          note: trimmedNote,
+          hasPhoto,
           capturedAt: now.toISOString(),
         },
       ];
+    });
+
+    // Fire-and-forget sync to the assistant memory worker when configured
+    void defaultMemoryClient.saveJournal({
+      date_key: dateKey,
+      period,
+      note: trimmedNote,
+      has_photo: hasPhoto,
+      photo_data_url: snapshotDataUrl,
     });
 
     setJustCaptured(true);
@@ -59,8 +92,17 @@ export function useJournal() {
     return true;
   }, []);
 
-  const hasCheckedInToday = checkIns.some((c) => c.dateKey === todayKey());
-  const daysLogged = checkIns.length;
+  const clearJournal = useCallback(() => {
+    setCheckIns([]);
+  }, []);
+
+  const today = todayKey();
+  const hasCheckedInToday = checkIns.some((c) => c.dateKey === today);
+  const getTodayEntry = useCallback(
+    (period: RitualPeriod) => checkIns.find((c) => c.dateKey === today && c.period === period) ?? null,
+    [checkIns, today],
+  );
+  const daysLogged = new Set(checkIns.map((c) => c.dateKey)).size;
   const daysUntilReveal = Math.max(
     0,
     REVEAL_CADENCE_DAYS - (daysLogged % REVEAL_CADENCE_DAYS || (daysLogged > 0 ? REVEAL_CADENCE_DAYS : 0)),
@@ -70,8 +112,10 @@ export function useJournal() {
     checkIns,
     daysLogged,
     hasCheckedInToday,
+    getTodayEntry,
     daysUntilReveal,
     justCaptured,
     recordCheckIn,
+    clearJournal,
   };
 }
