@@ -28,6 +28,13 @@ A pnpm workspace, so the day can add artifacts without restructuring.
 
 `.github/workflows/ci.yml` runs on every PR and every push to `main`. PRs get a preview link in a comment once the Worker exists, which is after the first deploy. Pushes to `main` deploy the landing page. Deploys use the `CLOUDFLARE_API_TOKEN` organisation secret.
 
+## Who's doing what
+
+The units of work are cards 1 to 12 on the Superthread `day31` board.
+
+- **Samira with Jade (today's guest):** Samira briefs Jade on the ladder catalogue (card 5), building the plan (card 6) and the mirror's personality, wording and guardrails (card 10), then they work on them together.
+- **Lawrence and Ben:** each working out their own tasks separately, then assigning roles. To be filled in.
+
 ## The problem
 
 Target user is defined by need rather than demographic: anyone who wants to boost their physical confidence or aesthetic, anchored on a narrow archetype of a young professional woman (where awareness of appearance and skincare tends to start). Ethnic minority users are especially underserved by mainstream beauty content and YouTube makeup tutorials that don't speak to them.
