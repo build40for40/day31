@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { ConcernPicker } from './components/ConcernPicker';
+import { FitControls } from './components/FitControls';
 import { LeftRail } from './components/LeftRail';
 import { MirrorStage } from './components/MirrorStage';
 import { PlanPreview } from './components/PlanPreview';
@@ -172,11 +173,15 @@ export function App() {
         />
       )}
 
-      {/* STAND-IN: card 8's results screen replaces PlanPreview here. */}
+      {/* STAND-IN: card 8's results screen replaces PlanPreview here. Keep <FitControls>
+          (card 7): render it in the new screen the same way, it only needs plan and constraints. */}
       {journeyView === 'plan' && (
         <PlanPreview
           plan={journey.plan}
           placeholder={journey.placeholder}
+          controls={
+            <FitControls constraints={journey.constraints} onChange={journey.setConstraints} plan={journey.plan} />
+          }
           onEdit={() => setJourneyView('picker')}
           onClose={() => setJourneyView('none')}
         />
