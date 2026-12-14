@@ -12,7 +12,7 @@
  * Import this file as "@day31/catalogue/active" so the JSON is only bundled
  * by code that asks for it.
  */
-import activeJson from "../data/catalogue.dev.json" with { type: "json" };
+import activeJson from "../data/catalogue.json" with { type: "json" };
 import devJson from "../data/catalogue.dev.json" with { type: "json" };
 import seedJson from "../data/catalogue.seed.json" with { type: "json" };
 import type { Catalogue } from "./types.ts";
