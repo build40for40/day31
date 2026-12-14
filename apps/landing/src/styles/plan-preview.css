@@ -109,6 +109,11 @@
   overflow-wrap: anywhere;
 }
 
+.plan-preview__step-concern {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
 .plan-preview__step-meta {
   font-family: var(--font-mono);
   font-size: 0.72rem;
