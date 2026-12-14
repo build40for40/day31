@@ -10,6 +10,7 @@ import {
   type WorkosSession,
 } from './auth';
 import { handleConcernsMap, isConcernsRoute } from './concerns/map';
+import { handleGuideMatch, isGuideMatchRoute } from './guide/match';
 import { handlePlan, isPlanRoute } from './plan/plan';
 import { handleMemoryRequest, isMemoryRoute } from './memory/handler';
 import { handleVoiceSpeak, isVoiceRoute } from './voice/speak';
@@ -98,6 +99,20 @@ export async function handleApiRequest(
       if (!success) return json({ error: 'Too many requests. Try again in a minute.' }, 429);
     }
     return handleVoiceSpeak(request, env);
+  }
+
+  // One-shot hologram guide gender matcher: open to guests through the same IP rate limit.
+  // Never stores or logs the frame; on any failure the browser quietly keeps its current guide.
+  if (isGuideMatchRoute(route)) {
+    const session = await verify(request, { clientId });
+    if (!session) {
+      const limiter = (env as Env).GUEST_LIMITER;
+      if (!limiter) return json({ error: 'Sign in to continue.' }, 401);
+      const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+      const { success } = await limiter.limit({ key: `guide:${ip}` });
+      if (!success) return json({ error: 'Too many requests. Try again in a minute.' }, 429);
+    }
+    return handleGuideMatch(request, env);
   }
 
   // The model as the brain of the plan, choosing only from the catalogue. Same rules as the route above:

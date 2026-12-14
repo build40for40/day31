@@ -30,7 +30,8 @@ import { useRoutine } from './hooks/useRoutine';
 import { useSpeechInput } from './hooks/useSpeechInput';
 import { useVoiceGuide } from './hooks/useVoiceGuide';
 import { ASK_SPOKEN } from './lib/concerns/copy';
-import { DEFAULT_GUIDE_ID, GUIDES, ROOM_LIGHT_BIAS, type GuidePose } from './lib/guides';
+import { captureSmallGuideFrame, detectGuideGender } from './lib/guideMatch';
+import { DEFAULT_GUIDE_ID, ROOM_LIGHT_BIAS, guidesForGender, type GuideGender, type GuidePose } from './lib/guides';
 import { addDays, getDayRecord, toDateKey } from './lib/mirror/demoHistory';
 import { MemoryClient } from './lib/memory/client';
 import { wipeEverything } from './lib/memory/wipe';
@@ -195,16 +196,49 @@ export function App() {
   });
   meshRef.current = mesh;
 
+  const [detectedGender, setDetectedGender] = useState<GuideGender | null>(null);
   const [autoGuideId, setAutoGuideId] = useState<string | null>(null);
   const [pickedGuideId, setPickedGuideId] = useState<string | null>(null);
+  const genderMatchStartedRef = useRef(false);
+  const hasSkinSample = mesh.skinIta !== null;
+
   useEffect(() => {
-    if (status !== 'live' && autoGuideId !== null) setAutoGuideId(null);
-  }, [status, autoGuideId]);
-  useEffect(() => {
-    if (autoGuideId === null && mesh.skinIta !== null) {
-      setAutoGuideId(nearestByIta(GUIDES, mesh.skinIta + ROOM_LIGHT_BIAS).id);
+    if (status !== 'live') {
+      if (autoGuideId !== null) setAutoGuideId(null);
+      if (detectedGender !== null) setDetectedGender(null);
+      genderMatchStartedRef.current = false;
     }
-  }, [autoGuideId, mesh.skinIta]);
+  }, [status, autoGuideId, detectedGender]);
+
+  useEffect(() => {
+    if (mesh.skinIta === null) return;
+    const pool = guidesForGender(detectedGender ?? 'woman');
+    const matched = nearestByIta(pool, mesh.skinIta + ROOM_LIGHT_BIAS).id;
+    setAutoGuideId((prev) => (prev === matched ? prev : matched));
+  }, [mesh.skinIta, detectedGender]);
+
+  useEffect(() => {
+    if (status !== 'live' || !hasSkinSample || genderMatchStartedRef.current) return;
+    const video = videoRef.current;
+    if (!video) return;
+    const frame = captureSmallGuideFrame(video);
+    if (!frame) return;
+
+    genderMatchStartedRef.current = true;
+    const controller = new AbortController();
+    void detectGuideGender({
+      image: frame,
+      getAccessToken: auth.status === 'signed-in' ? auth.getAccessToken : undefined,
+      signal: controller.signal,
+    }).then((gender) => {
+      if (gender && !controller.signal.aborted) {
+        setDetectedGender(gender);
+      }
+    });
+
+    return () => controller.abort();
+  }, [status, hasSkinSample, videoRef, auth.status, auth.getAccessToken]);
+
   const guideId = pickedGuideId ?? autoGuideId ?? DEFAULT_GUIDE_ID;
   const changeGuide = useCallback(() => setPickedGuideId(nextGuideId(guideId)), [guideId]);
 
