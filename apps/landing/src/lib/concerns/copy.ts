@@ -40,6 +40,15 @@ export const ASK_LIST_TOGGLE = 'Or pick from a list';
 export const ASK_SCAN = "Now let's take a look";
 export const ASK_JUST_LOOK = 'Not sure, just look';
 
+/**
+ * Said back the moment they've told us, before anything else, so they know
+ * they've been heard. Their own words, turned round to "you" on the device.
+ */
+export const HEARD_BACK_PREFIX = 'So, you said';
+export function heardBack(reflected: string): string {
+  return reflected ? `${HEARD_BACK_PREFIX} ${reflected}.` : '';
+}
+
 /** "A", "A and B", "A, B and C". */
 export function joinLabels(labels: readonly string[]): string {
   if (labels.length <= 1) return labels.join('');
@@ -80,4 +89,5 @@ export const FREE_TEXT_COPY: readonly string[] = [
   ASK_LIST_TOGGLE,
   ASK_SCAN,
   ASK_JUST_LOOK,
+  HEARD_BACK_PREFIX,
 ];

@@ -154,3 +154,11 @@ describe('guardrails on everything the box says', () => {
     expect(privacy).toMatch(/pick from the list/);
   });
 });
+
+describe('saying it back', () => {
+  it("plays the person's own words back before the match", async () => {
+    const result = await understandConcerns('I have small marks on my face, probably sleep and hydration', activeCatalogue);
+    expect(result.spoken.startsWith('So, you said you have small marks on your face, probably sleep and hydration.')).toBe(true);
+    expect(result.spoken.endsWith(result.message)).toBe(true);
+  });
+});

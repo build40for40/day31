@@ -182,7 +182,8 @@ export function App() {
   }, [status, journey.answered, scan.phase, openAsk]);
   // Read back what it understood, while the ask screen is up
   useEffect(() => {
-    if (journeyView === 'ask' && freeText.result?.message) say(freeText.result.message);
+    // Their own words first, so they know they've been heard, then the match
+    if (journeyView === 'ask' && freeText.result?.spoken) say(freeText.result.spoken);
   }, [journeyView, freeText.result, say]);
   const retakeScan = useCallback(() => {
     say(STEP_LINES.straight);

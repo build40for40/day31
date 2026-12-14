@@ -1,8 +1,9 @@
 import { listConcerns, normaliseConcern, type Catalogue, type ConcernId } from '@day31/catalogue';
 
-import { MEDICAL_ONLY_MESSAGE, NO_MATCH_MESSAGE, matchedMessage } from './copy';
+import { MEDICAL_ONLY_MESSAGE, NO_MATCH_MESSAGE, heardBack, matchedMessage } from './copy';
 import { MAX_FREE_TEXT_MATCHES, cleanFreeText, mapFreeText, type FreeTextOutcome } from './freeText';
 import { labelFor } from './picker';
+import { reflectWords } from './reflect';
 
 /** What the assistant route sends back. Only catalogue ids and one flag, never any text. */
 export interface RemoteMapResult {
@@ -27,6 +28,8 @@ export interface Understood {
   source: 'assistant' | 'local';
   /** The sentence to show, and announce, for this result. */
   message: string;
+  /** What the mirror says out loud: their own words played back, then the message. */
+  spoken: string;
 }
 
 /**
@@ -68,5 +71,7 @@ export async function understandConcerns(
         ? MEDICAL_ONLY_MESSAGE
         : NO_MATCH_MESSAGE;
 
-  return { outcome, ids, labels, seeAProfessional, heard, source: useRemote ? 'assistant' : 'local', message };
+  const spoken = [heardBack(reflectWords(heard)), message].filter(Boolean).join(' ');
+
+  return { outcome, ids, labels, seeAProfessional, heard, source: useRemote ? 'assistant' : 'local', message, spoken };
 }
