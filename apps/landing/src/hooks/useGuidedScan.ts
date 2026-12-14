@@ -84,6 +84,10 @@ export interface UseGuidedScanResult {
   shots: number;
   /** How many times the current step has been re-prompted for not being seen yet. */
   retries: number;
+  /** 3, 2, 1 while you hold a pose, like a photo booth; the shot is taken at the end. Null otherwise. */
+  countdown: number | null;
+  /** True for a beat after each shot, so it's clear it was taken before the next step. */
+  gotIt: boolean;
   /** How the last finished turn went: seen by face tracking, or skipped. */
   lastOutcome: 'confirmed' | 'skipped' | null;
   /** Give up on the current turn without a photo, and move on. */
@@ -106,9 +110,7 @@ const STEP_MS: Record<ScanStep['id'], number> = {
   down: 1600,
   still: 0,
 };
-/** With the mesh: hold a turn this long before snapping it, or give up after the timeout. */
-// Long enough for "That's it, hold there" to be heard before the next line
-const POSE_HOLD_MS = 1000;
+/** With the mesh: re-prompt a turn that hasn't come after this long (the hold itself is the 3, 2, 1 below). */
 const POSE_TIMEOUT_MS = 5000;
 export const FRAME_COUNT = 3;
 const FRAME_GAP_MS = 220;
@@ -118,8 +120,17 @@ const JPEG_QUALITY = 0.88;
 // Long enough to see the scan grid build over your face
 const LOCK_HOLD_MS = 1000;
 const LOCK_TIMEOUT_MS = 9000;
-const STILL_HOLD_MS = 700;
 const STILL_TIMEOUT_MS = 3500;
+
+/**
+ * Like a photo: the instruction, then once you're in the pose 3, 2, 1 while
+ * you hold it, then the shutter. Break the pose and the count starts again.
+ * After each shot, a beat to see and hear it was taken.
+ */
+const GOT_IT_MS = 1100;
+const COUNT_FROM = 3;
+const COUNT_MS = 800;
+const COUNT_HOLD_MS = COUNT_FROM * COUNT_MS;
 
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
@@ -138,7 +149,8 @@ async function waitForHold(
 ): Promise<boolean> {
   const started = Date.now();
   let heldSince: number | null = null;
-  while (!stale() && Date.now() - started < timeoutMs) {
+  // Never time out in the middle of a hold: let a count that's going finish
+  while (!stale() && (Date.now() - started < timeoutMs || heldSince !== null)) {
     if (ok()) {
       heldSince ??= Date.now();
       const held = Date.now() - heldSince;
@@ -200,6 +212,8 @@ export function useGuidedScan({
   const [retries, setRetries] = useState(0);
   const [feedback, setFeedback] = useState<PoseFeedback | null>(null);
   const [lastOutcome, setLastOutcome] = useState<'confirmed' | 'skipped' | null>(null);
+  const [countdown, setCountdown] = useState<number | null>(null);
+  const [gotIt, setGotIt] = useState(false);
   const skipRef = useRef(false);
 
   // Bumped on every start, cancel and retake so a stale run quietly stops.
@@ -222,6 +236,8 @@ export function useGuidedScan({
     setRetries(0);
     setFeedback(null);
     setLastOutcome(null);
+    setCountdown(null);
+    setGotIt(false);
   }, []);
 
   const run = useCallback(async () => {
@@ -242,6 +258,19 @@ export function useGuidedScan({
     // Round to 5% so React doesn't re-render on every tick
     const progress: Progress = (f) => setStepProgress(Math.round(f * 20) / 20);
     let baseline: AlignmentMetrics = NO_FACE;
+    // A clear pause after each shot, ring full, before the next instruction
+    const pauseOnIt = async () => {
+      setGotIt(true);
+      setFeedback(null);
+      setStepProgress(1);
+      await wait(GOT_IT_MS);
+      setGotIt(false);
+    };
+    // The hold, shown as 3, 2, 1: counts down while the pose holds, gone when it breaks
+    const countdownProgress: Progress = (f) => {
+      progress(f);
+      setCountdown(f > 0 && f < 1 ? Math.max(1, Math.ceil((1 - f) * COUNT_FROM)) : null);
+    };
 
     for (let i = 0; i < SCAN_STEPS.length - 1; i += 1) {
       const step = SCAN_STEPS[i];
@@ -265,6 +294,7 @@ export function useGuidedScan({
         }
         if (!held && !meshOn() && !halt()) await waitTimed(STEP_MS.straight, stale, progress);
         baseline = metrics();
+        if (held && !stale()) await pauseOnIt();
       } else if (step.id === 'still') {
         await waitTimed(STEP_MS[step.id], stale, progress);
       } else {
@@ -282,11 +312,12 @@ export function useGuidedScan({
                 setFeedback(now);
                 return now === 'reached';
               },
-              POSE_HOLD_MS,
+              COUNT_HOLD_MS,
               POSE_TIMEOUT_MS,
               halt,
-              progress,
+              countdownProgress,
             );
+            setCountdown(null);
             if (!confirmed && !halt()) setRetries((n) => n + 1);
           }
         } else if (!halt()) {
@@ -305,6 +336,7 @@ export function useGuidedScan({
             pendingAngles.push(encodeAngle(frame, pose, confirmed));
           }
           setLastOutcome(confirmed ? 'confirmed' : null);
+          if (frame && !stale()) await pauseOnIt();
         }
       }
       if (stale()) return;
@@ -316,7 +348,9 @@ export function useGuidedScan({
     setRetries(0);
     // Hold still: with the mesh, snap only once they're back in the oval
     if (meshOn()) {
-      await waitForHold(locked, STILL_HOLD_MS, STILL_TIMEOUT_MS, stale, progress);
+      // The main photo: 3, 2, 1 too
+      await waitForHold(locked, COUNT_HOLD_MS, STILL_TIMEOUT_MS + COUNT_HOLD_MS, stale, countdownProgress);
+      setCountdown(null);
       if (stale()) return;
     }
     setPhase('capturing');
@@ -406,6 +440,8 @@ export function useGuidedScan({
     retries,
     feedback,
     lastOutcome,
+    countdown,
+    gotIt,
     skipStep,
     errorMessage,
     start,

@@ -1302,3 +1302,52 @@ body,
   border-color: rgba(245, 199, 107, 0.7);
   color: #f5c76b;
 }
+
+/* Between shots: a big 3, 2, 1 in the oval, then a tick when a photo is taken */
+.scan-countdown,
+.scan-gotit {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  font-family: var(--font-display, inherit);
+  font-weight: 500;
+  color: #fff;
+  /* Readable over any face or background */
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.6), 0 4px 32px rgba(0, 0, 0, 0.7);
+  -webkit-text-stroke: 1px rgba(0, 0, 0, 0.25);
+}
+
+.scan-countdown {
+  font-size: clamp(5rem, 18vw, 9rem);
+  animation: scan-count 750ms ease-out both;
+}
+
+.scan-gotit {
+  font-size: clamp(3rem, 10vw, 5.5rem);
+  color: var(--accent, #9fe6e0);
+  animation: scan-gotit 1100ms ease-out both;
+}
+
+@keyframes scan-count {
+  0% { opacity: 0; transform: scale(1.35); }
+  25% { opacity: 1; transform: scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: scale(0.9); }
+}
+
+@keyframes scan-gotit {
+  0% { opacity: 0; transform: scale(0.6); }
+  20% { opacity: 1; transform: scale(1.08); }
+  35% { transform: scale(1); }
+  85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-countdown,
+  .scan-gotit {
+    animation: none;
+  }
+}

@@ -31,6 +31,10 @@ interface MirrorStageProps {
   shots: number;
   /** What the mirror is doing right now, in the chip above the oval. */
   statusLabel: string | null;
+  /** 3, 2, 1 before a turn is watched: shown big in the oval. */
+  countdown?: number | null;
+  /** A beat after each shot: a tick in the oval. */
+  gotIt?: boolean;
 }
 
 const STOCK_IMAGE_SRC = `${import.meta.env.BASE_URL}mirror-placeholder.jpg`;
@@ -51,6 +55,8 @@ export function MirrorStage({
   stepProgress,
   shots,
   statusLabel,
+  countdown = null,
+  gotIt = false,
 }: MirrorStageProps) {
   const isLive = status === 'live';
   const showOval =
@@ -111,8 +117,14 @@ export function MirrorStage({
               </>
             )}
           </svg>
+          {countdown !== null && (
+            <div key={`count-${countdown}`} className="scan-countdown">
+              {countdown}
+            </div>
+          )}
+          {gotIt && <div className="scan-gotit">✓</div>}
           {statusLabel && (
-            <div className={`scan-status scan-status--${scanPhase} ${ringState === 'holding' ? 'is-locked' : ''} ${ringState === 'outside' ? 'is-outside' : ''}`}>
+            <div className={`scan-status scan-status--${scanPhase} ${ringState === 'holding' || gotIt ? 'is-locked' : ''} ${ringState === 'outside' ? 'is-outside' : ''}`}>
               <span className="scan-status__dot" />
               {statusLabel}
             </div>
