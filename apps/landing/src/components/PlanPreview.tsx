@@ -25,6 +25,9 @@ interface PlanPreviewProps {
   afterPicture?: ReactNode;
   onEdit: () => void;
   onClose: () => void;
+  /** In the main check-in flow: the primary button goes on to the ritual. */
+  onStart?: () => void;
+  startLabel?: string;
 }
 
 /**
@@ -34,7 +37,7 @@ interface PlanPreviewProps {
  * App.tsx where <PlanPreview> is rendered from usePlan().plan, so swapping
  * it is one import and one element.
  */
-export function PlanPreview({ plan, summary, refining = false, personalised = false, standardReason, placeholder, controls, afterPicture, onEdit, onClose }: PlanPreviewProps) {
+export function PlanPreview({ plan, summary, refining = false, personalised = false, standardReason, placeholder, controls, afterPicture, onEdit, onClose, onStart, startLabel = 'Start my ritual' }: PlanPreviewProps) {
   const groups = groupByPeriod(plan);
   const shopping = shoppingList(plan);
   // The concern names the person recognises, from the plan itself, with the catalogue name as the fallback
@@ -133,7 +136,16 @@ export function PlanPreview({ plan, summary, refining = false, personalised = fa
       </div>
 
       <footer className="plan-preview__footer">
-        <button type="button" className="mirror-action mirror-action--primary" onClick={onEdit}>
+        {onStart && (
+          <button type="button" className="mirror-action mirror-action--primary" onClick={onStart}>
+            {startLabel}
+          </button>
+        )}
+        <button
+          type="button"
+          className={`mirror-action ${onStart ? 'mirror-action--ghost' : 'mirror-action--primary'}`}
+          onClick={onEdit}
+        >
           Change my picks
         </button>
         <p className="rail-copy rail-copy--muted">{NOT_MEDICAL_ADVICE_NOTE}</p>
