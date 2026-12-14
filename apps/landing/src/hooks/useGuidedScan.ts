@@ -41,6 +41,12 @@ export interface UseGuidedScanOptions {
   captureFrame: () => HTMLCanvasElement | null;
   cameraLive: boolean;
   onScanComplete: (photo: ScanPhoto) => void;
+  /**
+   * Optional live alignment from the face mesh (card 2b). When it's
+   * available the scan waits for a lock instead of a timer, with a timeout
+   * so it never gets stuck. Without it, the timers run as before.
+   */
+  readAlignment?: () => { available: boolean; aligned: boolean };
 }
 
 export interface UseGuidedScanResult {
@@ -65,7 +71,28 @@ export const FRAME_COUNT = 3;
 const FRAME_GAP_MS = 220;
 const JPEG_QUALITY = 0.88;
 
+/** With the mesh: how long a lock must hold, and the most we'll wait for one. */
+const LOCK_HOLD_MS = 700;
+const LOCK_TIMEOUT_MS = 9000;
+const STILL_HOLD_MS = 400;
+const STILL_TIMEOUT_MS = 3500;
+
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
+/** Resolve once `ok()` has held for holdMs, or after timeoutMs, or when stale. */
+async function waitForHold(ok: () => boolean, holdMs: number, timeoutMs: number, stale: () => boolean) {
+  const started = Date.now();
+  let heldSince: number | null = null;
+  while (!stale() && Date.now() - started < timeoutMs) {
+    if (ok()) {
+      heldSince ??= Date.now();
+      if (Date.now() - heldSince >= holdMs) return;
+    } else {
+      heldSince = null;
+    }
+    await wait(100);
+  }
+}
 
 function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY));
@@ -75,6 +102,7 @@ export function useGuidedScan({
   captureFrame,
   cameraLive,
   onScanComplete,
+  readAlignment,
 }: UseGuidedScanOptions): UseGuidedScanResult {
   const [phase, setPhase] = useState<ScanPhase>('idle');
   const [stepIndex, setStepIndex] = useState(0);
@@ -88,6 +116,8 @@ export function useGuidedScan({
   // Keep the latest capture function without restarting a run mid-flight.
   const captureRef = useRef(captureFrame);
   captureRef.current = captureFrame;
+  const alignmentRef = useRef(readAlignment);
+  alignmentRef.current = readAlignment;
 
   const reset = useCallback(() => {
     runRef.current += 1;
@@ -109,13 +139,23 @@ export function useGuidedScan({
     setBestFrame(-1);
     setPhase('aligning');
 
+    const meshOn = () => alignmentRef.current?.().available ?? false;
+    const locked = () => alignmentRef.current?.().aligned ?? false;
+
     for (let i = 0; i < ALIGN_STEP_MS.length; i += 1) {
       setStepIndex(i);
-      await wait(ALIGN_STEP_MS[i]);
+      // Step one waits for a real lock when the mesh is running
+      if (i === 0 && meshOn()) await waitForHold(locked, LOCK_HOLD_MS, LOCK_TIMEOUT_MS, stale);
+      else await wait(ALIGN_STEP_MS[i]);
       if (stale()) return;
     }
 
     setStepIndex(SCAN_STEPS.length - 1);
+    // Hold still: with the mesh, snap only once they're back in the oval
+    if (meshOn()) {
+      await waitForHold(locked, STILL_HOLD_MS, STILL_TIMEOUT_MS, stale);
+      if (stale()) return;
+    }
     setPhase('capturing');
 
     let best: { canvas: HTMLCanvasElement; score: number; index: number } | null = null;
