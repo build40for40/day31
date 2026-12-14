@@ -10,6 +10,7 @@ import { ScanPanel } from './components/ScanPanel';
 import { useAuth } from './hooks/useAuth';
 import { useFaceMesh, type UseFaceMeshResult } from './hooks/useFaceMesh';
 import { HINT_COPY, NO_FACE } from './lib/vision/alignment';
+import { ASK_SPOKEN } from './lib/concerns/copy';
 import { CONFIRMED_PREFIX, DONE_LINE, RETRY_LINES, SKIP_HINT_LINE, STEP_LINES } from './lib/scan/voiceLines';
 import { useVoiceGuide } from './hooks/useVoiceGuide';
 import { nearestByIta } from './lib/vision/skinTone';
@@ -53,8 +54,11 @@ export function App() {
 
   // Which journey panel is open on the right. Card 8's results screen takes
   // over the 'plan' view.
-  const [journeyView, setJourneyView] = useState<'none' | 'picker' | 'plan'>('none');
+  // 'ask' is the ask first screen: what you'd like to work on, before the scan.
+  const [journeyView, setJourneyView] = useState<'none' | 'ask' | 'picker' | 'plan'>('none');
   const journey = usePlan();
+  const answeredRef = useRef(journey.answered);
+  answeredRef.current = journey.answered;
 
   // "Tell me in your own words": typed or spoken text is matched to catalogue concerns and
   // pre-selects the chips below it. Signed in people get the assistant with the offline mapper as
@@ -72,6 +76,8 @@ export function App() {
       speech.stop();
       return;
     }
+    // Hush the mirror's own voice so the mic doesn't hear it
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     const base = freeTextValue.trim();
     speech.start((heard) => setFreeText(base ? `${base} ${heard}` : heard));
   }, [speech, freeTextValue, setFreeText]);
@@ -82,7 +88,9 @@ export function App() {
   // picker (the person taps what they want to work on themselves).
   const handleScanComplete = useCallback((photo: ScanPhoto) => {
     setScanPhoto(photo);
-    setJourneyView('picker');
+    // Told us what they'd like to work on before the scan: straight to the
+    // plan. Chose "just look": the picker, until card 4's analysis fills it.
+    setJourneyView(answeredRef.current ? 'plan' : 'picker');
   }, []);
 
   // The scan reads the mesh and the mesh runs during the scan, so the scan
@@ -137,11 +145,40 @@ export function App() {
   // Voice guide: says each step out loud, plus a nudge if you drift
   const voice = useVoiceGuide();
   const { say } = voice;
-  const startScan = useCallback(() => {
+  // Ask first, then scan (Jade's order). Asked once per visit; "just look"
+  // or an answer lets the scan go ahead without asking again.
+  const [askDone, setAskDone] = useState(false);
+  const askedRef = useRef(false);
+  const openAsk = useCallback(() => {
+    askedRef.current = true;
+    setJourneyView('ask');
+    say(ASK_SPOKEN);
+  }, [say]);
+  const runScan = useCallback(() => {
     // Speak inside the click so iOS Safari allows it
     say(STEP_LINES.straight);
     scan.start();
   }, [say, scan]);
+  const startScan = useCallback(() => {
+    if (!journey.answered && !askDone) {
+      openAsk();
+      return;
+    }
+    runScan();
+  }, [journey.answered, askDone, openAsk, runScan]);
+  const scanFromAsk = useCallback(() => {
+    setAskDone(true);
+    setJourneyView('none');
+    runScan();
+  }, [runScan]);
+  // The moment the mirror opens, it asks
+  useEffect(() => {
+    if (status === 'live' && !askedRef.current && !journey.answered && scan.phase === 'idle') openAsk();
+  }, [status, journey.answered, scan.phase, openAsk]);
+  // Read back what it understood, while the ask screen is up
+  useEffect(() => {
+    if (journeyView === 'ask' && freeText.result?.message) say(freeText.result.message);
+  }, [journeyView, freeText.result, say]);
   const retakeScan = useCallback(() => {
     say(STEP_LINES.straight);
     scan.retake();
@@ -307,8 +344,9 @@ export function App() {
         />
       </div>
 
-      {journeyView === 'picker' && (
+      {(journeyView === 'picker' || journeyView === 'ask') && (
         <ConcernPicker
+          ask={journeyView === 'ask' ? { onScan: scanFromAsk, onJustLook: scanFromAsk } : undefined}
           options={journey.options}
           picked={journey.picked}
           nothing={journey.nothing}
@@ -316,7 +354,11 @@ export function App() {
           onToggle={journey.togglePick}
           onToggleNothing={journey.toggleNothing}
           onShowPlan={() => setJourneyView('plan')}
-          onClose={() => setJourneyView('none')}
+          onClose={() => {
+            // Closing the question counts as "not now": don't ask again this visit
+            if (journeyView === 'ask') setAskDone(true);
+            setJourneyView('none');
+          }}
           freeText={{
             text: freeText.text,
             onTextChange: freeText.setText,

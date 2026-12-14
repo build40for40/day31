@@ -252,3 +252,16 @@
 @media (max-width: 760px) {
   .picker-panel { max-height: 62dvh; }
 }
+
+/* Ask first: the list is tucked behind a toggle so your own words lead */
+.picker-list > summary {
+  cursor: pointer;
+  list-style: none;
+  margin-bottom: 10px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.picker-list > summary::-webkit-details-marker {
+  display: none;
+}
