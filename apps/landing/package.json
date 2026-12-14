@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
+    "@day31/journey": "workspace:*",
     "@mediapipe/tasks-vision": "^1.4.0",
     "@workos-inc/authkit-js": "^0.20.5",
     "jose": "^6.3.1",

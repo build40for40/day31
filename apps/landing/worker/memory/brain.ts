@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import type Anthropic from "@anthropic-ai/sdk";
+import type { Plan } from "@day31/journey";
 import { createClient, liveModel } from "./claude";
 import {
   listPhotoKeys,
@@ -11,10 +12,18 @@ import {
   type JournalSummary,
 } from "./journal";
 import { ingest, isRetryable, lint, LINT_EVERY_INGESTS } from "./memory";
+import {
+  acceptPlanAndReplaceRoutines,
+  parseAcceptedPlan,
+  readAcceptedPlan,
+  type AcceptedPlanRecord,
+  type AcceptPlanResult,
+} from "./plan";
 import { assembleContext } from "./prompt";
 import { setRecallStrategy, syncReferenceIndex } from "./recall";
 import { REFERENCE } from "./reference";
 import {
+  assertDateKey,
   getRoutineDay,
   renderRoutines,
   replaceRoutine,
@@ -149,6 +158,23 @@ export class MirrorMemory extends DurableObject<Env> {
     );
   }
 
+  // Accepted plan (typed table + atomic replacement of morning & evening routines)
+
+  getAcceptedPlan(): AcceptedPlanRecord {
+    this.init();
+    return readAcceptedPlan(this.sql);
+  }
+
+  acceptPlan(plan: Plan, dateKey?: string): AcceptPlanResult {
+    this.init();
+    const validated = parseAcceptedPlan(plan);
+    const now = new Date().toISOString();
+    const targetDate = dateKey ? assertDateKey(dateKey) : londonDate(now);
+    return this.ctx.storage.transactionSync(() =>
+      acceptPlanAndReplaceRoutines(this.sql, validated, targetDate, now),
+    );
+  }
+
   // Daily journal (typed table, morning & evening, optional picture)
 
   getJournal(limit = 14): JournalSummary {
@@ -227,9 +253,12 @@ export class MirrorMemory extends DurableObject<Env> {
     setRecallStrategy(this.sql, name);
   }
 
-  /** Deletes everything this Durable Object holds (wiki, versions, routines, journal, sessions, and alarm). */
+  /** Deletes everything this Durable Object holds (wiki, versions, routines, accepted plan, journal, sessions, and alarm). */
   async wipe(): Promise<string[]> {
     const photoKeys = this.ready ? listPhotoKeys(this.sql) : [];
+    if (this.ready) {
+      this.sql.exec("DELETE FROM accepted_plans");
+    }
     // Compatibility date >= 2026-02-24 guarantees deleteAll() clears any scheduled alarm too.
     await this.ctx.storage.deleteAll();
     this.ready = false;

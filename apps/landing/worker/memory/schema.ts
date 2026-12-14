@@ -90,6 +90,13 @@ const migrations: string[] = [
 
   CREATE VIRTUAL TABLE recall_index USING fts5(source UNINDEXED, key UNINDEXED, ref, text, tokenize = 'porter unicode61 remove_diacritics 2');
   `,
+  `
+  CREATE TABLE accepted_plans (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    plan_json TEXT NOT NULL,
+    accepted_at TEXT NOT NULL
+  );
+  `,
 ];
 
 export const SCHEMA_VERSION = migrations.length;

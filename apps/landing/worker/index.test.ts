@@ -90,6 +90,8 @@ describe('landing worker API', () => {
   it('returns 401 on unauthenticated memory, routine, journal, and chat routes', async () => {
     for (const [method, path] of [
       ['GET', '/day31/api/memory'],
+      ['GET', '/day31/api/plan'],
+      ['POST', '/day31/api/plan/accept'],
       ['GET', '/day31/api/routines'],
       ['GET', '/day31/api/journal'],
       ['POST', '/day31/api/chat'],

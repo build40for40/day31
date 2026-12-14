@@ -1,9 +1,9 @@
 import { RITUAL_PERIODS, ToolError, type RitualPeriod } from "./types";
 
 export const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
-const MAX_STEPS_PER_PERIOD = 20;
-const MAX_LABEL_CHARS = 120;
-const MAX_NOTES_CHARS = 300;
+export const MAX_STEPS_PER_PERIOD = 20;
+export const MAX_LABEL_CHARS = 120;
+export const MAX_NOTES_CHARS = 300;
 
 export interface RoutineStepInput {
   id?: string;
