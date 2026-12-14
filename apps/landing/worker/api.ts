@@ -66,12 +66,17 @@ export async function handleApiRequest(
     });
   }
 
-  // Optional assistant for "tell me in your own words". Needs a signed in session like the memory routes,
-  // so guests use the offline mapper in the browser and never reach this. Nothing is stored or logged.
+  // The assistant for "tell me in your own words". Open to guests too, so everyone gets Claude's reading of
+  // "smoother skin" and not only the offline word list. Guests are rate limited by IP, and with no limiter
+  // bound they are turned away (the browser then uses the offline mapper). Nothing is stored or logged.
   if (isConcernsRoute(route)) {
     const session = await verify(request, { clientId });
     if (!session) {
-      return json({ error: 'Sign in to continue.' }, 401);
+      const limiter = (env as Env).GUEST_LIMITER;
+      if (!limiter) return json({ error: 'Sign in to continue.' }, 401);
+      const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+      const { success } = await limiter.limit({ key: `concerns:${ip}` });
+      if (!success) return json({ error: 'Too many requests. Try again in a minute.' }, 429);
     }
     return handleConcernsMap(request, env);
   }

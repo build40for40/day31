@@ -9,6 +9,8 @@ declare global {
     ANTHROPIC_API_KEY?: string;
     LIVE_MODEL?: string;
     RECALL_STRATEGY?: string;
+    /** Rate limit for guests using the concerns assistant, keyed by IP. No binding means guests are turned away. */
+    GUEST_LIMITER?: RateLimit;
     /** Optional R2 bucket for storing optional journal pictures. */
     JOURNAL_PHOTOS?: R2Bucket;
     MIRROR_MEMORY: DurableObjectNamespace<MirrorMemory>;
@@ -21,6 +23,7 @@ declare global {
       ANTHROPIC_API_KEY?: string;
       LIVE_MODEL?: string;
       RECALL_STRATEGY?: string;
+      GUEST_LIMITER?: RateLimit;
       JOURNAL_PHOTOS?: R2Bucket;
       MIRROR_MEMORY: DurableObjectNamespace<MirrorMemory>;
     }

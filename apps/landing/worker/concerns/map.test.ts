@@ -3,7 +3,7 @@ import { listConcerns } from '@day31/catalogue';
 import { activeCatalogue } from '@day31/catalogue/active';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { API_PREFIX } from '../api';
+import { API_PREFIX, handleApiRequest } from '../api';
 import worker from '../index';
 import { apiFetch, fakeUserId, mockClaude, signTestWorkosToken } from '../memory/testing';
 import { MAX_IDS, MAX_INPUT_CHARS, mapperSchema, mapperSystemPrompt, validateModelAnswer } from './map';
@@ -19,9 +19,42 @@ const claudeSays = (value: unknown) => ({ content: [{ type: 'text' as const, tex
 afterEach(() => vi.restoreAllMocks());
 
 describe('POST /day31/api/concerns/map: auth and validation', () => {
-  it('needs a signed in session, so guests get a 401 and the app uses its offline mapper', async () => {
-    const res = await post('', { text: 'dry skin' });
-    expect(res.status).toBe(401);
+  // Guests have no session. The limiter is a fake here, because the real one needs the Cloudflare runtime.
+  const asGuest = (limiter: { limit: (o: { key: string }) => Promise<{ success: boolean }> } | undefined, text = 'I would like smoother skin') =>
+    handleApiRequest(
+      new Request(`https://build40for40.com${API_PREFIX}${ROUTE}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.7' },
+        body: JSON.stringify({ text }),
+      }),
+      { ...env, GUEST_LIMITER: limiter as unknown as RateLimit },
+      async () => null,
+    );
+
+  it('lets guests in through the rate limiter, so everyone gets Claude reading their words', async () => {
+    const limit = vi.fn().mockResolvedValue({ success: true });
+    const mock = mockClaude(claudeSays({ concernIds: ['fine-lines'], looksMedical: false }));
+    const res = await asGuest({ limit });
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { ids: string[] }).ids).toEqual(['fine-lines']);
+    expect(limit).toHaveBeenCalledWith({ key: 'concerns:203.0.113.7' });
+    expect(mock.requests).toHaveLength(1);
+  });
+
+  it('turns a guest away with a 429 when the rate limiter says no, and never calls Claude', async () => {
+    const mock = mockClaude(claudeSays({ concernIds: [], looksMedical: false }));
+    const res = await asGuest({ limit: vi.fn().mockResolvedValue({ success: false }) });
+    expect(res.status).toBe(429);
+    expect(mock.requests).toHaveLength(0);
+  });
+
+  it('turns a guest away with a 401 when there is no rate limiter bound, so the app uses its offline mapper', async () => {
+    expect((await asGuest(undefined)).status).toBe(401);
+  });
+
+  it('does not rate limit signed in people', async () => {
+    mockClaude(claudeSays({ concernIds: [], looksMedical: false }));
+    expect((await post(fakeUserId(), { text: 'dry skin' })).status).toBe(200);
   });
 
   it('only accepts POST', async () => {
