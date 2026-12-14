@@ -51,6 +51,21 @@ const EYE_OUTER_LEFT = 263;
 const NOSE_TIP = 1;
 const CHEEK_RIGHT = 234;
 const CHEEK_LEFT = 454;
+const FOREHEAD = 10;
+const CHIN = 152;
+/**
+ * Skin points sampled for tone: both cheeks and the forehead, away from
+ * eyes, brows, nostrils and lips. Many points plus a median shrugs off
+ * highlights and shadows.
+ */
+export const CHEEK_SAMPLE_POINTS = [
+  // forehead
+  9, 67, 69, 104, 108, 151, 297, 299, 333, 337,
+  // right cheek
+  36, 50, 101, 116, 117, 118, 123, 147, 187, 205, 206,
+  // left cheek
+  266, 280, 330, 345, 346, 347, 352, 376, 411, 425, 426,
+] as const;
 
 export type AlignmentHint =
   | 'searching'
@@ -72,6 +87,13 @@ export interface AlignmentMetrics {
   rollDeg: number;
   /** Nose position between the cheeks, minus 0.5. 0 is facing straight on. */
   yaw: number;
+  /**
+   * Which way the nose points on the mirrored screen: positive is toward the
+   * right of the screen. Turning to your own left in a mirror is negative.
+   */
+  turnX: number;
+  /** Nose between forehead and chin, 0 to 1. Smaller when looking up, bigger looking down. */
+  pitch: number;
   aligned: boolean;
   hint: AlignmentHint;
 }
@@ -83,6 +105,8 @@ export const NO_FACE: AlignmentMetrics = {
   sizeRatio: 0,
   rollDeg: 0,
   yaw: 0,
+  turnX: 0,
+  pitch: 0,
   aligned: false,
   hint: 'searching',
 };
@@ -134,6 +158,17 @@ export function measureAlignment(
   const cheekB = landmarks[CHEEK_LEFT].x;
   const span = cheekB - cheekA;
   const yaw = span === 0 ? 0 : (nose - cheekA) / span - 0.5;
+  // Measure the turn on screen, so it's right however the video is mirrored
+  const noseS = toScreen(landmarks[NOSE_TIP], mapping).x;
+  const cheekAS = toScreen(landmarks[CHEEK_RIGHT], mapping).x;
+  const cheekBS = toScreen(landmarks[CHEEK_LEFT], mapping).x;
+  const lo = Math.min(cheekAS, cheekBS);
+  const hi = Math.max(cheekAS, cheekBS);
+  const turnX = hi === lo ? 0 : (noseS - lo) / (hi - lo) - 0.5;
+
+  const top = landmarks[FOREHEAD].y;
+  const chin = landmarks[CHIN].y;
+  const pitch = chin === top ? 0.5 : (landmarks[NOSE_TIP].y - top) / (chin - top);
 
   let hint: AlignmentHint = 'locked';
   if (sizeRatio < TOLERANCE.sizeMin) hint = 'closer';
@@ -142,7 +177,7 @@ export function measureAlignment(
   else if (Math.abs(rollDeg) > TOLERANCE.rollDeg) hint = 'level';
   else if (Math.abs(yaw) > TOLERANCE.yaw) hint = 'straight';
 
-  return { found: true, offsetX, offsetY, sizeRatio, rollDeg, yaw, aligned: hint === 'locked', hint };
+  return { found: true, offsetX, offsetY, sizeRatio, rollDeg, yaw, turnX, pitch, aligned: hint === 'locked', hint };
 }
 
 /** Warm, dash free nudges for the rail. */
@@ -155,3 +190,28 @@ export const HINT_COPY: Record<AlignmentHint, string> = {
   straight: 'Face the mirror straight on.',
   locked: "Lovely, that's you locked in.",
 };
+
+export type TurnPose = 'left' | 'right' | 'up' | 'down';
+
+/** How far from the straight on baseline counts as a turn or a nod. */
+export const POSE_THRESHOLD = { turn: 0.09, pitch: 0.05 };
+
+/**
+ * Has the person turned as asked, measured against their own straight on
+ * baseline? "Left" is their own left, which in a mirror is screen left.
+ */
+export function poseReached(pose: TurnPose, now: AlignmentMetrics, base: AlignmentMetrics): boolean {
+  if (!now.found) return false;
+  const dTurn = now.turnX - base.turnX;
+  const dPitch = now.pitch - base.pitch;
+  switch (pose) {
+    case 'left':
+      return dTurn < -POSE_THRESHOLD.turn;
+    case 'right':
+      return dTurn > POSE_THRESHOLD.turn;
+    case 'up':
+      return dPitch < -POSE_THRESHOLD.pitch;
+    case 'down':
+      return dPitch > POSE_THRESHOLD.pitch;
+  }
+}
