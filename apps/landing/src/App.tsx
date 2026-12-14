@@ -4,7 +4,7 @@ import { MirrorStage } from './components/MirrorStage';
 import { RightRail } from './components/RightRail';
 import { ScanPanel } from './components/ScanPanel';
 import { useAuth } from './hooks/useAuth';
-import { useGuidedScan, type ScanPhoto } from './hooks/useGuidedScan';
+import { FRAME_COUNT, useGuidedScan, type ScanPhoto } from './hooks/useGuidedScan';
 import { useJournal } from './hooks/useJournal';
 import { useMirrorCamera } from './hooks/useMirrorCamera';
 import { useRoutine } from './hooks/useRoutine';
@@ -68,6 +68,9 @@ export function App() {
         videoRef={videoRef}
         scanPhase={scan.phase}
         scanPreviewSrc={scan.phase === 'done' ? (scan.photo?.dataUrl ?? null) : null}
+        scanStepIndex={scan.stepIndex}
+        framesTaken={scan.frameScores.length}
+        frameCount={FRAME_COUNT}
       />
 
       <div className="mirror-rails">

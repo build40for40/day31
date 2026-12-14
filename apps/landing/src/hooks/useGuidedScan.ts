@@ -48,6 +48,10 @@ export interface UseGuidedScanResult {
   /** Index into SCAN_STEPS while aligning or capturing. */
   stepIndex: number;
   photo: ScanPhoto | null;
+  /** Sharpness of each frame taken so far in this capture, in order. */
+  frameScores: number[];
+  /** Index into frameScores of the frame kept, or -1 before one is chosen. */
+  bestFrame: number;
   errorMessage: string | null;
   start: () => void;
   retake: () => void;
@@ -57,7 +61,7 @@ export interface UseGuidedScanResult {
 
 /** How long each aligning prompt stays up before the next one. */
 const ALIGN_STEP_MS = [2200, 2600];
-const FRAME_COUNT = 3;
+export const FRAME_COUNT = 3;
 const FRAME_GAP_MS = 220;
 const JPEG_QUALITY = 0.88;
 
@@ -76,6 +80,8 @@ export function useGuidedScan({
   const [stepIndex, setStepIndex] = useState(0);
   const [photo, setPhoto] = useState<ScanPhoto | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [frameScores, setFrameScores] = useState<number[]>([]);
+  const [bestFrame, setBestFrame] = useState(-1);
 
   // Bumped on every start, cancel and retake so a stale run quietly stops.
   const runRef = useRef(0);
@@ -89,6 +95,8 @@ export function useGuidedScan({
     setStepIndex(0);
     setPhoto(null);
     setErrorMessage(null);
+    setFrameScores([]);
+    setBestFrame(-1);
   }, []);
 
   const run = useCallback(async () => {
@@ -97,6 +105,8 @@ export function useGuidedScan({
 
     setPhoto(null);
     setErrorMessage(null);
+    setFrameScores([]);
+    setBestFrame(-1);
     setPhase('aligning');
 
     for (let i = 0; i < ALIGN_STEP_MS.length; i += 1) {
@@ -108,15 +118,19 @@ export function useGuidedScan({
     setStepIndex(SCAN_STEPS.length - 1);
     setPhase('capturing');
 
-    let best: { canvas: HTMLCanvasElement; score: number } | null = null;
+    let best: { canvas: HTMLCanvasElement; score: number; index: number } | null = null;
+    const scores: number[] = [];
     for (let i = 0; i < FRAME_COUNT; i += 1) {
       if (i > 0) await wait(FRAME_GAP_MS);
       if (stale()) return;
       const canvas = captureRef.current();
       if (!canvas) continue;
       const score = scoreSharpness(canvas);
-      if (!best || score > best.score) best = { canvas, score };
+      scores.push(score);
+      setFrameScores([...scores]);
+      if (!best || score > best.score) best = { canvas, score, index: scores.length - 1 };
     }
+    if (best) setBestFrame(best.index);
 
     const blob = best ? await canvasToBlob(best.canvas) : null;
     if (stale()) return;
@@ -168,5 +182,16 @@ export function useGuidedScan({
     runRef.current += 1;
   }, []);
 
-  return { phase, stepIndex, photo, errorMessage, start, retake, accept, cancel: reset };
+  return {
+    phase,
+    stepIndex,
+    photo,
+    frameScores,
+    bestFrame,
+    errorMessage,
+    start,
+    retake,
+    accept,
+    cancel: reset,
+  };
 }
