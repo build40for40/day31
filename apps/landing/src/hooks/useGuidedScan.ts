@@ -77,6 +77,12 @@ export interface UseGuidedScanResult {
   stepProgress: number;
   /** Bumps every time a photo is taken, so the UI can flash. */
   shots: number;
+  /** How many times the current step has been re-prompted for not being seen yet. */
+  retries: number;
+  /** How the last finished turn went: seen by face tracking, or skipped. */
+  lastOutcome: 'confirmed' | 'skipped' | null;
+  /** Give up on the current turn without a photo, and move on. */
+  skipStep: () => void;
   errorMessage: string | null;
   start: () => void;
   retake: () => void;
@@ -121,7 +127,7 @@ async function waitForHold(
   timeoutMs: number,
   stale: () => boolean,
   onProgress?: Progress,
-) {
+): Promise<boolean> {
   const started = Date.now();
   let heldSince: number | null = null;
   while (!stale() && Date.now() - started < timeoutMs) {
@@ -129,13 +135,14 @@ async function waitForHold(
       heldSince ??= Date.now();
       const held = Date.now() - heldSince;
       onProgress?.(Math.min(1, held / holdMs));
-      if (held >= holdMs) return;
+      if (held >= holdMs) return true;
     } else {
       heldSince = null;
       onProgress?.(0);
     }
     await wait(80);
   }
+  return false;
 }
 
 /** A plain timed wait that still reports progress. */
@@ -166,6 +173,9 @@ export function useGuidedScan({
   const [bestFrame, setBestFrame] = useState(-1);
   const [stepProgress, setStepProgress] = useState(0);
   const [shots, setShots] = useState(0);
+  const [retries, setRetries] = useState(0);
+  const [lastOutcome, setLastOutcome] = useState<'confirmed' | 'skipped' | null>(null);
+  const skipRef = useRef(false);
 
   // Bumped on every start, cancel and retake so a stale run quietly stops.
   const runRef = useRef(0);
@@ -184,6 +194,8 @@ export function useGuidedScan({
     setFrameScores([]);
     setBestFrame(-1);
     setStepProgress(0);
+    setRetries(0);
+    setLastOutcome(null);
   }, []);
 
   const run = useCallback(async () => {
@@ -194,6 +206,7 @@ export function useGuidedScan({
     setErrorMessage(null);
     setFrameScores([]);
     setBestFrame(-1);
+    setLastOutcome(null);
     setPhase('aligning');
 
     const meshOn = () => alignmentRef.current?.().available ?? false;
@@ -208,12 +221,22 @@ export function useGuidedScan({
       const step = SCAN_STEPS[i];
       setStepIndex(i);
       setStepProgress(0);
+      setRetries(0);
+      skipRef.current = false;
+      const skipped = () => skipRef.current;
+      const halt = () => stale() || skipped();
 
       if (step.id === 'straight') {
         // Wait for a real lock when the mesh is running, and remember how
         // straight on looks for this face so turns are measured against it
-        if (meshOn()) await waitForHold(locked, LOCK_HOLD_MS, LOCK_TIMEOUT_MS, stale, progress);
-        else await waitTimed(STEP_MS.straight, stale, progress);
+        // Never move on until it's really seen you: keep waiting, re-prompting
+        // each round, unless face tracking isn't running at all
+        let held = false;
+        while (!held && meshOn() && !halt()) {
+          held = await waitForHold(locked, LOCK_HOLD_MS, LOCK_TIMEOUT_MS, halt, progress);
+          if (!held && !halt()) setRetries((n) => n + 1);
+        }
+        if (!held && !meshOn() && !halt()) await waitTimed(STEP_MS.straight, stale, progress);
         baseline = metrics();
       } else if (step.id === 'hair' || step.id === 'still') {
         await waitTimed(STEP_MS[step.id], stale, progress);
@@ -221,23 +244,34 @@ export function useGuidedScan({
         const pose = step.id;
         let confirmed = false;
         if (meshOn() && baseline.found) {
-          await waitForHold(
-            () => poseReached(pose, metrics(), baseline),
-            POSE_HOLD_MS,
-            POSE_TIMEOUT_MS,
-            stale,
-            progress,
-          );
-          confirmed = poseReached(pose, metrics(), baseline);
-        } else {
-          await waitTimed(STEP_MS[pose], stale, progress);
+          // Wait for the turn for real. If it doesn't come, say it again
+          // (the retries count drives the voice) and offer a skip; never
+          // pretend it happened
+          while (!confirmed && meshOn() && !halt()) {
+            confirmed = await waitForHold(
+              () => poseReached(pose, metrics(), baseline),
+              POSE_HOLD_MS,
+              POSE_TIMEOUT_MS,
+              halt,
+              progress,
+            );
+            if (!confirmed && !halt()) setRetries((n) => n + 1);
+          }
+        } else if (!halt()) {
+          // No face tracking: a timed prompt is all we can do
+          await waitTimed(STEP_MS[pose], halt, progress);
         }
         if (stale()) return;
-        const frame = captureRef.current();
-        const blob = frame ? await canvasToBlob(frame) : null;
-        if (frame && blob) {
-          setShots((n) => n + 1);
-          angles.push({ pose, blob, dataUrl: frame.toDataURL('image/jpeg', JPEG_QUALITY), confirmed });
+        if (skipped()) {
+          setLastOutcome('skipped');
+        } else {
+          const frame = captureRef.current();
+          const blob = frame ? await canvasToBlob(frame) : null;
+          if (frame && blob) {
+            setShots((n) => n + 1);
+            angles.push({ pose, blob, dataUrl: frame.toDataURL('image/jpeg', JPEG_QUALITY), confirmed });
+          }
+          setLastOutcome(confirmed ? 'confirmed' : null);
         }
       }
       if (stale()) return;
@@ -245,6 +279,7 @@ export function useGuidedScan({
 
     setStepIndex(SCAN_STEPS.length - 1);
     setStepProgress(0);
+    setRetries(0);
     // Hold still: with the mesh, snap only once they're back in the oval
     if (meshOn()) {
       await waitForHold(locked, STILL_HOLD_MS, STILL_TIMEOUT_MS, stale, progress);
@@ -302,6 +337,10 @@ export function useGuidedScan({
     else reset();
   }, [cameraLive, reset, run]);
 
+  const skipStep = useCallback(() => {
+    skipRef.current = true;
+  }, []);
+
   const accept = useCallback(() => {
     if (!photo) return;
     onScanComplete(photo);
@@ -326,6 +365,9 @@ export function useGuidedScan({
     bestFrame,
     stepProgress,
     shots,
+    retries,
+    lastOutcome,
+    skipStep,
     errorMessage,
     start,
     retake,
