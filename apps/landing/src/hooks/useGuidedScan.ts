@@ -1,0 +1,172 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import { scoreSharpness } from '../lib/scan/sharpness';
+
+/**
+ * Guided scan (card 1): idle → aligning → capturing → done, or error.
+ *
+ * Aligning walks through the prompts on a gentle timer, capturing grabs a
+ * few frames a beat apart and keeps the sharpest, done holds that photo
+ * until the person says "Use this" (which fires onScanComplete) or retakes.
+ */
+
+export type ScanPhase = 'idle' | 'aligning' | 'capturing' | 'done' | 'error';
+
+export interface ScanStep {
+  id: 'straight' | 'hair' | 'still';
+  label: string;
+  hint: string;
+}
+
+export const SCAN_STEPS: readonly ScanStep[] = [
+  { id: 'straight', label: 'Look straight ahead', hint: 'Pop your face inside the oval, chin level.' },
+  { id: 'hair', label: 'Pull your hair back', hint: 'So we can see your whole face, forehead included.' },
+  { id: 'still', label: 'Hold still', hint: 'Three quick snaps, then you can relax.' },
+];
+
+/** What the scan hands over. Card 4 (/analyze) and card 8 (results) plug in here. */
+export interface ScanPhoto {
+  /** JPEG, mirrored like the reflection. Ready for a multipart upload. */
+  blob: Blob;
+  /** Same image as a data URL, handy for previews and JSON bodies. */
+  dataUrl: string;
+  width: number;
+  height: number;
+  /** Laplacian variance of the chosen frame; higher is sharper. */
+  sharpness: number;
+  capturedAt: string;
+}
+
+export interface UseGuidedScanOptions {
+  captureFrame: () => HTMLCanvasElement | null;
+  cameraLive: boolean;
+  onScanComplete: (photo: ScanPhoto) => void;
+}
+
+export interface UseGuidedScanResult {
+  phase: ScanPhase;
+  /** Index into SCAN_STEPS while aligning or capturing. */
+  stepIndex: number;
+  photo: ScanPhoto | null;
+  errorMessage: string | null;
+  start: () => void;
+  retake: () => void;
+  accept: () => void;
+  cancel: () => void;
+}
+
+/** How long each aligning prompt stays up before the next one. */
+const ALIGN_STEP_MS = [2200, 2600];
+const FRAME_COUNT = 3;
+const FRAME_GAP_MS = 220;
+const JPEG_QUALITY = 0.88;
+
+const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
+function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {
+  return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY));
+}
+
+export function useGuidedScan({
+  captureFrame,
+  cameraLive,
+  onScanComplete,
+}: UseGuidedScanOptions): UseGuidedScanResult {
+  const [phase, setPhase] = useState<ScanPhase>('idle');
+  const [stepIndex, setStepIndex] = useState(0);
+  const [photo, setPhoto] = useState<ScanPhoto | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Bumped on every start, cancel and retake so a stale run quietly stops.
+  const runRef = useRef(0);
+  // Keep the latest capture function without restarting a run mid-flight.
+  const captureRef = useRef(captureFrame);
+  captureRef.current = captureFrame;
+
+  const reset = useCallback(() => {
+    runRef.current += 1;
+    setPhase('idle');
+    setStepIndex(0);
+    setPhoto(null);
+    setErrorMessage(null);
+  }, []);
+
+  const run = useCallback(async () => {
+    const runId = ++runRef.current;
+    const stale = () => runRef.current !== runId;
+
+    setPhoto(null);
+    setErrorMessage(null);
+    setPhase('aligning');
+
+    for (let i = 0; i < ALIGN_STEP_MS.length; i += 1) {
+      setStepIndex(i);
+      await wait(ALIGN_STEP_MS[i]);
+      if (stale()) return;
+    }
+
+    setStepIndex(SCAN_STEPS.length - 1);
+    setPhase('capturing');
+
+    let best: { canvas: HTMLCanvasElement; score: number } | null = null;
+    for (let i = 0; i < FRAME_COUNT; i += 1) {
+      if (i > 0) await wait(FRAME_GAP_MS);
+      if (stale()) return;
+      const canvas = captureRef.current();
+      if (!canvas) continue;
+      const score = scoreSharpness(canvas);
+      if (!best || score > best.score) best = { canvas, score };
+    }
+
+    const blob = best ? await canvasToBlob(best.canvas) : null;
+    if (stale()) return;
+
+    if (!best || !blob) {
+      setErrorMessage("Couldn't catch a frame that time. Check the camera's on and give it another go?");
+      setPhase('error');
+      return;
+    }
+
+    setPhoto({
+      blob,
+      dataUrl: best.canvas.toDataURL('image/jpeg', JPEG_QUALITY),
+      width: best.canvas.width,
+      height: best.canvas.height,
+      sharpness: best.score,
+      capturedAt: new Date().toISOString(),
+    });
+    setPhase('done');
+  }, []);
+
+  const start = useCallback(() => {
+    if (!cameraLive) {
+      setErrorMessage('Open the mirror first, then we can scan.');
+      setPhase('error');
+      return;
+    }
+    void run();
+  }, [cameraLive, run]);
+
+  const retake = useCallback(() => {
+    if (cameraLive) void run();
+    else reset();
+  }, [cameraLive, reset, run]);
+
+  const accept = useCallback(() => {
+    if (!photo) return;
+    onScanComplete(photo);
+    reset();
+  }, [onScanComplete, photo, reset]);
+
+  // Camera paused mid-scan: drop back to idle rather than capture nothing.
+  useEffect(() => {
+    if (!cameraLive && (phase === 'aligning' || phase === 'capturing')) reset();
+  }, [cameraLive, phase, reset]);
+
+  // Stop any pending timers from writing state after unmount.
+  useEffect(() => () => {
+    runRef.current += 1;
+  }, []);
+
+  return { phase, stepIndex, photo, errorMessage, start, retake, accept, cancel: reset };
+}

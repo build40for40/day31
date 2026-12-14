@@ -528,3 +528,135 @@ body,
     display: none;
   }
 }
+
+/* Guided scan (card 1) */
+.scan-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.scan-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.scan-step {
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  transition: color 300ms ease, opacity 300ms ease;
+}
+
+.scan-step.is-done {
+  opacity: 0.6;
+  text-decoration: line-through;
+  text-decoration-color: var(--line-strong);
+}
+
+.scan-step.is-current,
+.scan-step-label {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  line-height: 1.2;
+  color: var(--ink);
+  opacity: 1;
+  text-decoration: none;
+}
+
+.scan-hint {
+  max-width: 220px;
+}
+
+.scan-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.mirror-scan-preview {
+  z-index: 0;
+  animation: scan-fade-in 400ms ease both;
+}
+
+/* Oval face guide (card 2a): a thin, soft outline in the centre of the stage */
+.scan-oval {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: min(58dvh, 108vw);
+  aspect-ratio: 3 / 4;
+  max-width: 74vw;
+  transform: translate(-50%, -52%);
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  box-shadow: 0 0 28px rgba(251, 248, 243, 0.08);
+  pointer-events: none;
+  transition: border-color 400ms ease, box-shadow 400ms ease;
+}
+
+.scan-oval--aligning {
+  border-color: var(--line-strong);
+  animation: scan-breathe 2.4s ease-in-out infinite;
+}
+
+.scan-oval--capturing {
+  border-color: var(--ink);
+  box-shadow: 0 0 36px rgba(251, 248, 243, 0.22);
+}
+
+@keyframes scan-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 18px rgba(251, 248, 243, 0.06);
+  }
+  50% {
+    box-shadow: 0 0 36px rgba(251, 248, 243, 0.2);
+  }
+}
+
+@keyframes scan-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-oval--aligning,
+  .mirror-scan-preview {
+    animation: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .scan-panel,
+  .scan-steps {
+    align-items: flex-start;
+  }
+
+  /* Mid scan on a phone, only the scan prompts stay on the bottom rail */
+  .side-rail--scanning .journal-section,
+  .side-rail--scanning .account-section,
+  .scan-step:not(.is-current) {
+    display: none;
+  }
+
+  .scan-oval {
+    height: min(50dvh, 100vw);
+  }
+
+  .scan-step.is-current,
+  .scan-step-label {
+    font-size: 1.1rem;
+  }
+}
