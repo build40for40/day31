@@ -84,6 +84,12 @@ export const DEFAULT_CONSTRAINTS: PlanConstraints = { minutesPerDay: 10, budgetG
 export interface PlanInput {
   concerns: Concern[];
   constraints: PlanConstraints;
+  /**
+   * Optional. Where on the ladder to start each concern, for a rebuild after a
+   * check-in says the gentler rungs have had their time (card 9). Missing means
+   * tier 0. Only tiers 0 to 3 are used.
+   */
+  startTiers?: Record<ConcernId, Tier>;
 }
 
 export type RoutinePeriod = "morning" | "evening" | "any";
@@ -106,6 +112,34 @@ export interface PlanStep {
   safetyNotes: string;
 }
 
+/** Why a catalogue entry is not in the steps, so card 7 can say it kindly. */
+export interface DroppedStep {
+  entryId: string;
+  name: string;
+  tier: Tier;
+  concerns: ConcernId[];
+  minutesPerDay: number;
+  costGBP: number;
+  /** The first limit it ran into. */
+  reason: "minutes" | "budget";
+}
+
+/** Optional summary of how well the plan fitted the sliders. */
+export interface PlanFit {
+  /** True when nothing wanted was dropped. */
+  fitsEverything: boolean;
+  /** Totals of everything the ladder wanted before the sliders were applied. */
+  wantedMinutesPerDay: number;
+  wantedCostGBP: number;
+  /** 0 to 1. Share of the wanted concern coverage that made it in, for "you will get most of this". */
+  keptShare: number;
+  dropped: DroppedStep[];
+  /** Input concerns with no step in the plan at all. */
+  uncoveredConcerns: ConcernId[];
+  /** Input concerns the catalogue has no entries for. */
+  unknownConcerns: ConcernId[];
+}
+
 export interface Plan {
   /** ISO 8601. */
   createdAt: string;
@@ -123,4 +157,6 @@ export interface Plan {
   checkInAfterDays: number;
   /** True when a concern had seeAProfessional set, so the results screen shows that note first. */
   leadsWithProfessional: boolean;
+  /** Optional: what was dropped to fit the sliders. Always set by @day31/plan. */
+  fit?: PlanFit;
 }

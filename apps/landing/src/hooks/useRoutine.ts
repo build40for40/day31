@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
+import { defaultMemoryClient, type MemoryClient, type RitualPeriod } from '../lib/memory/client';
 
-export type RitualPeriod = 'morning' | 'evening';
+export type { RitualPeriod };
 
 export interface RoutineStep {
   id: string;
@@ -27,6 +28,10 @@ const DEFAULT_ROUTINE: RoutineMap = {
   ],
 };
 
+function todayKey(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
 function getInitialPeriod(): RitualPeriod {
   const hour = new Date().getHours();
   return hour >= 5 && hour < 17 ? 'morning' : 'evening';
@@ -50,7 +55,7 @@ function loadRoutine(): RoutineMap {
   }
 }
 
-export function useRoutine() {
+export function useRoutine(memoryClient: MemoryClient = defaultMemoryClient) {
   const [period, setPeriod] = useState<RitualPeriod>(getInitialPeriod);
   const [routines, setRoutines] = useState<RoutineMap>(loadRoutine);
 
@@ -62,16 +67,36 @@ export function useRoutine() {
     }
   }, [routines]);
 
+  useEffect(() => {
+    if (!memoryClient.isRemoteConfigured) return;
+    let active = true;
+    memoryClient.getRoutines(todayKey()).then((remote) => {
+      if (!active || !remote) return;
+      setRoutines({
+        morning: remote.morning.map((s) => ({ id: s.id, label: s.label, done: s.done })),
+        evening: remote.evening.map((s) => ({ id: s.id, label: s.label, done: s.done })),
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, [memoryClient]);
+
   const toggleStep = useCallback(
     (stepId: string) => {
+      let nextDone = true;
       setRoutines((prev) => ({
         ...prev,
-        [period]: prev[period].map((step) =>
-          step.id === stepId ? { ...step, done: !step.done } : step,
-        ),
+        [period]: prev[period].map((step) => {
+          if (step.id !== stepId) return step;
+          nextDone = !step.done;
+          return { ...step, done: nextDone };
+        }),
       }));
+
+      void memoryClient.toggleRoutineCompletion(todayKey(), period, stepId, nextDone);
     },
-    [period],
+    [memoryClient, period],
   );
 
   const steps = routines[period];

@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { describe, expect, it } from 'vitest';
 
@@ -72,6 +71,40 @@ describe('landing worker API', () => {
     expect(await overrideRes.json()).toEqual({
       clientId: WORKOS_CLIENT_IDS.staging,
     });
+  });
+
+  it('returns health status on GET /day31/api/health', async () => {
+    const res = await handleApiRequest(
+      new Request('http://localhost:8787/day31/api/health'),
+      {},
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      ok: true,
+      service: 'day31',
+      ai_configured: false,
+      photos_bucket_configured: false,
+    });
+  });
+
+  it('returns 401 on unauthenticated memory, routine, journal, and chat routes', async () => {
+    for (const [method, path] of [
+      ['GET', '/day31/api/memory'],
+      ['GET', '/day31/api/routines'],
+      ['GET', '/day31/api/journal'],
+      ['POST', '/day31/api/chat'],
+      ['POST', '/day31/api/sessions/end'],
+    ] as const) {
+      const res = await handleApiRequest(
+        new Request(`http://localhost:8787${path}`, {
+          method,
+          headers: { 'X-User-Id': 'untrusted_header_value' },
+        }),
+        {},
+        (req, opts) => verifyWorkosRequest(req, { ...opts, keys: testKeys }),
+      );
+      expect(res.status).toBe(401);
+    }
   });
 
   it('returns 404 for unknown API routes', async () => {

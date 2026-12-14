@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { LeftRail } from './components/LeftRail';
 import { MirrorStage } from './components/MirrorStage';
 import { RightRail } from './components/RightRail';
@@ -14,9 +14,19 @@ import { FRAME_COUNT, useGuidedScan, type ScanPhoto } from './hooks/useGuidedSca
 import { useJournal } from './hooks/useJournal';
 import { useMirrorCamera } from './hooks/useMirrorCamera';
 import { useRoutine } from './hooks/useRoutine';
+import { MemoryClient } from './lib/memory/client';
 
 export function App() {
   const auth = useAuth();
+
+  const memoryClient = useMemo(
+    () =>
+      new MemoryClient({
+        isAuthenticated: auth.status === 'signed-in',
+        getAccessToken: auth.getAccessToken,
+      }),
+    [auth.status, auth.getAccessToken],
+  );
 
   const {
     status,
@@ -93,7 +103,7 @@ export function App() {
     completedCount,
     totalCount,
     toggleStep,
-  } = useRoutine();
+  } = useRoutine(memoryClient);
 
   const {
     daysLogged,
@@ -103,7 +113,7 @@ export function App() {
     justCaptured,
     recordCheckIn,
     clearJournal,
-  } = useJournal();
+  } = useJournal(memoryClient);
 
   const handleCaptureCheckIn = ({ note, includePhoto }: { note: string; includePhoto: boolean }) => {
     const snapshot = includePhoto ? captureSnapshot() : null;
@@ -148,6 +158,7 @@ export function App() {
           onDisableCamera={disableCamera}
           onCaptureCheckIn={handleCaptureCheckIn}
           onMemoryWiped={clearJournal}
+          memoryClient={memoryClient}
           todayEntry={getTodayEntry(period)}
           daysLogged={daysLogged}
           hasCheckedInToday={hasCheckedInToday}

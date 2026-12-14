@@ -12,8 +12,9 @@ Shared 40 for 40 context, services and rules live in `../AGENTS.md`.
 
 A pnpm workspace, so the day can add artifacts without restructuring.
 
-- `apps/landing`: the Mirror web app, which is also the landing page. Built with Vite + React + TypeScript, outputting to `dist/day31/` and served as static assets by the Cloudflare Worker named `day31`.
+- `apps/landing`: the Mirror web app (which is also the landing page) and unified `day31` Cloudflare Worker. Built with Vite + React + TypeScript (`dist/day31/` static assets), WorkOS AuthKit JWT verification (`/day31/api/*`), and the SQLite-backed `MirrorMemory` Durable Object (`worker/memory/`).
 - `packages/catalogue`: `@day31/catalogue`, the ladder catalogue (card 5): types and validator card 6 imports, a CSV to `catalogue.json` converter, and `JADE-GUIDE.md` for the content author. Run `pnpm --filter @day31/catalogue convert <in.csv> <out.json>`.
+- `packages/plan`: `@day31/plan`, the plan builder (card 6): `buildPlan(input, catalogue)` and `shoppingList(plan)`, plain rules in its README. The app picks its catalogue from `@day31/catalogue/active`, the one place to point at Jade's real catalogue instead of the dummy dev one.
 - `docs/architecture.md`: the architecture brief (format, mirror UI layout, TBC vision/analysis decisions, and stretch goals).
 - `apps/`, `workers/` and `packages/`: where the day's other apps, Workers and shared code go.
 
@@ -82,7 +83,7 @@ Pulled from Superthread page 237 ("Day 31 - plan and brief").
 ## Decided
 
 - Start the MVP as a camera-enabled web app, not hardware.
-- The web app is also the landing page (`apps/landing`, Vite + React + TypeScript on Cloudflare Worker static assets at `build40for40.com/day31/`).
+- The web app, WorkOS AuthKit API, and per-person `MirrorMemory` SQLite Durable Object all run in a single Cloudflare Worker (`day31` in `apps/landing`, mounted at `build40for40.com/day31/`).
 - Full-screen mirrored webcam UI with a calm stock image until the user approves camera access, and minimalist writing placed on the sides so it never overlaps the face.
 - Build the routine to-do list + daily photo journal foundation before adding separate feature lanes.
 - Background blur behind side-rail text is a future stretch goal; face tracking/overlay training and face analysis remain TBC (see `docs/architecture.md`).
