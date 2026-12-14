@@ -1,0 +1,463 @@
+{
+  "schemaVersion": 1,
+  "placeholder": true,
+  "entries": [
+    {
+      "id": "example-water-habit",
+      "name": "EXAMPLE water habit",
+      "tier": 0,
+      "concerns": [
+        "dry-skin",
+        "dullness"
+      ],
+      "minutesPerDay": 1,
+      "costGBP": 0,
+      "daysToChange": 14,
+      "safetyNotes": "",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. A free daily habit of sipping water through the day.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-lukewarm-rinse",
+      "name": "EXAMPLE lukewarm rinse",
+      "tier": 0,
+      "concerns": [
+        "dry-skin"
+      ],
+      "minutesPerDay": 2,
+      "costGBP": 0,
+      "daysToChange": 14,
+      "safetyNotes": "",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. A habit of rinsing with lukewarm water instead of hot.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-sleep-wind-down",
+      "name": "EXAMPLE sleep wind-down",
+      "tier": 0,
+      "concerns": [
+        "dullness",
+        "dark-circles"
+      ],
+      "minutesPerDay": 5,
+      "costGBP": 0,
+      "daysToChange": 21,
+      "safetyNotes": "",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. A calm evening wind-down habit that makes space for rest.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-shade-habit",
+      "name": "EXAMPLE shade and hat habit",
+      "tier": 0,
+      "concerns": [
+        "uneven-tone",
+        "fine-lines"
+      ],
+      "minutesPerDay": 1,
+      "costGBP": 0,
+      "daysToChange": 30,
+      "safetyNotes": "",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. A habit of choosing shade and wearing a hat on bright days.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-clean-pillowcase",
+      "name": "EXAMPLE clean pillowcase habit",
+      "tier": 0,
+      "concerns": [
+        "breakouts"
+      ],
+      "minutesPerDay": 1,
+      "costGBP": 3,
+      "daysToChange": 14,
+      "safetyNotes": "",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. A habit of a fresh pillowcase each week.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-hands-off-habit",
+      "name": "EXAMPLE hands-off habit",
+      "tier": 0,
+      "concerns": [
+        "breakouts"
+      ],
+      "minutesPerDay": 1,
+      "costGBP": 0,
+      "daysToChange": 14,
+      "safetyNotes": "",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. A gentle habit of keeping hands away from the face.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-cool-rinse",
+      "name": "EXAMPLE cool water rinse",
+      "tier": 0,
+      "concerns": [
+        "redness"
+      ],
+      "minutesPerDay": 2,
+      "costGBP": 0,
+      "daysToChange": 7,
+      "safetyNotes": "",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. A habit of finishing a wash with a cool splash.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-cold-compress",
+      "name": "EXAMPLE cold spoon compress",
+      "tier": 0,
+      "concerns": [
+        "dark-circles"
+      ],
+      "minutesPerDay": 3,
+      "costGBP": 0,
+      "daysToChange": 7,
+      "safetyNotes": "",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. A habit using a chilled spoon as a calming moment.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-face-massage",
+      "name": "EXAMPLE face massage",
+      "tier": 0,
+      "concerns": [
+        "fine-lines",
+        "dullness"
+      ],
+      "minutesPerDay": 4,
+      "costGBP": 0,
+      "daysToChange": 30,
+      "safetyNotes": "",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. A relaxing massage habit with clean hands.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-gentle-moisturiser",
+      "name": "EXAMPLE gentle moisturiser by ingredient",
+      "tier": 1,
+      "concerns": [
+        "dry-skin",
+        "redness"
+      ],
+      "minutesPerDay": 2,
+      "costGBP": 9,
+      "daysToChange": 21,
+      "safetyNotes": "",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. An everyday moisturiser chosen by ingredient type and never by brand.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-brightening-cream",
+      "name": "EXAMPLE brightening ingredient cream",
+      "tier": 1,
+      "concerns": [
+        "dullness",
+        "uneven-tone"
+      ],
+      "minutesPerDay": 3,
+      "costGBP": 14,
+      "daysToChange": 28,
+      "safetyNotes": "",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. An everyday cream chosen by ingredient type.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-daily-sunscreen",
+      "name": "EXAMPLE daily sunscreen",
+      "tier": 1,
+      "concerns": [
+        "uneven-tone",
+        "fine-lines",
+        "dullness"
+      ],
+      "minutesPerDay": 2,
+      "costGBP": 12,
+      "daysToChange": 28,
+      "safetyNotes": "",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. An everyday sun protection step chosen by type.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-oil-free-cleanser",
+      "name": "EXAMPLE oil-free cleanser",
+      "tier": 1,
+      "concerns": [
+        "breakouts"
+      ],
+      "minutesPerDay": 2,
+      "costGBP": 8,
+      "daysToChange": 21,
+      "safetyNotes": "",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. A light everyday cleanser chosen by ingredient type.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-calming-cream",
+      "name": "EXAMPLE fragrance-free calming cream",
+      "tier": 1,
+      "concerns": [
+        "redness"
+      ],
+      "minutesPerDay": 2,
+      "costGBP": 11,
+      "daysToChange": 21,
+      "safetyNotes": "",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. A simple fragrance-free cream chosen by ingredient type.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-eye-cream",
+      "name": "EXAMPLE eye cream by ingredient",
+      "tier": 1,
+      "concerns": [
+        "dark-circles"
+      ],
+      "minutesPerDay": 2,
+      "costGBP": 15,
+      "daysToChange": 42,
+      "safetyNotes": "",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. A gentle everyday eye cream chosen by ingredient type.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-humectant-serum",
+      "name": "EXAMPLE hydrating serum",
+      "tier": 2,
+      "concerns": [
+        "dry-skin"
+      ],
+      "minutesPerDay": 2,
+      "costGBP": 18,
+      "daysToChange": 28,
+      "safetyNotes": "EXAMPLE ONLY. Real safety guidance comes from Jade.",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. A targeted serum for when gentler steps have had their time.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-vitamin-serum",
+      "name": "EXAMPLE brightening serum",
+      "tier": 2,
+      "concerns": [
+        "dullness",
+        "uneven-tone"
+      ],
+      "minutesPerDay": 2,
+      "costGBP": 28,
+      "daysToChange": 56,
+      "safetyNotes": "EXAMPLE ONLY. Real safety guidance comes from Jade.",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. A targeted serum for when gentler steps have had their time.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-tone-active",
+      "name": "EXAMPLE tone-evening active",
+      "tier": 2,
+      "concerns": [
+        "uneven-tone"
+      ],
+      "minutesPerDay": 3,
+      "costGBP": 30,
+      "daysToChange": 84,
+      "safetyNotes": "EXAMPLE ONLY. Real safety guidance comes from Jade.",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. A targeted active for when gentler steps have had their time.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-spot-active",
+      "name": "EXAMPLE targeted spot active",
+      "tier": 2,
+      "concerns": [
+        "breakouts"
+      ],
+      "minutesPerDay": 2,
+      "costGBP": 16,
+      "daysToChange": 42,
+      "safetyNotes": "EXAMPLE ONLY. Real safety guidance comes from Jade.",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. A targeted active for when gentler steps have had their time.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-soothing-active",
+      "name": "EXAMPLE soothing active",
+      "tier": 2,
+      "concerns": [
+        "redness"
+      ],
+      "minutesPerDay": 2,
+      "costGBP": 22,
+      "daysToChange": 56,
+      "safetyNotes": "EXAMPLE ONLY. Real safety guidance comes from Jade.",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. A targeted active for when gentler steps have had their time.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-eye-active",
+      "name": "EXAMPLE eye-area active",
+      "tier": 2,
+      "concerns": [
+        "dark-circles"
+      ],
+      "minutesPerDay": 2,
+      "costGBP": 26,
+      "daysToChange": 70,
+      "safetyNotes": "EXAMPLE ONLY. Real safety guidance comes from Jade.",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. A targeted active for when gentler steps have had their time.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-night-renewal-active",
+      "name": "EXAMPLE night renewal active",
+      "tier": 2,
+      "concerns": [
+        "fine-lines"
+      ],
+      "minutesPerDay": 3,
+      "costGBP": 32,
+      "daysToChange": 84,
+      "safetyNotes": "EXAMPLE ONLY. Real safety guidance comes from Jade.",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. A targeted night-time active for when gentler steps have had their time.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-pro-dry-check",
+      "name": "EXAMPLE talk it through: dryness",
+      "tier": 3,
+      "concerns": [
+        "dry-skin"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 45,
+      "daysToChange": 0,
+      "safetyNotes": "EXAMPLE ONLY. Real safety guidance comes from Jade.",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. An appointment with a qualified person who can look properly.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-pro-glow-chat",
+      "name": "EXAMPLE talk it through: dullness",
+      "tier": 3,
+      "concerns": [
+        "dullness"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 70,
+      "daysToChange": 0,
+      "safetyNotes": "EXAMPLE ONLY. Real safety guidance comes from Jade.",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. An appointment with a qualified person who can look properly.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-pro-tone-review",
+      "name": "EXAMPLE talk it through: tone",
+      "tier": 3,
+      "concerns": [
+        "uneven-tone"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 80,
+      "daysToChange": 0,
+      "safetyNotes": "EXAMPLE ONLY. Real safety guidance comes from Jade.",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. An appointment with a qualified person who can look properly.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-pro-breakout-chat",
+      "name": "EXAMPLE talk it through: breakouts",
+      "tier": 3,
+      "concerns": [
+        "breakouts"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 55,
+      "daysToChange": 0,
+      "safetyNotes": "EXAMPLE ONLY. Real safety guidance comes from Jade.",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. An appointment with a qualified person who can look properly.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-pro-redness-review",
+      "name": "EXAMPLE talk it through: redness",
+      "tier": 3,
+      "concerns": [
+        "redness"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 65,
+      "daysToChange": 0,
+      "safetyNotes": "EXAMPLE ONLY. Real safety guidance comes from Jade.",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. An appointment with a qualified person who can look properly.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-pro-eye-review",
+      "name": "EXAMPLE talk it through: under-eyes",
+      "tier": 3,
+      "concerns": [
+        "dark-circles"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 60,
+      "daysToChange": 0,
+      "safetyNotes": "EXAMPLE ONLY. Real safety guidance comes from Jade.",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. An appointment with a qualified person who can look properly.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-pro-lines-chat",
+      "name": "EXAMPLE talk it through: fine lines",
+      "tier": 3,
+      "concerns": [
+        "fine-lines"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 75,
+      "daysToChange": 0,
+      "safetyNotes": "EXAMPLE ONLY. Real safety guidance comes from Jade.",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. An appointment with a qualified person who can look properly.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-light-treatment-explainer",
+      "name": "EXAMPLE procedure explainer A",
+      "tier": 4,
+      "concerns": [
+        "breakouts"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 200,
+      "daysToChange": 0,
+      "safetyNotes": "EXAMPLE ONLY. Real safety guidance comes from Jade.",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. Explained so people are informed. Never recommended as a to-do.",
+      "educationOnly": true
+    },
+    {
+      "id": "example-injectable-explainer",
+      "name": "EXAMPLE procedure explainer B",
+      "tier": 4,
+      "concerns": [
+        "fine-lines"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 350,
+      "daysToChange": 0,
+      "safetyNotes": "EXAMPLE ONLY. Real safety guidance comes from Jade.",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. Explained so people are informed. Never recommended as a to-do.",
+      "educationOnly": true
+    },
+    {
+      "id": "example-under-eye-explainer",
+      "name": "EXAMPLE procedure explainer C",
+      "tier": 4,
+      "concerns": [
+        "dark-circles"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 400,
+      "daysToChange": 0,
+      "safetyNotes": "EXAMPLE ONLY. Real safety guidance comes from Jade.",
+      "description": "EXAMPLE ONLY. Placeholder content and not real advice. Explained so people are informed. Never recommended as a to-do.",
+      "educationOnly": true
+    }
+  ]
+}

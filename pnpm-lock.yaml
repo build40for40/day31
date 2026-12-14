@@ -237,6 +237,25 @@ importers:
         specifier: ^5.8.3
         version: 5.9.3
 
+  packages/plan:
+    dependencies:
+      '@day31/catalogue':
+        specifier: workspace:*
+        version: link:../catalogue
+      '@day31/journey':
+        specifier: workspace:*
+        version: link:../journey
+      '@day31/voice':
+        specifier: workspace:*
+        version: link:../voice
+    devDependencies:
+      typescript:
+        specifier: ^5.8.3
+        version: 5.9.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(vite@6.4.6(@types/node@24.19.5))
+
   packages/voice:
     devDependencies:
       typescript:
