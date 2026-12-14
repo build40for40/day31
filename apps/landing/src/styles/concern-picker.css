@@ -1,0 +1,113 @@
+/* Concern picker (card 4 fallback). A side panel on the right, a bottom sheet on phones. */
+.picker-panel {
+  position: fixed;
+  top: clamp(20px, 3vw, 36px);
+  right: clamp(20px, 3vw, 36px);
+  bottom: clamp(20px, 3vw, 36px);
+  width: min(340px, 86vw);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: rgba(22, 19, 16, 0.88);
+  color: var(--ink);
+  text-align: left;
+  pointer-events: auto;
+  overflow-y: auto;
+}
+
+.picker-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.picker-panel__header .eyebrow {
+  margin: 0;
+}
+
+.picker-panel__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+
+.picker-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.picker-chip {
+  appearance: none;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-pill);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.picker-chip:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.picker-chip:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.picker-chip.is-picked {
+  border-color: var(--hud-accent);
+  background: rgba(191, 232, 224, 0.16);
+  color: var(--ink);
+}
+
+.picker-chip--nothing {
+  border-style: dashed;
+}
+
+.picker-panel__footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+@media (max-width: 760px) {
+  .picker-panel {
+    top: auto;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    max-height: 46dvh;
+    padding: 14px;
+  }
+
+  /* Keep the action in reach while the chips scroll */
+  .picker-panel__footer {
+    position: sticky;
+    bottom: -14px;
+    margin: 0 -14px -14px;
+    padding: 10px 14px 14px;
+    background: rgba(22, 19, 16, 0.96);
+  }
+
+  .picker-panel__title {
+    font-size: 1.25rem;
+  }
+}

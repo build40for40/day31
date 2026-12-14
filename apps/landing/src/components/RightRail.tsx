@@ -32,6 +32,8 @@ interface RightRailProps {
   onSignOut: () => void;
   /** Guided scan controls, shown while the camera is live. */
   scanSlot?: ReactNode;
+  /** Opens the concern picker directly, no camera or scan needed. */
+  onPickConcerns: () => void;
   /** A scan is aligning, capturing or waiting for review: keep the rail quiet. */
   scanActive?: boolean;
 }
@@ -57,6 +59,7 @@ export function RightRail({
   onSignIn,
   onSignOut,
   scanSlot,
+  onPickConcerns,
   scanActive = false,
 }: RightRailProps) {
   const isLive = cameraStatus === 'live';
@@ -126,6 +129,14 @@ export function RightRail({
             {errorMessage}
           </p>
         )}
+      </section>
+
+      <section className="rail-block concerns-section" aria-label="Your concerns">
+        <p className="eyebrow">Your plan</p>
+        <p className="rail-copy rail-copy--muted">No scan needed. Tell the mirror what you would like to work on.</p>
+        <button type="button" className="mirror-action mirror-action--primary" onClick={onPickConcerns}>
+          Pick what to work on
+        </button>
       </section>
 
       <section className="rail-block journal-section" aria-label="Daily journal">
