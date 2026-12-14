@@ -31,6 +31,7 @@ export const MEN_GUIDES: readonly Guide[] = [
   { id: 'man-2', ita: 38, gender: 'man' },
   { id: 'man-3', ita: 33, gender: 'man' },
   { id: 'man-4', ita: 24, gender: 'man' },
+  { id: 'man-6', ita: 17, gender: 'man' },
   { id: 'man-5', ita: -25, gender: 'man' },
 ];
 
