@@ -6,8 +6,10 @@ A 40 for 40 guest day app: a "mirror on the wall" daily photo journal and skinca
 
 ```sh
 pnpm install
-pnpm dev        # the landing page, at http://localhost:8787/day31/
+pnpm dev        # the mirror web app & landing page, at http://localhost:8787/day31/
 ```
+
+See [docs/architecture.md](docs/architecture.md) for the architecture brief, UI structure, TBC vision decisions, and stretch goals.
 
 ## Deploy
 
