@@ -7,6 +7,7 @@ import {
 import type { JournalCheckIn } from '../hooks/useJournal';
 import type { CameraStatus } from '../hooks/useMirrorCamera';
 import type { RitualPeriod } from '../hooks/useRoutine';
+import type { MemoryClient } from '../lib/memory/client';
 import { MemoryDrawer } from './MemoryDrawer';
 
 interface RightRailProps {
@@ -17,6 +18,7 @@ interface RightRailProps {
   onDisableCamera: () => void;
   onCaptureCheckIn: (options: { note: string; includePhoto: boolean }) => void;
   onMemoryWiped: () => void;
+  memoryClient: MemoryClient;
   todayEntry: JournalCheckIn | null;
   daysLogged: number;
   hasCheckedInToday: boolean;
@@ -38,6 +40,7 @@ export function RightRail({
   onDisableCamera,
   onCaptureCheckIn,
   onMemoryWiped,
+  memoryClient,
   todayEntry,
   daysLogged,
   hasCheckedInToday,
@@ -192,7 +195,12 @@ export function RightRail({
         )}
       </section>
 
-      <MemoryDrawer open={memoryOpen} onClose={() => setMemoryOpen(false)} onWiped={onMemoryWiped} />
+      <MemoryDrawer
+        open={memoryOpen}
+        onClose={() => setMemoryOpen(false)}
+        onWiped={onMemoryWiped}
+        memoryClient={memoryClient}
+      />
 
       <footer className="rail-block rail-footer">
         <a href="https://build40for40.com" target="_blank" rel="noreferrer">

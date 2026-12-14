@@ -19,6 +19,21 @@ export interface MemoryOverview {
   source: 'remote' | 'local';
 }
 
+export interface RemoteRoutineStep {
+  id: string;
+  period: RitualPeriod;
+  position: number;
+  label: string;
+  notes: string;
+  done: boolean;
+}
+
+export interface RemoteRoutineDay {
+  date_key: string;
+  morning: RemoteRoutineStep[];
+  evening: RemoteRoutineStep[];
+}
+
 export interface JournalEntry {
   id: string;
   date_key: string;
@@ -48,14 +63,15 @@ export interface SaveJournalRequest {
 }
 
 export interface MemoryClientConfig {
-  /** Base URL for the memory worker, e.g. `/day31/memory`. Leave empty to run purely local-first. */
+  /** Base URL for the unified day31 API. Defaults to `/day31/api` on the same origin. */
   baseUrl?: string;
-  /** Verified user id (or local guest id when connected to dev memory worker). */
-  userId?: string | null;
-  /** Optional bearer token from auth session. */
-  accessToken?: string | null;
+  /** Whether the user is currently signed in with WorkOS AuthKit. */
+  isAuthenticated?: boolean;
+  /** Returns a fresh WorkOS AuthKit access token for `Authorization: Bearer <token>`. */
+  getAccessToken?: () => Promise<string | null>;
 }
 
+const DEFAULT_API_BASE = '/day31/api';
 const LOCAL_WIKI_STORAGE_KEY = 'day31.mirror.memory.pages.v1';
 
 const DEFAULT_LOCAL_PAGES: MemoryPage[] = [
@@ -96,37 +112,75 @@ function saveLocalPages(pages: MemoryPage[]): void {
 }
 
 /**
- * Client for `workers/memory/` with automatic local-first fallback when
- * offline, unauthenticated, or when the memory worker isn't reachable.
+ * Client for the unified `day31` Worker (`/day31/api/*`) authenticated via
+ * WorkOS AuthKit Bearer tokens, with automatic local-first fallback when
+ * signed out or offline.
  */
 export class MemoryClient {
   private readonly baseUrl: string;
-  private readonly userId: string | null;
-  private readonly accessToken: string | null;
+  private readonly isAuthenticated: boolean;
+  private readonly getAccessTokenFn?: () => Promise<string | null>;
 
   constructor(config: MemoryClientConfig = {}) {
-    this.baseUrl = (config.baseUrl ?? import.meta.env.VITE_MEMORY_API_URL ?? '').replace(/\/+$/, '');
-    this.userId = config.userId ?? null;
-    this.accessToken = config.accessToken ?? null;
+    this.baseUrl = (config.baseUrl ?? DEFAULT_API_BASE).replace(/\/+$/, '');
+    this.isAuthenticated = Boolean(config.isAuthenticated && config.getAccessToken);
+    this.getAccessTokenFn = config.getAccessToken;
   }
 
   get isRemoteConfigured(): boolean {
-    return Boolean(this.baseUrl && this.userId);
+    return Boolean(this.baseUrl && this.isAuthenticated);
   }
 
-  private headers(): Record<string, string> {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (this.userId) headers['X-User-Id'] = this.userId;
-    if (this.accessToken) headers.Authorization = `Bearer ${this.accessToken}`;
-    return headers;
+  private async authHeaders(): Promise<Record<string, string> | null> {
+    if (!this.isRemoteConfigured || !this.getAccessTokenFn) return null;
+    const token = await this.getAccessTokenFn();
+    if (!token) return null;
+    return {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    };
+  }
+
+  async getRoutines(dateKey?: string): Promise<RemoteRoutineDay | null> {
+    const headers = await this.authHeaders();
+    if (!headers) return null;
+    try {
+      const qs = dateKey ? `?date=${encodeURIComponent(dateKey)}` : '';
+      const response = await fetch(`${this.baseUrl}/routines${qs}`, { headers });
+      if (!response.ok) return null;
+      return (await response.json()) as RemoteRoutineDay;
+    } catch {
+      return null;
+    }
+  }
+
+  async toggleRoutineCompletion(
+    dateKey: string,
+    period: RitualPeriod,
+    stepId: string,
+    completed: boolean,
+  ): Promise<boolean> {
+    const headers = await this.authHeaders();
+    if (!headers) return false;
+    try {
+      const response = await fetch(`${this.baseUrl}/routines/${period}/completions`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ date_key: dateKey, step_id: stepId, completed }),
+      });
+      return response.ok;
+    } catch {
+      return false;
+    }
   }
 
   async saveJournal(payload: SaveJournalRequest): Promise<JournalEntry | null> {
-    if (!this.isRemoteConfigured) return null;
+    const headers = await this.authHeaders();
+    if (!headers) return null;
     try {
       const response = await fetch(`${this.baseUrl}/journal`, {
         method: 'POST',
-        headers: this.headers(),
+        headers,
         body: JSON.stringify(payload),
       });
       if (!response.ok) return null;
@@ -138,11 +192,10 @@ export class MemoryClient {
   }
 
   async getJournal(limit = 14): Promise<JournalSummary | null> {
-    if (!this.isRemoteConfigured) return null;
+    const headers = await this.authHeaders();
+    if (!headers) return null;
     try {
-      const response = await fetch(`${this.baseUrl}/journal?limit=${limit}`, {
-        headers: this.headers(),
-      });
+      const response = await fetch(`${this.baseUrl}/journal?limit=${limit}`, { headers });
       if (!response.ok) return null;
       return (await response.json()) as JournalSummary;
     } catch {
@@ -151,9 +204,10 @@ export class MemoryClient {
   }
 
   async getMemory(): Promise<MemoryOverview> {
-    if (this.isRemoteConfigured) {
+    const headers = await this.authHeaders();
+    if (headers) {
       try {
-        const response = await fetch(`${this.baseUrl}/memory`, { headers: this.headers() });
+        const response = await fetch(`${this.baseUrl}/memory`, { headers });
         if (response.ok) {
           const data = (await response.json()) as { pages: MemoryPage[]; versions: MemoryVersion[] };
           return { ...data, source: 'remote' };
@@ -166,11 +220,12 @@ export class MemoryClient {
   }
 
   async editPage(path: string, body: string): Promise<boolean> {
-    if (this.isRemoteConfigured) {
+    const headers = await this.authHeaders();
+    if (headers) {
       try {
         const response = await fetch(`${this.baseUrl}/memory/pages`, {
           method: 'PUT',
-          headers: this.headers(),
+          headers,
           body: JSON.stringify({ path, body }),
         });
         if (response.ok) return true;
@@ -186,11 +241,12 @@ export class MemoryClient {
   }
 
   async wipeAll(): Promise<boolean> {
-    if (this.isRemoteConfigured) {
+    const headers = await this.authHeaders();
+    if (headers) {
       try {
         await fetch(`${this.baseUrl}/memory`, {
           method: 'DELETE',
-          headers: this.headers(),
+          headers,
         });
       } catch {
         // Still clear local state below

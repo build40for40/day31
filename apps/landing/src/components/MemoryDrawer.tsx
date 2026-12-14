@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react';
-import { defaultMemoryClient, type MemoryPage } from '../lib/memory/client';
+import { defaultMemoryClient, type MemoryClient, type MemoryPage } from '../lib/memory/client';
 
 interface MemoryDrawerProps {
   open: boolean;
   onClose: () => void;
   onWiped: () => void;
+  memoryClient?: MemoryClient;
 }
 
-export function MemoryDrawer({ open, onClose, onWiped }: MemoryDrawerProps) {
+export function MemoryDrawer({
+  open,
+  onClose,
+  onWiped,
+  memoryClient = defaultMemoryClient,
+}: MemoryDrawerProps) {
   const [pages, setPages] = useState<MemoryPage[]>([]);
   const [selectedPath, setSelectedPath] = useState<string | null>(null);
   const [draftBody, setDraftBody] = useState('');
@@ -18,7 +24,7 @@ export function MemoryDrawer({ open, onClose, onWiped }: MemoryDrawerProps) {
   useEffect(() => {
     if (!open) return;
     let active = true;
-    defaultMemoryClient.getMemory().then((overview) => {
+    memoryClient.getMemory().then((overview) => {
       if (!active) return;
       const visible = overview.pages.filter((p) => !p.path.endsWith('/log.md') && !p.path.endsWith('/SCHEMA.md'));
       const list = visible.length ? visible : overview.pages;
@@ -34,7 +40,7 @@ export function MemoryDrawer({ open, onClose, onWiped }: MemoryDrawerProps) {
     return () => {
       active = false;
     };
-  }, [open]);
+  }, [open, memoryClient]);
 
   if (!open) return null;
 
@@ -49,14 +55,14 @@ export function MemoryDrawer({ open, onClose, onWiped }: MemoryDrawerProps) {
 
   const handleSave = async () => {
     if (!activePage) return;
-    await defaultMemoryClient.editPage(activePage.path, draftBody);
+    await memoryClient.editPage(activePage.path, draftBody);
     setPages((prev) => prev.map((p) => (p.path === activePage.path ? { ...p, body: draftBody } : p)));
     setIsEditing(false);
     setStatusMessage('Saved.');
   };
 
   const handleWipe = async () => {
-    await defaultMemoryClient.wipeAll();
+    await memoryClient.wipeAll();
     setConfirmWipe(false);
     onWiped();
     onClose();
