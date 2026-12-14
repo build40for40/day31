@@ -13,6 +13,7 @@ Shared 40 for 40 context, services and rules live in `../AGENTS.md`.
 A pnpm workspace, so the day can add artifacts without restructuring.
 
 - `apps/landing`: the Mirror web app, which is also the landing page. Built with Vite + React + TypeScript, outputting to `dist/day31/` and served as static assets by the Cloudflare Worker named `day31`.
+- `packages/catalogue`: `@day31/catalogue`, the ladder catalogue (card 5): types and validator card 6 imports, a CSV to `catalogue.json` converter, and `JADE-GUIDE.md` for the content author. Run `pnpm --filter @day31/catalogue convert <in.csv> <out.json>`.
 - `docs/architecture.md`: the architecture brief (format, mirror UI layout, TBC vision/analysis decisions, and stretch goals).
 - `apps/`, `workers/` and `packages/`: where the day's other apps, Workers and shared code go.
 
