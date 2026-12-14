@@ -23,8 +23,11 @@ import { MAX_REFLECTION_CHARS, MAX_STEPS, MAX_WORDS_CHARS, relevantEntries, vali
 
 export const PLAN_ROUTE = '/plan/build';
 const MAX_BODY_BYTES = 20_480;
-const TIMEOUT_MS = 40_000;
-const MAX_OUTPUT_TOKENS = 4_500;
+/** Total budget for the model call, retry included. */
+const TIMEOUT_MS = 35_000;
+/** Thinking tokens share this cap, so it is generous. */
+const MAX_OUTPUT_TOKENS = 8_000;
+const RETRY_OUTPUT_TOKENS = 6_000;
 
 export const isPlanRoute = (route: string): boolean => route === PLAN_ROUTE;
 
@@ -249,16 +252,29 @@ export async function handlePlan(
       ...(input.words ? { theirWords: input.words } : {}),
       ...(input.reflection ? { mirrorSaidEarlier: input.reflection } : {}),
     });
-    const message = await client.messages
-      .stream({
-        model,
-        max_tokens: MAX_OUTPUT_TOKENS,
-        system: planSystemPrompt(entries, input.constraints),
-        messages: [{ role: 'user', content: `<person_data>${personData}</person_data>` }],
-        output_config: { effort: 'medium', format: { type: 'json_schema', schema: planSchema(stepIds, learnIds) } },
-        ...(thinking ? { thinking } : {}),
-      })
-      .finalMessage();
+    const started = Date.now();
+    const ask = (effort: 'low' | 'medium', maxTokens: number, brief: boolean, timeout = TIMEOUT_MS) =>
+      client.messages
+        .stream({
+          model,
+          max_tokens: maxTokens,
+          system: planSystemPrompt(entries, input.constraints),
+          messages: [
+            {
+              role: 'user',
+              content: `<person_data>${personData}</person_data>${brief ? '\n\nKeep every why to one short sentence, and keep the summary to two sentences.' : ''}`,
+            },
+          ],
+          output_config: { effort, format: { type: 'json_schema', schema: planSchema(stepIds, learnIds) } },
+          ...(thinking ? { thinking } : {}),
+        }, { timeout })
+        .finalMessage();
+
+    let message = await ask('medium', MAX_OUTPUT_TOKENS, false);
+    if (message.stop_reason === 'max_tokens') {
+      console.warn(JSON.stringify({ event: 'plan_retry', reason: 'max_tokens' }));
+      message = await ask('low', RETRY_OUTPUT_TOKENS, true, Math.max(5_000, TIMEOUT_MS - (Date.now() - started)));
+    }
 
     if (message.stop_reason === 'refusal' || message.stop_reason === 'max_tokens') {
       console.warn(JSON.stringify({ event: 'plan_failed', reason: 'stop_reason', stopReason: message.stop_reason }));
