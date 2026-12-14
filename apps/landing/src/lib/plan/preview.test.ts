@@ -3,7 +3,7 @@ import { devCatalogue } from '@day31/catalogue/active';
 import { DEFAULT_CONSTRAINTS } from '@day31/journey';
 
 import { EMPTY_PICKS, planFromPicks } from '../concerns/picker';
-import { formatGBP, formatMinutes, groupByPeriod } from './preview';
+import { effortOf, formatGBP, formatMinutes, groupByPeriod, itemsToBuy } from './preview';
 
 const NOW = new Date('2026-12-14T09:00:00.000Z');
 
@@ -27,5 +27,26 @@ describe('plan preview helpers', () => {
   it('has no groups for an empty plan', () => {
     const plan = planFromPicks(EMPTY_PICKS, DEFAULT_CONSTRAINTS, devCatalogue, NOW);
     expect(groupByPeriod(plan)).toEqual([]);
+  });
+});
+
+describe('effort and items to buy', () => {
+  const step = (minutesPerDay: number, costGBP: number) => ({ minutesPerDay, costGBP }) as never;
+  const planOf = (...steps: unknown[]) => ({ steps }) as never;
+
+  it('rates effort by the number of daily steps', () => {
+    expect(effortOf(planOf())).toBe('Light');
+    expect(effortOf(planOf(step(2, 0), step(2, 0), step(1, 0)))).toBe('Light');
+    expect(effortOf(planOf(...Array.from({ length: 5 }, () => step(2, 0))))).toBe('Steady');
+    expect(effortOf(planOf(...Array.from({ length: 8 }, () => step(2, 0))))).toBe('Full');
+  });
+
+  it('does not count steps that take no daily time', () => {
+    expect(effortOf(planOf(...Array.from({ length: 8 }, () => step(0, 0))))).toBe('Light');
+  });
+
+  it('lists only steps that cost something', () => {
+    const paid = step(2, 8);
+    expect(itemsToBuy(planOf(step(1, 0), paid))).toEqual([paid]);
   });
 });
