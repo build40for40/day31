@@ -154,3 +154,35 @@ describe('createPlanRefiner: the catalogue plan is the fallback, and stale answe
     expect(states.at(-1)?.loading).toBe(false);
   });
 });
+
+describe('the person words, priorities and summary', () => {
+  it('sends them when given, and leaves them out otherwise', async () => {
+    const fetchImpl = vi.fn(async () => ok(modelPlan('x')));
+    const planner = createLlmPlanner({ isAuthenticated: true, getAccessToken: async () => 'tok', fetchImpl })!;
+    await planner({ ...input, words: 'smoother skin', priorities: ['dry-skin'], reflection: 'Lovely.' });
+    await planner(input);
+    const [, first] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    const [, second] = fetchImpl.mock.calls[1] as unknown as [string, RequestInit];
+    expect(JSON.parse(first.body as string)).toMatchObject({ words: 'smoother skin', priorities: ['dry-skin'], reflection: 'Lovely.' });
+    const bare = JSON.parse(second.body as string);
+    expect(bare).not.toHaveProperty('words');
+    expect(bare).not.toHaveProperty('priorities');
+    expect(bare).not.toHaveProperty('reflection');
+  });
+
+  it('returns the summary when it is a sensible string, and ignores it otherwise', () => {
+    const plan = modelPlan('x');
+    expect(parseLlmPlan({ plan, summary: ' We start gently. ' }, input)?.summary).toBe('We start gently.');
+    expect(parseLlmPlan({ plan, summary: 5 }, input)?.summary).toBeUndefined();
+    expect(parseLlmPlan({ plan, summary: 'x'.repeat(800) }, input)?.summary).toBeUndefined();
+    expect(parseLlmPlan({ plan }, input)).toEqual({ plan: expect.anything() });
+  });
+
+  it('the refiner hands the summary on with the plan', async () => {
+    const states: RefinerState[] = [];
+    const refiner = createPlanRefiner(async () => ({ plan: modelPlan('x'), summary: 'We start gently.' }), (s) => states.push(s), 0);
+    refiner.request('k', input, true);
+    await vi.waitFor(() => expect(states.at(-1)?.summary).toBe('We start gently.'));
+    expect(states.at(-1)).toMatchObject({ loading: false, key: 'k' });
+  });
+});

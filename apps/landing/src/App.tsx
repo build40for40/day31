@@ -421,6 +421,7 @@ export function App() {
             working: freeText.working,
             result: freeText.result,
             onSubmit: () => void freeText.submit(),
+            onAnswerClarify: (answer: string) => void freeText.answerClarify(answer),
             speech: {
               supported: speech.supported,
               listening: speech.listening,
@@ -436,6 +437,7 @@ export function App() {
       {journeyView === 'plan' && (
         <PlanPreview
           plan={journey.plan}
+          summary={journey.summary}
           refining={journey.loading}
           personalised={journey.source === 'model'}
           placeholder={journey.placeholder}

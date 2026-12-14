@@ -3,7 +3,8 @@ import { activeCatalogue } from '@day31/catalogue/active';
 import { DEFAULT_CONSTRAINTS, type Concern, type ConcernId, type Plan, type PlanConstraints } from '@day31/journey';
 import { isPlaceholderCatalogue } from '@day31/plan';
 
-import { createLlmPlanner } from '../lib/plan/llmPlan';
+import type { PlanIntent } from './useFreeText';
+import { createLlmPlanner, type LlmPlanInput } from '../lib/plan/llmPlan';
 import { createPlanRefiner } from '../lib/plan/refine';
 import {
   EMPTY_PICKS,
@@ -44,7 +45,7 @@ export interface UsePlanResult {
    * "Tell me in your own words": pre-select these ids, keeping what is already picked. With
    * seeAProfessional, the concerns the person's words led to lead with the pointer to a GP.
    */
-  addPicks: (ids: readonly ConcernId[], seeAProfessional?: boolean) => void;
+  addPicks: (ids: readonly ConcernId[], seeAProfessional?: boolean, intent?: PlanIntent) => void;
   toggleNothing: () => void;
   clearPicks: () => void;
   /**
@@ -59,6 +60,8 @@ export interface UsePlanResult {
   source: 'model' | 'catalogue';
   /** True while the model plan is being fetched. The catalogue plan is already showing. */
   loading: boolean;
+  /** The model's short summary of the approach, when the plan came from the model and it wrote one. */
+  summary?: string;
   /** True when the catalogue is dummy content, so the UI shows a "Demo data" badge. */
   placeholder: boolean;
 }
@@ -90,7 +93,9 @@ export function usePlan(planOptions: UsePlanOptions = {}): UsePlanResult {
 
   // The model plan. The catalogue plan above is always built and always the fallback: the model plan is
   // swapped in only when it is for exactly the current concerns and sliders, so a stale one never shows.
-  const [modelResult, setModelResult] = useState<{ key: string; plan: Plan } | null>(null);
+  const [modelResult, setModelResult] = useState<{ key: string; plan: Plan; summary?: string } | null>(null);
+  // What the person said in their own words, kept for the planner.
+  const [intent, setIntent] = useState<PlanIntent | null>(null);
   const [loading, setLoading] = useState(false);
   const inputKey = useMemo(
     () =>
@@ -98,8 +103,11 @@ export function usePlan(planOptions: UsePlanOptions = {}): UsePlanResult {
         concerns.map((c) => [c.id, c.label, c.seeAProfessional, c.confidence]),
         constraints.minutesPerDay,
         constraints.budgetGBP,
+        intent?.words ?? '',
+        intent?.priorities ?? [],
+        intent?.reflection ?? '',
       ]),
-    [concerns, constraints],
+    [concerns, constraints, intent],
   );
   const planner = useMemo(() => createLlmPlanner({ isAuthenticated, getAccessToken }), [isAuthenticated, getAccessToken]);
   const refiner = useMemo(
@@ -107,13 +115,17 @@ export function usePlan(planOptions: UsePlanOptions = {}): UsePlanResult {
       planner
         ? createPlanRefiner(planner, (state) => {
             setLoading(state.loading);
-            if (state.plan && state.key) setModelResult({ key: state.key, plan: state.plan });
+            if (state.plan && state.key) setModelResult({ key: state.key, plan: state.plan, summary: state.summary });
           })
         : null,
     [planner],
   );
-  const latest = useRef({ concerns, constraints });
-  latest.current = { concerns, constraints };
+  const latest = useRef<LlmPlanInput>({ concerns, constraints });
+  latest.current = {
+    concerns,
+    constraints,
+    ...(intent ? { words: intent.words, priorities: intent.priorities, ...(intent.reflection ? { reflection: intent.reflection } : {}) } : {}),
+  };
   const requestedWhileOpen = useRef(false);
   const modelKey = modelResult?.key;
 
@@ -134,14 +146,16 @@ export function usePlan(planOptions: UsePlanOptions = {}): UsePlanResult {
   const plan = useModel ? modelResult.plan : catalogueRoute;
 
   const togglePick = useCallback((id: ConcernId) => dispatch({ type: 'toggle', id }), []);
-  const addPicks = useCallback((ids: readonly ConcernId[], seeAProfessional = false) => {
+  const addPicks = useCallback((ids: readonly ConcernId[], seeAProfessional = false, withIntent?: PlanIntent) => {
     dispatch({ type: 'add', ids });
+    if (withIntent) setIntent(withIntent);
     if (seeAProfessional) setFlagged((current) => [...new Set([...current, ...ids])]);
   }, []);
   const toggleNothing = useCallback(() => dispatch({ type: 'nothing' }), []);
   const clearPicks = useCallback(() => {
     dispatch({ type: 'clear' });
     setFlagged([]);
+    setIntent(null);
   }, []);
 
   return {
@@ -159,6 +173,7 @@ export function usePlan(planOptions: UsePlanOptions = {}): UsePlanResult {
     setConstraints,
     plan,
     source: useModel ? 'model' : 'catalogue',
+    summary: useModel ? modelResult.summary : undefined,
     loading,
     placeholder: isPlaceholderCatalogue(activeCatalogue),
   };

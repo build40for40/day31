@@ -9,14 +9,27 @@ export interface RemoteMapperConfig {
   timeoutMs?: number;
 }
 
+/** The client's own caps on what the Worker may send back, a little above the Worker's. */
+const MAX_REMOTE_REFLECTION = 400;
+const MAX_REMOTE_CLARIFY = 200;
+
 export const CONCERNS_MAP_PATH = '/concerns/map';
 
 /** Validates the route's answer. Anything unexpected is null, so the caller falls back to the local mapper. */
 export function parseRemoteResult(body: unknown): RemoteMapResult | null {
   if (!body || typeof body !== 'object') return null;
-  const { ids, seeAProfessional } = body as { ids?: unknown; seeAProfessional?: unknown };
+  const { ids, seeAProfessional, priorities, reflection, clarify } = body as Record<string, unknown>;
   if (!Array.isArray(ids) || !ids.every((id) => typeof id === 'string')) return null;
-  return { ids: ids as string[], seeAProfessional: seeAProfessional === true };
+  const result: RemoteMapResult = { ids: ids as string[], seeAProfessional: seeAProfessional === true };
+  // The newer fields are optional: an older Worker leaves them out, and a malformed one is simply ignored.
+  if (Array.isArray(priorities) && priorities.every((id) => typeof id === 'string')) result.priorities = priorities as string[];
+  const sentence = (value: unknown, max: number): string | undefined =>
+    typeof value === 'string' && value.trim() && value.length <= max ? value.trim() : undefined;
+  const kind = sentence(reflection, MAX_REMOTE_REFLECTION);
+  if (kind) result.reflection = kind;
+  const question = sentence(clarify, MAX_REMOTE_CLARIFY);
+  if (question) result.clarify = question;
+  return result;
 }
 
 /**

@@ -139,3 +139,10 @@
     padding: 14px;
   }
 }
+
+.plan-preview__summary {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}

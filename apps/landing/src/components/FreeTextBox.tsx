@@ -1,6 +1,9 @@
-import { useId, type KeyboardEvent } from 'react';
+import { useId, useState, type KeyboardEvent } from 'react';
 
 import {
+  CLARIFY_ANSWER_LABEL,
+  CLARIFY_PLACEHOLDER,
+  CLARIFY_SEND,
   FREE_TEXT_LABEL,
   FREE_TEXT_MAX,
   FREE_TEXT_PLACEHOLDER,
@@ -24,6 +27,8 @@ export interface FreeTextBoxProps {
   result: Understood | null;
   /** The explicit tap to send. Nothing is ever sent while speaking. */
   onSubmit: () => void;
+  /** Answers the mirror's follow up question: the answer is added to the words and the mapper runs again. */
+  onAnswerClarify?: (answer: string) => void;
   speech: {
     supported: boolean;
     listening: boolean;
@@ -37,7 +42,9 @@ export interface FreeTextBoxProps {
  * pre-selects chips in the picker below it, so the person sees what was
  * understood and can untick or add more. It never builds a plan by itself.
  */
-export function FreeTextBox({ text, onTextChange, working, result, onSubmit, speech }: FreeTextBoxProps) {
+export function FreeTextBox({ text, onTextChange, working, result, onSubmit, onAnswerClarify, speech }: FreeTextBoxProps) {
+  const [answer, setAnswer] = useState('');
+  const answerId = useId();
   const inputId = useId();
   const privacyId = useId();
   const canSend = text.trim().length > 0 && !working;
@@ -120,6 +127,48 @@ export function FreeTextBox({ text, onTextChange, working, result, onSubmit, spe
         <p className="free-text__heard">
           <span className="free-text__heard-label">I heard:</span> &ldquo;{result.heard}&rdquo;
         </p>
+      )}
+
+      {result && !working && !speech.listening && result.reflection && <p className="free-text__reflection">{result.reflection}</p>}
+
+      {result && !working && !speech.listening && result.clarify && (
+        <div className="free-text__clarify">
+          <label className="free-text__clarify-question" htmlFor={answerId}>
+            {result.clarify}
+          </label>
+          {onAnswerClarify && (
+            <div className="free-text__clarify-row">
+              <input
+                id={answerId}
+                className="free-text__clarify-input"
+                type="text"
+                maxLength={200}
+                value={answer}
+                placeholder={CLARIFY_PLACEHOLDER}
+                aria-label={CLARIFY_ANSWER_LABEL}
+                onChange={(event) => setAnswer(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' && answer.trim() && !event.nativeEvent.isComposing) {
+                    event.preventDefault();
+                    onAnswerClarify(answer);
+                    setAnswer('');
+                  }
+                }}
+              />
+              <button
+                type="button"
+                className="mirror-action mirror-action--ghost"
+                disabled={!answer.trim()}
+                onClick={() => {
+                  onAnswerClarify(answer);
+                  setAnswer('');
+                }}
+              >
+                {CLARIFY_SEND}
+              </button>
+            </div>
+          )}
+        </div>
       )}
 
       <p id={privacyId} className="free-text__privacy">

@@ -7,12 +7,18 @@ export const PLAN_PATH = '/plan/build';
 export interface LlmPlanInput {
   concerns: Concern[];
   constraints: PlanConstraints;
+  /** Optional: what the person said in their own words, the mapper's ranking and its kind line. */
+  words?: string;
+  priorities?: string[];
+  reflection?: string;
 }
 
 export interface LlmPlanResult {
   plan: Plan;
   /** One optional kind line from the model, already through the guardrails on the server. */
   note?: string;
+  /** Two or three kind sentences about the approach, already through the guardrails on the server. */
+  summary?: string;
 }
 
 /** Asks the route for a plan. Resolves null on any problem: the caller keeps the catalogue plan. */
@@ -36,7 +42,7 @@ const isNumber = (n: unknown): n is number => typeof n === 'number' && Number.is
  */
 export function parseLlmPlan(body: unknown, input: LlmPlanInput): LlmPlanResult | null {
   if (!body || typeof body !== 'object') return null;
-  const { plan, note } = body as { plan?: Partial<Plan>; note?: unknown };
+  const { plan, note, summary } = body as { plan?: Partial<Plan>; note?: unknown; summary?: unknown };
   if (!plan || typeof plan !== 'object') return null;
   if (!Array.isArray(plan.steps) || plan.steps.length === 0 || !Array.isArray(plan.learnMore)) return null;
   if (!isNumber(plan.totalMinutesPerDay) || !isNumber(plan.totalCostGBP) || !isNumber(plan.checkInAfterDays)) return null;
@@ -53,7 +59,11 @@ export function parseLlmPlan(body: unknown, input: LlmPlanInput): LlmPlanResult 
   );
   if (!stepsOk) return null;
   const full: Plan = { ...(plan as Plan), concerns: input.concerns, constraints: { ...input.constraints } };
-  return typeof note === 'string' && note ? { plan: full, note } : { plan: full };
+  return {
+    plan: full,
+    ...(typeof note === 'string' && note ? { note } : {}),
+    ...(typeof summary === 'string' && summary.trim() && summary.length <= 700 ? { summary: summary.trim() } : {}),
+  };
 }
 
 /**
@@ -84,6 +94,9 @@ export function createLlmPlanner(config: LlmPlannerConfig): LlmPlanner | undefin
         body: JSON.stringify({
           concerns: input.concerns.map((c) => ({ id: c.id, label: c.label, seeAProfessional: c.seeAProfessional, confidence: c.confidence })),
           constraints: input.constraints,
+          ...(input.words ? { words: input.words } : {}),
+          ...(input.priorities?.length ? { priorities: input.priorities } : {}),
+          ...(input.reflection ? { reflection: input.reflection } : {}),
         }),
         signal: controller.signal,
       });
