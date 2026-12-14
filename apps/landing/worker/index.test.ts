@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { WORKOS_CLIENT_IDS } from '../src/lib/auth/workos';
 import { verifyWorkosRequest, workosIssuer } from './auth';
-import { handleApiRequest } from './index';
+import { handleApiRequest } from './api';
 
 const { publicKey, privateKey } = await generateKeyPair('RS256');
 const testClientId = WORKOS_CLIENT_IDS.staging;

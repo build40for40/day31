@@ -194,7 +194,7 @@ export const HINT_COPY: Record<AlignmentHint, string> = {
 export type TurnPose = 'left' | 'right' | 'up' | 'down';
 
 /** How far from the straight on baseline counts as a turn or a nod. */
-export const POSE_THRESHOLD = { turn: 0.09, pitch: 0.05 };
+export const POSE_THRESHOLD = { turn: 0.09, pitch: 0.03 };
 
 /**
  * Has the person turned as asked, measured against their own straight on
