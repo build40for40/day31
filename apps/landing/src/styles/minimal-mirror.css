@@ -1275,3 +1275,24 @@
     justify-content: space-between;
   }
 }
+
+/* Wipe everything: quiet until armed, then clearly a red action */
+.settings-row--danger .settings-row__label {
+  color: rgba(255, 190, 180, 0.85);
+}
+
+.settings-row--danger.is-armed {
+  background: rgba(220, 90, 80, 0.18);
+}
+
+.settings-row--danger.is-armed .settings-row__label,
+.settings-row--danger.is-armed .settings-row__value {
+  color: #ffb4a8;
+}
+
+.settings-sheet__note {
+  margin: 4px 12px 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.6);
+}
