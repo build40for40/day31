@@ -1,14 +1,17 @@
+import type { ReactNode } from 'react';
 import type { Plan } from '@day31/journey';
 import { shoppingList } from '@day31/plan';
 import { NOT_MEDICAL_ADVICE_NOTE, SEE_A_PROFESSIONAL_NOTE } from '@day31/voice';
 
-import { fitMessage, formatGBP, formatMinutes, groupByPeriod } from '../lib/plan/preview';
+import { formatGBP, formatMinutes, groupByPeriod } from '../lib/plan/preview';
 import '../styles/plan-preview.css';
 
 interface PlanPreviewProps {
   plan: Plan;
   /** Show the "Demo data" badge: the catalogue is dummy content. */
   placeholder: boolean;
+  /** Optional slot for the fit sliders (card 7), shown above the plan. */
+  controls?: ReactNode;
   onEdit: () => void;
   onClose: () => void;
 }
@@ -20,10 +23,9 @@ interface PlanPreviewProps {
  * App.tsx where <PlanPreview> is rendered from usePlan().plan, so swapping
  * it is one import and one element.
  */
-export function PlanPreview({ plan, placeholder, onEdit, onClose }: PlanPreviewProps) {
+export function PlanPreview({ plan, placeholder, controls, onEdit, onClose }: PlanPreviewProps) {
   const groups = groupByPeriod(plan);
   const shopping = shoppingList(plan);
-  const fit = fitMessage(plan);
 
   return (
     <section className="plan-preview" aria-label="Your plan">
@@ -34,6 +36,8 @@ export function PlanPreview({ plan, placeholder, onEdit, onClose }: PlanPreviewP
           Close
         </button>
       </header>
+
+      {controls}
 
       <div className="plan-preview__body">
         {plan.leadsWithProfessional && <p className="plan-preview__note">{SEE_A_PROFESSIONAL_NOTE}</p>}
@@ -51,7 +55,6 @@ export function PlanPreview({ plan, placeholder, onEdit, onClose }: PlanPreviewP
               {formatMinutes(plan.totalMinutesPerDay)} a day, {formatGBP(plan.totalCostGBP)} to start. Check in after{' '}
               {plan.checkInAfterDays} days.
             </p>
-            {fit && <p className="plan-preview__fit">{fit}</p>}
 
             {groups.map((group) => (
               <div key={group.period} className="plan-preview__group">
