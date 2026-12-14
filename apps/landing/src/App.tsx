@@ -34,7 +34,7 @@ import { DEFAULT_GUIDE_ID, GUIDES, ROOM_LIGHT_BIAS, type GuidePose } from './lib
 import { addDays, getDayRecord, toDateKey } from './lib/mirror/demoHistory';
 import { MemoryClient } from './lib/memory/client';
 import { wipeEverything } from './lib/memory/wipe';
-import { CORRECTIONS, DONE_LINE, PRAISE, RETRY_LINES, SKIP_HINT_LINE, STEP_LINES } from './lib/scan/voiceLines';
+import { scanLines } from './lib/scan/voiceLines';
 import { HINT_COPY, NO_FACE, inOvalForTurn } from './lib/vision/alignment';
 import { nearestByIta } from './lib/vision/skinTone';
 import './styles/minimal-mirror.css';
@@ -133,6 +133,9 @@ export function App() {
   });
   const voice = useVoiceGuide({ getAccessToken: auth.getAccessToken });
   const { say, stop: stopVoice, setVoiceId } = voice;
+  // The scan lines in the chosen tone of voice, read through a ref so changing voice never re-says a line
+  const linesRef = useRef(scanLines(voice.voiceId));
+  linesRef.current = scanLines(voice.voiceId);
   const handleSelectVoice = useCallback(
     (id: VoiceId) => {
       setVoiceId(id);
@@ -223,7 +226,7 @@ export function App() {
   }, [say]);
   const runScan = useCallback(() => {
     // Speak inside the click so iOS Safari allows it
-    say(STEP_LINES.straight);
+    say(linesRef.current.steps.straight);
     scan.start();
   }, [say, scan]);
   const startScan = useCallback(() => {
@@ -260,7 +263,7 @@ export function App() {
     if (journeyView === 'ask' && freeText.result?.spoken) say(freeText.result.spoken);
   }, [journeyView, freeText.result, say]);
   const retakeScan = useCallback(() => {
-    say(STEP_LINES.straight);
+    say(linesRef.current.steps.straight);
     scan.retake();
   }, [say, scan]);
 
@@ -275,13 +278,13 @@ export function App() {
       if (spokenStepRef.current !== scan.stepIndex) {
         // Step one was already said by the click that started it
         if (scan.stepIndex > 0) {
-          const line = STEP_LINES[SCAN_STEPS[scan.stepIndex].id];
+          const line = linesRef.current.steps[SCAN_STEPS[scan.stepIndex].id];
           say(line, { queue: Date.now() - praisedAtRef.current < 2500 });
         }
         spokenStepRef.current = scan.stepIndex;
       }
     } else {
-      if (scan.phase === 'done') say(DONE_LINE);
+      if (scan.phase === 'done') say(linesRef.current.done);
       if (scan.phase === 'error' && scan.errorMessage) say(scan.errorMessage);
       spokenStepRef.current = -1;
     }
@@ -297,7 +300,7 @@ export function App() {
     praisedStepRef.current = scan.stepIndex;
     praisedAtRef.current = Date.now();
     // Queued: never cut off the instruction they're still hearing
-    say(turning ? PRAISE.pose : PRAISE.locked, { queue: true });
+    say(turning ? linesRef.current.praise.pose : linesRef.current.praise.locked, { queue: true });
   }, [scan.phase, scan.stepIndex, scan.feedback, stepId, meshLocked, say]);
 
   // Doing it wrong: tell them straight away what to do instead. Wrong way and
@@ -306,7 +309,7 @@ export function App() {
   useEffect(() => {
     if (scan.phase !== 'aligning' || !scan.feedback || scan.feedback === 'reached' || scan.feedback === 'not-yet') return;
     if (stepId !== 'left' && stepId !== 'right' && stepId !== 'up' && stepId !== 'down') return;
-    const line = CORRECTIONS[stepId][scan.feedback];
+    const line = linesRef.current.corrections[stepId][scan.feedback];
     if (!line) return;
     const t = window.setTimeout(() => {
       if (Date.now() - lastNudgeRef.current < 2500) return;
@@ -318,10 +321,10 @@ export function App() {
   // Not seen yet: say so, ask again, and after the second miss offer the skip
   useEffect(() => {
     if (scan.phase !== 'aligning' || scan.retries === 0 || !stepId) return;
-    const line = RETRY_LINES[stepId];
+    const line = linesRef.current.retries[stepId];
     if (!line) return;
     lastNudgeRef.current = Date.now();
-    say(scan.retries >= 2 ? `${line} ${SKIP_HINT_LINE}` : line);
+    say(scan.retries >= 2 ? `${line} ${linesRef.current.skipHint}` : line);
   }, [scan.retries, scan.phase, stepId, say]);
   // Nudges only on straight ahead and hold still, only if the same one has
   // stuck for a couple of seconds, and never more than every 4 seconds
@@ -775,6 +778,7 @@ export function App() {
       {journeyView === 'plan' && (
         <PlanPreview
           plan={journey.plan}
+          voiceId={voice.voiceId}
           summary={journey.summary}
           refining={journey.loading}
           personalised={journey.source === 'model'}

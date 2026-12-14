@@ -32,13 +32,13 @@ export const BROWSER_VOICE_PROFILES: Record<VoiceId, BrowserVoiceProfile> = {
   },
   'excited-and-flamboyant': {
     preferredNames: ['Daniel', 'Oliver', 'Arthur', 'Google UK English Male', 'Microsoft Ryan', 'Aaron', 'Alex'],
-    rate: 1.08,
-    pitch: 1.15,
+    rate: 1.1,
+    pitch: 1.2,
   },
   'big-sister': {
     preferredNames: ['Martha', 'Kate', 'Serena', 'Samantha', 'Google UK English Female', 'Microsoft Sonia', 'Microsoft Libby'],
-    rate: 0.94,
-    pitch: 1.0,
+    rate: 1.04,
+    pitch: 1.08,
   },
 };
 
