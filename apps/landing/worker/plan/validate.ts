@@ -98,6 +98,7 @@ export function validatePlanAnswer(
   catalogue: Catalogue,
   input: PlanRequest,
   now: Date = new Date(),
+  options: { fillSpare?: boolean } = {},
 ): ValidatedPlan | null {
   const answer = parse(raw);
   if (!answer || !Array.isArray(answer.steps)) return null;
@@ -191,6 +192,28 @@ export function validatePlanAnswer(
     penceLeft -= toPence(c.entry.costGBP);
   }
   if (kept.length === 0) return null;
+
+  // 3b. Raising a slider must never leave the plan the same. If the model left time and budget unused, the
+  // next best catalogue steps (tier 0 to 2, never education only) fill it, so a bigger budget only ever adds steps.
+  const haveIds = new Set(all.map((c) => c.entry.id));
+  const extras = (options.fillSpare ? catalogue.entries : [])
+    .filter((e) => relevant.has(e.id) && !haveIds.has(e.id) && !e.educationOnly && e.tier <= 2)
+    .map((e) => makeCandidate(e, null, order++))
+    .sort(
+      (a, b) =>
+        a.entry.tier - b.entry.tier ||
+        b.impact - a.impact ||
+        a.entry.costGBP - b.entry.costGBP ||
+        a.entry.minutesPerDay - b.entry.minutesPerDay ||
+        a.entry.id.localeCompare(b.entry.id),
+    );
+  for (const c of extras) {
+    if (kept.length >= MAX_STEPS) break;
+    if (c.entry.minutesPerDay > minutesLeft || toPence(c.entry.costGBP) > penceLeft) continue;
+    kept.push(c);
+    minutesLeft -= c.entry.minutesPerDay;
+    penceLeft -= toPence(c.entry.costGBP);
+  }
 
   // 4. Order: a professional pointer first, then gentlest rung, morning, any, evening, then the model's order.
   const periodOf = (c: Candidate): RoutinePeriod => {

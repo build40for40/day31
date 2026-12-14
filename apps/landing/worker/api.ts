@@ -91,7 +91,11 @@ export async function handleApiRequest(
   if (isPlanRoute(route)) {
     const session = await verify(request, { clientId });
     if (!session) {
-      return json({ error: 'Sign in to continue.' }, 401);
+      const limiter = (env as Env).GUEST_LIMITER;
+      if (!limiter) return json({ error: 'Sign in to continue.' }, 401);
+      const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+      const { success } = await limiter.limit({ key: `plan:${ip}` });
+      if (!success) return json({ error: 'Too many requests. Try again in a minute.' }, 429);
     }
     return handlePlan(request, env);
   }

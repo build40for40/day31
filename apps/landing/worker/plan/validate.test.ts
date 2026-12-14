@@ -258,3 +258,33 @@ describe('validatePlanAnswer: period suggestions', () => {
     expect(periodOf('dry-lactic-acid', 7, ['dry-skin'])).toBe(base);
   });
 });
+
+describe('validatePlanAnswer: fillSpare', () => {
+  const request = (minutesPerDay: number, budgetGBP: number) => ({
+    concerns: [
+      { id: 'dry-skin', label: 'Dry skin', confidence: 1, seeAProfessional: false },
+      { id: 'dark-circles', label: 'Dark circles', confidence: 1, seeAProfessional: false },
+    ],
+    constraints: { minutesPerDay, budgetGBP },
+  });
+  const answer = { steps: [{ entryId: 'dry-water-habit', why: 'A glass of water is a lovely way to start the day.' }], checkInAfterDays: 14 };
+  const ids = (minutes: number, budget: number, fillSpare: boolean) =>
+    validatePlanAnswer(answer, activeCatalogue, request(minutes, budget), undefined, { fillSpare })!.plan.steps.map((s) => s.entryId);
+
+  it('off: only the models steps', () => {
+    expect(ids(30, 150, false)).toEqual(['dry-water-habit']);
+  });
+
+  it('on: raising the sliders only ever adds steps, and never goes over them', () => {
+    let previous: string[] = [];
+    for (const [m, b] of [[5, 0], [10, 30], [20, 60], [30, 150]] as const) {
+      const plan = validatePlanAnswer(answer, activeCatalogue, request(m, b), undefined, { fillSpare: true })!.plan;
+      expect(plan.totalMinutesPerDay).toBeLessThanOrEqual(m);
+      expect(plan.totalCostGBP).toBeLessThanOrEqual(b);
+      expect(plan.steps.every((s) => s.tier <= 2)).toBe(true);
+      expect(plan.steps.length).toBeGreaterThanOrEqual(previous.length);
+      previous = plan.steps.map((s) => s.entryId);
+    }
+    expect(previous.length).toBeGreaterThan(1);
+  });
+});
