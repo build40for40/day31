@@ -13,6 +13,8 @@ import { listConcerns, normaliseConcern, type Catalogue, type CatalogueEntry } f
 import { activeCatalogue } from '@day31/catalogue/active';
 import type { Concern, PlanConstraints } from '@day31/journey';
 import { PERSONALITY_PROMPT, SEE_A_PROFESSIONAL_NOTE } from '@day31/voice';
+
+import { EXPERT_PROMPT } from '../expert';
 import type Anthropic from '@anthropic-ai/sdk';
 
 import { MAX_BUDGET, MAX_LABEL_CHARS, MAX_MINUTES, MAX_PLAN_CONCERNS, MIN_BUDGET, MIN_MINUTES } from '../../src/lib/plan/limits';
@@ -56,6 +58,8 @@ const compact = (e: CatalogueEntry) => ({
 /** The instructions: the mirror's personality, the ladder rules, then the catalogue it may choose from. */
 export function planSystemPrompt(entries: readonly CatalogueEntry[], constraints: PlanConstraints): string {
   return `${PERSONALITY_PROMPT}
+
+${EXPERT_PROMPT}
 
 # Your job right now
 

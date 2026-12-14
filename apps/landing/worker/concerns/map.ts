@@ -15,6 +15,8 @@ import { listConcerns, normaliseConcern, type Catalogue } from '@day31/catalogue
 import { activeCatalogue } from '@day31/catalogue/active';
 import { passGuardrails } from '@day31/plan';
 import { PERSONALITY_PROMPT, SEE_A_PROFESSIONAL_NOTE, checkGuardrails } from '@day31/voice';
+
+import { EXPERT_PROMPT } from '../expert';
 import type Anthropic from '@anthropic-ai/sdk';
 
 import { findMedical } from '../../src/lib/concerns/medical';
@@ -170,6 +172,8 @@ const MAPPER_EXAMPLES: ReadonlyArray<{ words: string; answer: Record<string, unk
 export function mapperSystemPrompt(allowedIds: readonly string[]): string {
   const examples = MAPPER_EXAMPLES.map((e) => `<person_words>${e.words}</person_words>\n${JSON.stringify(e.answer)}`).join('\n\n');
   return `${PERSONALITY_PROMPT}
+
+${EXPERT_PROMPT}
 
 # Your job right now
 
