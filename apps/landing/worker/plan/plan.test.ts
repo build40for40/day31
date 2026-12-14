@@ -8,7 +8,7 @@ import worker from '../index';
 import { apiFetch, fakeUserId, mockClaude, signTestWorkosToken } from '../memory/testing';
 import { allowedEntries, planSchema, planSystemPrompt } from './plan';
 
-const ROUTE = '/plan';
+const ROUTE = '/plan/build';
 const concern = (id: string, seeAProfessional = false) => ({ id, label: id.replace(/-/g, ' '), confidence: 1, seeAProfessional });
 const body = (overrides: Record<string, unknown> = {}) => ({
   concerns: [concern('dry-skin'), concern('dark-circles')],
@@ -29,7 +29,7 @@ const goodAnswer = {
 
 afterEach(() => vi.restoreAllMocks());
 
-describe('POST /day31/api/plan: auth and validation', () => {
+describe('POST /day31/api/plan/build: auth and validation', () => {
   it('needs a signed in session, so guests get a 401 and keep the catalogue plan', async () => {
     expect((await post('', body())).status).toBe(401);
   });
@@ -73,7 +73,7 @@ describe('POST /day31/api/plan: auth and validation', () => {
   });
 });
 
-describe('POST /day31/api/plan: the model', () => {
+describe('POST /day31/api/plan/build: the model', () => {
   it('returns a real Plan built from the catalogue, with no-store caching', async () => {
     mockClaude(claudeSays(goodAnswer));
     const res = await post(fakeUserId(), body());

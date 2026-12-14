@@ -2,7 +2,7 @@ import type { Concern, Plan, PlanConstraints } from '@day31/journey';
 
 import { MAX_PLAN_CONCERNS } from './limits';
 
-export const PLAN_PATH = '/plan';
+export const PLAN_PATH = '/plan/build';
 
 export interface LlmPlanInput {
   concerns: Concern[];

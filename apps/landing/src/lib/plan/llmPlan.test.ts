@@ -26,7 +26,7 @@ describe('createLlmPlanner', () => {
     expect(result?.plan.concerns).toBe(concerns);
     expect(result?.note).toBe('Be kind to yourself.');
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe('/day31/api/plan');
+    expect(url).toBe('/day31/api/plan/build');
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer tok');
     const sent = JSON.parse(init.body as string);
     expect(sent.constraints).toEqual(DEFAULT_CONSTRAINTS);

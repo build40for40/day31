@@ -1,5 +1,5 @@
 /**
- * POST /day31/api/plan: the model as the brain of the plan, with the
+ * POST /day31/api/plan/build: the model as the brain of the plan, with the
  * catalogue as the guardrail. The model may only choose catalogue entries by
  * id and write the "why" in the mirror's voice. Everything else on the plan is
  * recomputed from the catalogue (see validate.ts), and any failure is a 503 so
@@ -19,7 +19,7 @@ import { MAX_BUDGET, MAX_LABEL_CHARS, MAX_MINUTES, MAX_PLAN_CONCERNS, MIN_BUDGET
 import { createClient, liveModel, thinkingFor } from '../memory/claude';
 import { MAX_STEPS, relevantEntries, validatePlanAnswer, type PlanRequest } from './validate';
 
-export const PLAN_ROUTE = '/plan';
+export const PLAN_ROUTE = '/plan/build';
 const MAX_BODY_BYTES = 16_384;
 const TIMEOUT_MS = 25_000;
 const MAX_OUTPUT_TOKENS = 3_000;
