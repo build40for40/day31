@@ -1,3 +1,8 @@
+import {
+  formatAuthDisplayName,
+  type AuthStatus,
+  type AuthUser,
+} from '../hooks/useAuth';
 import type { CameraStatus } from '../hooks/useMirrorCamera';
 
 interface RightRailProps {
@@ -10,6 +15,12 @@ interface RightRailProps {
   hasCheckedInToday: boolean;
   daysUntilReveal: number;
   justCaptured: boolean;
+  authStatus: AuthStatus;
+  authUser: AuthUser | null;
+  authBusy: boolean;
+  authError: string | null;
+  onSignIn: () => void;
+  onSignOut: () => void;
 }
 
 export function RightRail({
@@ -22,6 +33,12 @@ export function RightRail({
   hasCheckedInToday,
   daysUntilReveal,
   justCaptured,
+  authStatus,
+  authUser,
+  authBusy,
+  authError,
+  onSignIn,
+  onSignOut,
 }: RightRailProps) {
   const isLive = cameraStatus === 'live';
   const isRequesting = cameraStatus === 'requesting';
@@ -91,6 +108,42 @@ export function RightRail({
               ? 'Your weekly reflection window is ready.'
               : `${daysUntilReveal} more ${daysUntilReveal === 1 ? 'day' : 'days'} until your next reflection.`}
         </p>
+      </section>
+
+      <section className="rail-block account-section" aria-label="Account">
+        <p className="eyebrow">Account</p>
+        {authStatus === 'signed-in' && authUser ? (
+          <>
+            <p className="account-identity">{formatAuthDisplayName(authUser)}</p>
+            <button
+              type="button"
+              className="mirror-action mirror-action--ghost"
+              onClick={onSignOut}
+              disabled={authBusy}
+            >
+              {authBusy ? 'Signing out…' : 'Sign out'}
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="rail-copy rail-copy--muted">
+              Sign in to keep your routine and journal with you.
+            </p>
+            <button
+              type="button"
+              className="mirror-action mirror-action--ghost account-signin"
+              onClick={onSignIn}
+              disabled={authBusy || authStatus === 'loading'}
+            >
+              {authBusy ? 'Opening sign-in…' : 'Sign in'}
+            </button>
+          </>
+        )}
+        {authError && (
+          <p className="rail-error" role="status">
+            {authError}
+          </p>
+        )}
       </section>
 
       <footer className="rail-block rail-footer">

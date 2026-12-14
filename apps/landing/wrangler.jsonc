@@ -2,12 +2,15 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "day31",
   "account_id": "9b4d3e616e55585a0ae844f424717b43",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-11-04",
   "build": {
     "command": "pnpm run build"
   },
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/day31/api/*"]
   },
   "routes": [
     { "pattern": "build40for40.com/day31", "zone_name": "build40for40.com" },

@@ -11,5 +11,8 @@ export default defineConfig({
   server: {
     port: 8787,
     open: '/day31/',
+    proxy: {
+      '/day31/api': 'http://127.0.0.1:8788',
+    },
   },
 });

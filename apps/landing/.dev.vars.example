@@ -1,0 +1,3 @@
+# Optional override for local `wrangler dev`, which sees the production route hostname.
+# Set to the shared 40 for 40 staging WorkOS client ID when testing locally.
+WORKOS_CLIENT_ID=
