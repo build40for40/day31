@@ -1,10 +1,15 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { LeftRail } from './components/LeftRail';
 import { MirrorStage } from './components/MirrorStage';
 import { RightRail } from './components/RightRail';
 import { ScanPanel } from './components/ScanPanel';
 import { useAuth } from './hooks/useAuth';
 import { useFaceMesh, type UseFaceMeshResult } from './hooks/useFaceMesh';
+import { NO_FACE } from './lib/vision/alignment';
+import { nearestByIta } from './lib/vision/skinTone';
+import { DEFAULT_GUIDE_ID, GUIDES, ROOM_LIGHT_BIAS, type GuidePose } from './lib/guides';
+import { nextGuideId } from './components/GhostGuide';
+import { SCAN_STEPS } from './hooks/useGuidedScan';
 import { FRAME_COUNT, useGuidedScan, type ScanPhoto } from './hooks/useGuidedScan';
 import { useJournal } from './hooks/useJournal';
 import { useMirrorCamera } from './hooks/useMirrorCamera';
@@ -38,7 +43,7 @@ export function App() {
   const readAlignment = useCallback(
     () => ({
       available: meshRef.current?.status === 'ready',
-      aligned: meshRef.current?.readMetrics().aligned ?? false,
+      metrics: meshRef.current?.readMetrics() ?? NO_FACE,
     }),
     [],
   );
@@ -58,6 +63,28 @@ export function App() {
     active: scan.phase === 'aligning' || scan.phase === 'capturing',
   });
   meshRef.current = mesh;
+
+  // Guide face: matched once to the measured skin tone, until they swap it
+  const [autoGuideId, setAutoGuideId] = useState<string | null>(null);
+  const [pickedGuideId, setPickedGuideId] = useState<string | null>(null);
+  useEffect(() => {
+    // Camera paused: the next person gets a fresh match
+    if (status !== 'live' && autoGuideId !== null) setAutoGuideId(null);
+  }, [status, autoGuideId]);
+  useEffect(() => {
+    if (autoGuideId === null && mesh.skinIta !== null) {
+      setAutoGuideId(nearestByIta(GUIDES, mesh.skinIta + ROOM_LIGHT_BIAS).id);
+    }
+  }, [autoGuideId, mesh.skinIta]);
+  const guideId = pickedGuideId ?? autoGuideId ?? DEFAULT_GUIDE_ID;
+  const changeGuide = useCallback(() => setPickedGuideId(nextGuideId(guideId)), [guideId]);
+
+  const scanning = scan.phase === 'aligning' || scan.phase === 'capturing';
+  const stepId = SCAN_STEPS[scan.stepIndex]?.id;
+  const ghostPose: GuidePose =
+    stepId === 'left' || stepId === 'right' || stepId === 'up' || stepId === 'down' ? stepId : 'straight';
+  // Wait for a skin tone reading (or a dead mesh) so the guide doesn't swap mid fade in
+  const guideReady = pickedGuideId !== null || autoGuideId !== null || mesh.status !== 'ready';
 
   const {
     period,
@@ -97,6 +124,7 @@ export function App() {
         meshStatus={mesh.status}
         meshPoints={mesh.pointCount}
         faceLocked={mesh.metrics.aligned}
+        ghost={scanning && guideReady ? { guideId, pose: ghostPose } : null}
       />
 
       <div className="mirror-rails">
@@ -132,7 +160,15 @@ export function App() {
           onSignIn={auth.signIn}
           onSignOut={auth.signOut}
           scanActive={scan.phase === 'aligning' || scan.phase === 'capturing' || scan.phase === 'done'}
-          scanSlot={<ScanPanel scan={scan} hasScan={scanPhoto !== null} meshStatus={mesh.status} alignment={mesh.metrics} />}
+          scanSlot={
+            <ScanPanel
+              scan={scan} hasScan={scanPhoto !== null} meshStatus={mesh.status}
+              alignment={mesh.metrics}
+              guideMatched={pickedGuideId === null && autoGuideId !== null}
+              onChangeGuide={changeGuide}
+              skinIta={mesh.skinIta}
+            />
+          }
         />
       </div>
     </main>

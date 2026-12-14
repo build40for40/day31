@@ -2,6 +2,8 @@ import type { RefObject } from 'react';
 import type { ScanPhase } from '../hooks/useGuidedScan';
 import type { MeshStatus } from '../hooks/useFaceMesh';
 import type { CameraStatus } from '../hooks/useMirrorCamera';
+import type { GuidePose } from '../lib/guides';
+import { GhostGuide } from './GhostGuide';
 import { HudOverlay } from './HudOverlay';
 
 interface MirrorStageProps {
@@ -17,6 +19,8 @@ interface MirrorStageProps {
   meshStatus: MeshStatus;
   meshPoints: number;
   faceLocked: boolean;
+  /** The hologram guide to show in the oval, or null for none. */
+  ghost: { guideId: string; pose: GuidePose } | null;
 }
 
 const STOCK_IMAGE_SRC = `${import.meta.env.BASE_URL}mirror-placeholder.jpg`;
@@ -33,6 +37,7 @@ export function MirrorStage({
   meshStatus,
   meshPoints,
   faceLocked,
+  ghost,
 }: MirrorStageProps) {
   const isLive = status === 'live';
   const showOval = isLive && scanPhase !== 'done';
@@ -74,6 +79,7 @@ export function MirrorStage({
             <ellipse className="scan-oval__ticks" cx="150" cy="200" rx="140" ry="190" />
             <path className="scan-oval__cardinal" d="M150 0v14M150 386v14M0 200h14M286 200h14" />
           </svg>
+          {ghost && <GhostGuide guideId={ghost.guideId} pose={ghost.pose} locked={faceLocked && ghost.pose === 'straight'} />}
         </div>
       )}
 

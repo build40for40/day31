@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { coverMapping, measureAlignment, toScreen, type Landmark } from './alignment';
+import { coverMapping, measureAlignment, poseReached, toScreen, type Landmark } from './alignment';
 
 /** A fake 468 point face: a box of points plus the few named ones we read. */
-function fakeFace({ cx, cy, w, h, tilt = 0, noseShift = 0 }: {
-  cx: number; cy: number; w: number; h: number; tilt?: number; noseShift?: number;
+function fakeFace({ cx, cy, w, h, tilt = 0, noseShift = 0, noseDrop = 0 }: {
+  cx: number; cy: number; w: number; h: number; tilt?: number; noseShift?: number; noseDrop?: number;
 }): Landmark[] {
   const pts: Landmark[] = [];
   for (let i = 0; i < 468; i += 1) {
@@ -15,7 +15,9 @@ function fakeFace({ cx, cy, w, h, tilt = 0, noseShift = 0 }: {
   pts[263] = { x: cx + w * 0.3, y: cy - h * 0.1 + tilt };
   pts[234] = { x: cx - w / 2, y: cy };
   pts[454] = { x: cx + w / 2, y: cy };
-  pts[1] = { x: cx + noseShift, y: cy };
+  pts[1] = { x: cx + noseShift, y: cy + noseDrop };
+  pts[10] = { x: cx, y: cy - h / 2 };
+  pts[152] = { x: cx, y: cy + h / 2 };
   return pts;
 }
 
@@ -63,5 +65,26 @@ describe('measureAlignment', () => {
     expect(
       measureAlignment(fakeFace({ cx: 0.5, cy: 0.45, w: 0.26, h: 0.34, noseShift: 0.06 }), mapping, oval).hint,
     ).toBe('straight');
+  });
+});
+
+describe('poseReached', () => {
+  const face = { cx: 0.5, cy: 0.45, w: 0.26, h: 0.34 };
+  const base = measureAlignment(fakeFace(face), mapping, oval);
+
+  it('reads a nose moving to screen left as their own left (video is mirrored)', () => {
+    // Unmirrored video x going up is screen x going down
+    const turned = measureAlignment(fakeFace({ ...face, noseShift: 0.05 }), mapping, oval);
+    expect(turned.turnX).toBeLessThan(base.turnX);
+    expect(poseReached('left', turned, base)).toBe(true);
+    expect(poseReached('right', turned, base)).toBe(false);
+  });
+
+  it('spots a nod up and a nod down', () => {
+    const up = measureAlignment(fakeFace({ ...face, noseDrop: -0.03 }), mapping, oval);
+    const down = measureAlignment(fakeFace({ ...face, noseDrop: 0.03 }), mapping, oval);
+    expect(poseReached('up', up, base)).toBe(true);
+    expect(poseReached('down', down, base)).toBe(true);
+    expect(poseReached('up', base, base)).toBe(false);
   });
 });
