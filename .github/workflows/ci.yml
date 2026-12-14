@@ -22,6 +22,8 @@ jobs:
       - uses: build40for40/actions/setup@v1
         id: setup
       - run: pnpm --filter landing test
+      - run: pnpm --filter @day31/voice test
+      - run: pnpm --filter @day31/voice typecheck
       - run: pnpm --filter landing exec wrangler deploy --dry-run
       - uses: build40for40/actions/preview-worker@v1
         with:

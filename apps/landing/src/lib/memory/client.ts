@@ -63,7 +63,7 @@ const DEFAULT_LOCAL_PAGES: MemoryPage[] = [
     path: 'wiki/profile.md',
     body: `# Profile
 
-Still remembers what you choose to share here — skin type, sensitivities, favourite textures, and the tone that feels most grounding.
+Still remembers what you choose to share here: skin type, sensitivities, favourite textures, and the tone that feels most grounding.
 
 Sign in to sync your memory across devices, or jot notes directly here on this device.`,
   },
@@ -72,7 +72,7 @@ Sign in to sync your memory across devices, or jot notes directly here on this d
     body: `# Reframes
 
 - Care is an act of comfort, never a race against time.
-- Capture daily, reflect weekly — so progress stays calm and grounded.`,
+- Capture daily, reflect weekly, so progress stays calm and grounded.`,
   },
 ];
 
