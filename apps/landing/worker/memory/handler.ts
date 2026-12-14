@@ -1,3 +1,5 @@
+import { AnalysisError, analyzePhoto, parsePhotoFromMultipart } from './analyze';
+import { createClient, liveModel } from './claude';
 import { parseJournalInput } from './journal';
 import { assertDateKey, assertPeriod, parseRoutineSteps } from './routines';
 import { ToolError } from './types';
@@ -49,6 +51,7 @@ function decodeDataUrl(dataUrl: string): { bytes: Uint8Array; contentType: strin
  */
 export function isMemoryRoute(route: string): boolean {
   return (
+    route === '/analyze' ||
     route === '/routines' ||
     route.startsWith('/routines/') ||
     route === '/journal' ||
@@ -61,7 +64,7 @@ export function isMemoryRoute(route: string): boolean {
 }
 
 /**
- * Handles all authenticated memory/routine/journal/chat/sessions routes for a
+ * Handles all authenticated memory/routine/journal/chat/sessions/analyze routes for a
  * verified WorkOS `userId`. The Durable Object key is always the verified userId.
  */
 export async function handleMemoryRequest(
@@ -70,6 +73,39 @@ export async function handleMemoryRequest(
   route: string,
   userId: string,
 ): Promise<Response> {
+  // Stateless Claude vision analysis (decoupled from MirrorMemory and photo storage)
+  if (route === '/analyze' && request.method === 'POST') {
+    const apiKey = env.ANTHROPIC_API_KEY?.trim();
+    if (!apiKey) {
+      return json(
+        {
+          error: 'ai_not_configured',
+          message: 'Photo analysis is unavailable until ANTHROPIC_API_KEY is configured.',
+        },
+        503,
+      );
+    }
+    try {
+      const photo = await parsePhotoFromMultipart(request);
+      const analysis = await analyzePhoto({
+        client: createClient(apiKey),
+        model: liveModel(env),
+        bytes: photo.bytes,
+        mediaType: photo.mediaType,
+      });
+      return json(analysis);
+    } catch (e) {
+      if (e instanceof ToolError) {
+        return json({ error: 'bad_request', message: e.message }, 400);
+      }
+      if (e instanceof AnalysisError) {
+        return json({ error: 'analysis_failed', message: e.message }, 502);
+      }
+      console.error(JSON.stringify({ event: 'mirror_analyze_error', error: String(e) }));
+      return json({ error: 'internal_error' }, 500);
+    }
+  }
+
   if (!env.MIRROR_MEMORY) {
     return json({ error: 'memory_unavailable', message: 'Memory binding is not configured.' }, 503);
   }

@@ -93,6 +93,7 @@ describe('landing worker API', () => {
       ['GET', '/day31/api/routines'],
       ['GET', '/day31/api/journal'],
       ['POST', '/day31/api/chat'],
+      ['POST', '/day31/api/analyze'],
       ['POST', '/day31/api/sessions/end'],
     ] as const) {
       const res = await handleApiRequest(

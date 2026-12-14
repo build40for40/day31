@@ -171,6 +171,15 @@ importers:
       '@anthropic-ai/sdk':
         specifier: ^1.20.0
         version: 1.20.0(zod@4.6.6)
+      '@day31/catalogue':
+        specifier: workspace:*
+        version: link:../../packages/catalogue
+      '@day31/journey':
+        specifier: workspace:*
+        version: link:../../packages/journey
+      '@day31/voice':
+        specifier: workspace:*
+        version: link:../../packages/voice
       '@mediapipe/tasks-vision':
         specifier: ^1.4.0
         version: 1.4.0
