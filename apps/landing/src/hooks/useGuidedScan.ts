@@ -108,16 +108,17 @@ const STEP_MS: Record<ScanStep['id'], number> = {
 };
 /** With the mesh: hold a turn this long before snapping it, or give up after the timeout. */
 // Long enough for "That's it, hold there" to be heard before the next line
-const POSE_HOLD_MS = 600;
+const POSE_HOLD_MS = 1000;
 const POSE_TIMEOUT_MS = 5000;
 export const FRAME_COUNT = 3;
 const FRAME_GAP_MS = 220;
 const JPEG_QUALITY = 0.88;
 
 /** With the mesh: how long a lock must hold, and the most we'll wait for one. */
-const LOCK_HOLD_MS = 700;
+// Long enough to see the scan grid build over your face
+const LOCK_HOLD_MS = 1000;
 const LOCK_TIMEOUT_MS = 9000;
-const STILL_HOLD_MS = 400;
+const STILL_HOLD_MS = 700;
 const STILL_TIMEOUT_MS = 3500;
 
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
@@ -164,6 +165,22 @@ async function waitTimed(ms: number, stale: () => boolean, onProgress?: Progress
 
 function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY));
+}
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+/** One JPEG encode per angle; the data URL is read from the same bytes. */
+async function encodeAngle(frame: HTMLCanvasElement, pose: TurnPose, confirmed: boolean): Promise<ScanAngle | null> {
+  const blob = await canvasToBlob(frame);
+  if (!blob) return null;
+  return { pose, blob, dataUrl: await blobToDataUrl(blob), confirmed };
 }
 
 export function useGuidedScan({
@@ -221,7 +238,7 @@ export function useGuidedScan({
     const meshOn = () => alignmentRef.current?.().available ?? false;
     const metrics = () => alignmentRef.current?.().metrics ?? NO_FACE;
     const locked = () => metrics().aligned;
-    const angles: ScanAngle[] = [];
+    const pendingAngles: Promise<ScanAngle | null>[] = [];
     // Round to 5% so React doesn't re-render on every tick
     const progress: Progress = (f) => setStepProgress(Math.round(f * 20) / 20);
     let baseline: AlignmentMetrics = NO_FACE;
@@ -280,11 +297,12 @@ export function useGuidedScan({
         if (skipped()) {
           setLastOutcome('skipped');
         } else {
+          // Grab the frame now, encode it in the background, and move straight
+          // on: encoding a 1280x720 JPEG was holding each turn up by a second
           const frame = captureRef.current();
-          const blob = frame ? await canvasToBlob(frame) : null;
-          if (frame && blob) {
+          if (frame) {
             setShots((n) => n + 1);
-            angles.push({ pose, blob, dataUrl: frame.toDataURL('image/jpeg', JPEG_QUALITY), confirmed });
+            pendingAngles.push(encodeAngle(frame, pose, confirmed));
           }
           setLastOutcome(confirmed ? 'confirmed' : null);
         }
@@ -318,7 +336,11 @@ export function useGuidedScan({
     }
     if (best) setBestFrame(best.index);
 
-    const blob = best ? await canvasToBlob(best.canvas) : null;
+    const [blob, angleResults] = await Promise.all([
+      best ? canvasToBlob(best.canvas) : Promise.resolve(null),
+      Promise.all(pendingAngles),
+    ]);
+    const angles = angleResults.filter((a): a is ScanAngle => a !== null);
     if (stale()) return;
 
     if (!best || !blob) {

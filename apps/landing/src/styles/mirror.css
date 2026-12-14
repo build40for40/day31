@@ -1256,3 +1256,46 @@ body,
   font-size: 0.8rem;
   color: var(--ink-muted);
 }
+
+/* Ring states: the ring only goes blue when you're in the circle and right */
+.scan-oval--ring-outside {
+  animation: none;
+}
+
+.scan-oval--ring-outside .scan-oval__ring,
+.scan-oval--ring-outside .scan-oval__cardinal {
+  stroke: rgba(245, 199, 107, 0.55);
+}
+
+.scan-oval--ring-outside .scan-oval__ticks {
+  opacity: 0.35;
+}
+
+.scan-oval--ring-outside .scan-oval__sweep,
+.scan-oval--ring-outside .scan-oval__progress {
+  display: none;
+}
+
+.scan-oval--ring-inside .scan-oval__sweep {
+  opacity: 0.35;
+  animation-duration: 3.2s;
+}
+
+.scan-oval--ring-holding .scan-oval__ring,
+.scan-oval--ring-holding .scan-oval__cardinal {
+  stroke: var(--hud-accent);
+}
+
+.scan-oval--ring-holding {
+  filter: drop-shadow(0 0 14px rgba(150, 230, 235, 0.5));
+}
+
+.scan-oval--ring-holding .scan-oval__sweep {
+  opacity: 1;
+  animation-duration: 0.7s;
+}
+
+.scan-status.is-outside {
+  border-color: rgba(245, 199, 107, 0.7);
+  color: #f5c76b;
+}

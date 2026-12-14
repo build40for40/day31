@@ -18,7 +18,11 @@ interface MirrorStageProps {
   overlayCanvasRef: RefObject<HTMLCanvasElement | null>;
   meshStatus: MeshStatus;
   meshPoints: number;
-  faceLocked: boolean;
+  /**
+   * What the ring shows. Outside: dim amber, nothing moves. Inside: neutral,
+   * a slow look round. Holding: blue, filling, the scan sweep racing.
+   */
+  ringState: 'idle' | 'outside' | 'inside' | 'holding';
   /** The hologram guide to show beside the oval, or null for none. */
   ghost: { guideId: string; pose: GuidePose; label: string } | null;
   /** 0 to 1 through the current step: fills the ring round the oval. */
@@ -42,7 +46,7 @@ export function MirrorStage({
   overlayCanvasRef,
   meshStatus,
   meshPoints,
-  faceLocked,
+  ringState,
   ghost,
   stepProgress,
   shots,
@@ -82,7 +86,7 @@ export function MirrorStage({
       {/* Oval face guide (card 2a). Plain CSS, no ML; the face mesh (2b) comes later */}
       {showOval && (
         <div
-          className={`scan-oval scan-oval--${scanPhase} ${faceLocked ? 'is-locked' : ''}`}
+          className={`scan-oval scan-oval--${scanPhase} scan-oval--ring-${ringState}`}
           aria-hidden="true"
         >
           <svg className="scan-oval__svg" viewBox="0 0 300 400" preserveAspectRatio="none">
@@ -107,7 +111,7 @@ export function MirrorStage({
             )}
           </svg>
           {statusLabel && (
-            <div className={`scan-status scan-status--${scanPhase} ${faceLocked ? 'is-locked' : ''}`}>
+            <div className={`scan-status scan-status--${scanPhase} ${ringState === 'holding' ? 'is-locked' : ''} ${ringState === 'outside' ? 'is-outside' : ''}`}>
               <span className="scan-status__dot" />
               {statusLabel}
             </div>

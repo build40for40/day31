@@ -32,7 +32,7 @@ import { DEFAULT_GUIDE_ID, GUIDES, ROOM_LIGHT_BIAS, type GuidePose } from './lib
 import { addDays, getDayRecord, toDateKey } from './lib/mirror/demoHistory';
 import { MemoryClient } from './lib/memory/client';
 import { CORRECTIONS, DONE_LINE, PRAISE, RETRY_LINES, SKIP_HINT_LINE, STEP_LINES } from './lib/scan/voiceLines';
-import { HINT_COPY, NO_FACE } from './lib/vision/alignment';
+import { HINT_COPY, NO_FACE, inOvalForTurn } from './lib/vision/alignment';
 import { nearestByIta } from './lib/vision/skinTone';
 import './styles/minimal-mirror.css';
 
@@ -164,11 +164,17 @@ export function App() {
   });
 
   const overlayCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  // How much of the scanning grid to show: only while a correct hold is
+  // filling (and fully while capturing). Set each render, read each frame.
+  const scanRevealRef = useRef(0);
+  scanRevealRef.current =
+    scan.phase === 'capturing' ? 1 : scan.phase === 'aligning' ? scan.stepProgress : 0;
   const mesh = useFaceMesh({
     videoRef,
     canvasRef: overlayCanvasRef,
     enabled: status === 'live',
     active: scan.phase === 'aligning' || scan.phase === 'capturing',
+    revealRef: scanRevealRef,
   });
   meshRef.current = mesh;
 
@@ -505,7 +511,13 @@ export function App() {
         overlayCanvasRef={overlayCanvasRef}
         meshStatus={mesh.status}
         meshPoints={mesh.pointCount}
-        faceLocked={mesh.metrics.aligned}
+        ringState={
+          scan.phase === 'capturing' || (scan.phase === 'aligning' && scan.stepProgress > 0)
+            ? 'holding'
+            : scan.phase === 'aligning' && mesh.status === 'ready'
+              ? inOvalForTurn(mesh.metrics) ? 'inside' : 'outside'
+              : 'idle'
+        }
         ghost={
           scanning && guideReady
             ? { guideId, pose: ghostPose, label: SCAN_STEPS[scan.stepIndex]?.label ?? '' }

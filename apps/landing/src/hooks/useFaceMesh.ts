@@ -84,6 +84,12 @@ interface UseFaceMeshOptions {
   active: boolean;
   /** Draw the wireframe too. Off now that the ghost guide does the guiding. */
   drawMesh?: boolean;
+  /**
+   * 0 to 1: how much of the "scanning your face" polygon grid to show. Read
+   * every frame, so it can follow a hold without restarting the loop. The
+   * grid builds top to bottom as it rises and fades out when it drops.
+   */
+  revealRef?: { current: number };
 }
 
 export interface UseFaceMeshResult {
@@ -126,7 +132,14 @@ function ovalRect(canvas: HTMLCanvasElement): Rect | null {
   return { x: o.left - c.left, y: o.top - c.top, width: o.width, height: o.height };
 }
 
-export function useFaceMesh({ videoRef, canvasRef, enabled, active, drawMesh = false }: UseFaceMeshOptions): UseFaceMeshResult {
+export function useFaceMesh({
+  videoRef,
+  canvasRef,
+  enabled,
+  active,
+  drawMesh = false,
+  revealRef,
+}: UseFaceMeshOptions): UseFaceMeshResult {
   const [status, setStatus] = useState<MeshStatus>('off');
   const [metrics, setMetrics] = useState<AlignmentMetrics>(NO_FACE);
   const [pointCount, setPointCount] = useState(0);
@@ -180,6 +193,8 @@ export function useFaceMesh({ videoRef, canvasRef, enabled, active, drawMesh = f
     let lastVideoTime = -1;
     let lastPublish = 0;
     let lastSkin = 0;
+    // Eased towards revealRef so the grid glides in and fades out
+    let shown = 0;
     const scratch = document.createElement('canvas');
 
     const tick = () => {
@@ -215,6 +230,11 @@ export function useFaceMesh({ videoRef, canvasRef, enabled, active, drawMesh = f
       const oval = ovalRect(canvas);
       const next = oval ? measureAlignment(landmarks, mapping, oval) : NO_FACE;
       metricsRef.current = next;
+
+      shown += ((revealRef?.current ?? 0) - shown) * 0.2;
+      if (landmarks && !drawMesh && shown > 0.02) {
+        drawScanGrid(ctx, landmarks.map((p) => toScreen(p, mapping)), model.tesselation, shown);
+      }
 
       if (landmarks && drawMesh) {
         const pts = landmarks.map((p) => toScreen(p, mapping));
@@ -253,9 +273,74 @@ export function useFaceMesh({ videoRef, canvasRef, enabled, active, drawMesh = f
       cancelAnimationFrame(raf);
       clear();
     };
-  }, [active, status, videoRef, canvasRef, drawMesh]);
+  }, [active, status, videoRef, canvasRef, drawMesh, revealRef]);
 
   const readMetrics = useCallback(() => metricsRef.current, []);
 
   return { status, metrics, readMetrics, pointCount, skinIta };
+}
+
+/**
+ * The "I'm scanning your face" grid: the face mesh drawn top to bottom up to
+ * a bright scan line, as far as `amount` (0 to 1) has got, with the vertices
+ * dotted in. At 1 the whole face is mapped.
+ */
+function drawScanGrid(
+  ctx: CanvasRenderingContext2D,
+  pts: { x: number; y: number }[],
+  edges: readonly { start: number; end: number }[],
+  amount: number,
+) {
+  let top = Infinity;
+  let bottom = -Infinity;
+  let left = Infinity;
+  let right = -Infinity;
+  for (const p of pts) {
+    if (p.y < top) top = p.y;
+    if (p.y > bottom) bottom = p.y;
+    if (p.x < left) left = p.x;
+    if (p.x > right) right = p.x;
+  }
+  const scanY = top + (bottom - top) * Math.min(1, amount * 1.05);
+
+  ctx.save();
+  ctx.lineWidth = 0.7;
+  ctx.strokeStyle = `rgba(150, 230, 235, ${0.5 * amount})`;
+  ctx.shadowColor = 'rgba(150, 230, 235, 0.8)';
+  ctx.shadowBlur = 4;
+  ctx.beginPath();
+  for (const { start, end } of edges) {
+    const a = pts[start];
+    const b = pts[end];
+    if (!a || !b || (a.y + b.y) / 2 > scanY) continue;
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+  }
+  ctx.stroke();
+
+  // Dots on every few vertices already scanned
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = `rgba(220, 250, 250, ${0.7 * amount})`;
+  for (let i = 0; i < pts.length; i += 3) {
+    const p = pts[i];
+    if (p.y <= scanY) ctx.fillRect(p.x - 0.8, p.y - 0.8, 1.6, 1.6);
+  }
+
+  // The scan line itself, until the whole face is done
+  if (amount < 0.97) {
+    const pad = (right - left) * 0.08;
+    const grad = ctx.createLinearGradient(left - pad, 0, right + pad, 0);
+    grad.addColorStop(0, 'rgba(150, 230, 235, 0)');
+    grad.addColorStop(0.5, 'rgba(200, 250, 250, 0.95)');
+    grad.addColorStop(1, 'rgba(150, 230, 235, 0)');
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 2;
+    ctx.shadowColor = 'rgba(150, 230, 235, 1)';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.moveTo(left - pad, scanY);
+    ctx.lineTo(right + pad, scanY);
+    ctx.stroke();
+  }
+  ctx.restore();
 }
