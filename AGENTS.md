@@ -13,6 +13,7 @@ Shared 40 for 40 context, services and rules live in `../AGENTS.md`.
 A pnpm workspace, so the day can add artifacts without restructuring.
 
 - `apps/landing`: the Mirror web app, which is also the landing page. Built with Vite + React + TypeScript, outputting to `dist/day31/` and served as static assets by the Cloudflare Worker named `day31`.
+- `packages/catalogue`: `@day31/catalogue`, the ladder catalogue (card 5): types and validator card 6 imports, a CSV to `catalogue.json` converter, and `JADE-GUIDE.md` for the content author. Run `pnpm --filter @day31/catalogue convert <in.csv> <out.json>`.
 - `docs/architecture.md`: the architecture brief (format, mirror UI layout, TBC vision/analysis decisions, and stretch goals).
 - `apps/`, `workers/` and `packages/`: where the day's other apps, Workers and shared code go.
 
@@ -32,8 +33,13 @@ A pnpm workspace, so the day can add artifacts without restructuring.
 
 The units of work are cards 1 to 12 on the Superthread `day31` board.
 
+- **First 10 minutes, everyone:** agree the shared `Concern` (analysis output, plan input) and `Plan` (plan output, read by the results screen and the routine) types in one TypeScript file.
 - **Samira with Jade (today's guest):** Samira briefs Jade on the ladder catalogue (card 5), building the plan (card 6) and the mirror's personality, wording and guardrails (card 10), then they work on them together.
-- **Lawrence and Ben:** each working out their own tasks separately, then assigning roles. To be filled in.
+- **Lawrence, camera side (`apps/landing`):** guided scan (card 1), an oval guide then the MediaPipe face mesh (card 2), and the results screen (card 8).
+- **Ben, server side (`workers/memory`):** the Claude vision analysis route (card 4), saving photos (card 3), and writing the accepted plan into routines (card 9).
+- **Last 30 minutes, everyone:** hook it up end to end (scan, analyse, plan, results, routine), deploy, then a demo run with Jade as the face.
+
+If time runs short, cut in this order: the MediaPipe mesh, the time and budget sliders (card 7), then fall back to the user picking their own concerns if analysis isn't working. Cards 11 and 12 are off today.
 
 ## The problem
 

@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "placeholder": true,
+  "entries": [
+    {
+      "id": "example-habit-a",
+      "name": "EXAMPLE habit A (replace me)",
+      "tier": 0,
+      "concerns": [
+        "example-concern-a",
+        "example-concern-b"
+      ],
+      "minutesPerDay": 2,
+      "costGBP": 0,
+      "daysToChange": 14,
+      "safetyNotes": "",
+      "description": "EXAMPLE ONLY. Not real advice. A tier 0 habit or natural remedy goes here.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-habit-b",
+      "name": "EXAMPLE habit B (replace me)",
+      "tier": 0,
+      "concerns": [
+        "example-concern-c"
+      ],
+      "minutesPerDay": 5,
+      "costGBP": 0,
+      "daysToChange": 21,
+      "safetyNotes": "",
+      "description": "EXAMPLE ONLY. Not real advice. Another tier 0 entry so every concern has a starting rung.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-product-a",
+      "name": "EXAMPLE everyday product by ingredient (replace me)",
+      "tier": 1,
+      "concerns": [
+        "example-concern-a"
+      ],
+      "minutesPerDay": 3,
+      "costGBP": 12.5,
+      "daysToChange": 28,
+      "safetyNotes": "",
+      "description": "EXAMPLE ONLY. Not real advice. Tier 1 names an ingredient type and never a brand.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-active-a",
+      "name": "EXAMPLE targeted active (replace me)",
+      "tier": 2,
+      "concerns": [
+        "example-concern-b"
+      ],
+      "minutesPerDay": 3,
+      "costGBP": 25,
+      "daysToChange": 56,
+      "safetyNotes": "EXAMPLE ONLY. Tier 2 and above need a safety note: say who should check first or avoid it.",
+      "description": "EXAMPLE ONLY. Not real advice. A stronger targeted ingredient for when gentler steps are not enough.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-pro-a",
+      "name": "EXAMPLE see a professional (replace me)",
+      "tier": 3,
+      "concerns": [
+        "example-concern-c"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 60,
+      "daysToChange": 0,
+      "safetyNotes": "EXAMPLE ONLY. Say what to look for in a professional and when to go sooner.",
+      "description": "EXAMPLE ONLY. Not real advice. Tier 3 is about booking an appointment with a qualified person.",
+      "educationOnly": false
+    },
+    {
+      "id": "example-procedure-a",
+      "name": "EXAMPLE procedure for education (replace me)",
+      "tier": 4,
+      "concerns": [
+        "example-concern-a"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 300,
+      "daysToChange": 90,
+      "safetyNotes": "EXAMPLE ONLY. Tier 4 always needs a safety note covering risks and recovery.",
+      "description": "EXAMPLE ONLY. Not real advice. Tier 4 is explained so people are informed. The app never recommends it.",
+      "educationOnly": true
+    }
+  ]
+}
