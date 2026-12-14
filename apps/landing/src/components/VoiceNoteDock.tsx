@@ -3,6 +3,7 @@ interface VoiceNoteDockProps {
   liveTranscript: string;
   savedNote: string;
   expanded: boolean;
+  errorMessage?: string | null;
   onToggleExpand: () => void;
   onToggleRecord: () => void;
 }
@@ -18,19 +19,21 @@ export function VoiceNoteDock({
   liveTranscript,
   savedNote,
   expanded,
+  errorMessage,
   onToggleExpand,
   onToggleRecord,
 }: VoiceNoteDockProps) {
   const hasNote = savedNote.trim().length > 0;
-  const showCard = recording || (hasNote && expanded);
+  const hasError = !recording && Boolean(errorMessage?.trim());
+  const showCard = recording || hasError || (hasNote && expanded);
 
   return (
     <div className="voice-dock" aria-label="Daily voice note">
       {showCard && (
         <div
-          className={`voice-note-card ${recording ? 'is-live' : ''}`}
-          role="status"
-          aria-live="polite"
+          className={`voice-note-card ${recording ? 'is-live' : ''} ${hasError ? 'is-error' : ''}`.trim()}
+          role={hasError ? 'alert' : 'status'}
+          aria-live={hasError ? 'assertive' : 'polite'}
         >
           <div className="voice-note-card__head">
             {recording ? (
@@ -38,6 +41,8 @@ export function VoiceNoteDock({
                 <span className="voice-caption__pulse" aria-hidden="true" />
                 <span className="voice-note-card__eyebrow">Listening</span>
               </>
+            ) : hasError ? (
+              <span className="voice-note-card__eyebrow">Microphone</span>
             ) : (
               <span className="voice-note-card__eyebrow">Today&rsquo;s note</span>
             )}
@@ -47,7 +52,9 @@ export function VoiceNoteDock({
               ? liveTranscript
                 ? `“${liveTranscript}”`
                 : 'Speak freely… tap mic when finished.'
-              : `“${savedNote}”`}
+              : hasError
+                ? errorMessage
+                : `“${savedNote}”`}
           </p>
         </div>
       )}

@@ -1,10 +1,8 @@
-import { NOT_MEDICAL_ADVICE_NOTE } from '@day31/voice';
+import { useEffect } from 'react';
 
 import {
   ASK_EYEBROW,
-  ASK_JUST_LOOK,
   ASK_SCAN,
-  ASK_SUBTITLE,
   ASK_TITLE,
   NOTHING_TO_WORK_ON,
   TAGS_EMPTY,
@@ -72,32 +70,37 @@ export function ConcernTags({ picked, nothing, onRemove, onToggleNothing }: { pi
  * typed or spoken. Lives in a side panel, never over the face.
  */
 export function ConcernPicker({ picked, nothing, answered, onToggle, onToggleNothing, onShowPlan, onClose, freeText, ask }: ConcernPickerProps) {
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
   if (ask) {
     return (
       <section className="picker-panel picker-panel--ask" aria-label={ASK_TITLE}>
         <header className="picker-panel__header">
           <p className="eyebrow">{ASK_EYEBROW}</p>
-          <button type="button" className="mirror-action mirror-action--ghost" onClick={onClose}>
-            Close
+          <button type="button" className="picker-panel__close" aria-label="Close" onClick={onClose}>
+            <span aria-hidden="true">&times;</span>
           </button>
         </header>
 
         <h2 className="picker-panel__title">{ASK_TITLE}</h2>
-        <p className="rail-copy rail-copy--muted">{ASK_SUBTITLE}</p>
 
         {freeText && <FreeTextBox {...freeText} />}
 
-        <ConcernTags picked={picked} nothing={false} onRemove={onToggle} />
+        {picked.length > 0 && <ConcernTags picked={picked} nothing={false} onRemove={onToggle} />}
 
-        <div className="picker-panel__footer">
-          <button type="button" className="mirror-action mirror-action--primary" onClick={ask.onScan} disabled={!answered}>
-            {ASK_SCAN}
-          </button>
-          <button type="button" className="mirror-action mirror-action--ghost" onClick={ask.onJustLook}>
-            {ASK_JUST_LOOK}
-          </button>
-          <p className="rail-copy rail-copy--muted">{NOT_MEDICAL_ADVICE_NOTE}</p>
-        </div>
+        {answered && (
+          <div className="picker-panel__footer">
+            <button type="button" className="mirror-action mirror-action--primary" onClick={ask.onScan}>
+              {ASK_SCAN}
+            </button>
+          </div>
+        )}
       </section>
     );
   }
@@ -106,13 +109,12 @@ export function ConcernPicker({ picked, nothing, answered, onToggle, onToggleNot
     <section className="picker-panel" aria-label="What to work on">
       <header className="picker-panel__header">
         <p className="eyebrow">Your call</p>
-        <button type="button" className="mirror-action mirror-action--ghost" onClick={onClose}>
-          Close
+        <button type="button" className="picker-panel__close" aria-label="Close" onClick={onClose}>
+          <span aria-hidden="true">&times;</span>
         </button>
       </header>
 
       <h2 className="picker-panel__title">What would you like to work on?</h2>
-      <p className="rail-copy rail-copy--muted">Say it how you would say it to a friend. You can change your mind any time.</p>
 
       {freeText && <FreeTextBox {...freeText} />}
 
@@ -122,7 +124,6 @@ export function ConcernPicker({ picked, nothing, answered, onToggle, onToggleNot
         <button type="button" className="mirror-action mirror-action--primary" onClick={onShowPlan} disabled={!answered}>
           Show my plan
         </button>
-        <p className="rail-copy rail-copy--muted">{NOT_MEDICAL_ADVICE_NOTE}</p>
       </div>
     </section>
   );

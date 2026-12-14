@@ -1,4 +1,4 @@
-import { useId, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 
 import {
   CLARIFY_ANSWER_LABEL,
@@ -9,13 +9,15 @@ import {
   FREE_TEXT_PLACEHOLDER,
   FREE_TEXT_PRIVACY,
   FREE_TEXT_SEND,
-  FREE_TEXT_TITLE,
   FREE_TEXT_WORKING,
   MIC_BLOCKED,
   MIC_FAILED,
   MIC_LISTENING,
   MIC_START,
   MIC_STOP,
+  MIC_TAP_TO_SPEAK,
+  TYPE_INSTEAD,
+  USE_VOICE,
 } from '../lib/concerns/copy';
 import type { Understood } from '../lib/concerns/understand';
 import type { SpeechProblem } from '../hooks/useSpeechInput';
@@ -25,7 +27,7 @@ export interface FreeTextBoxProps {
   onTextChange: (text: string) => void;
   working: boolean;
   result: Understood | null;
-  /** The explicit tap to send. Nothing is ever sent while speaking. */
+  /** The explicit tap to send, or automatic after speech finishes. Nothing is sent while speaking. */
   onSubmit: () => void;
   /** Answers the mirror's follow up question: the answer is added to the words and the mapper runs again. */
   onAnswerClarify?: (answer: string) => void;
@@ -38,16 +40,36 @@ export interface FreeTextBoxProps {
 }
 
 /**
- * "Tell me in your own words": a text box with an optional mic. The result
- * pre-selects chips in the picker below it, so the person sees what was
- * understood and can untick or add more. It never builds a plan by itself.
+ * Voice-first "in your own words" input with a quiet typing fallback. The result
+ * pre-selects tags in the picker below it, so the person sees what was understood
+ * and can remove any tag. It never builds a plan by itself.
  */
 export function FreeTextBox({ text, onTextChange, working, result, onSubmit, onAnswerClarify, speech }: FreeTextBoxProps) {
+  const [typingMode, setTypingMode] = useState(!speech.supported);
   const [answer, setAnswer] = useState('');
+  const wasListeningRef = useRef(false);
   const answerId = useId();
   const inputId = useId();
   const privacyId = useId();
   const canSend = text.trim().length > 0 && !working;
+  const voiceFirst = speech.supported && !typingMode;
+
+  useEffect(() => {
+    if (speech.listening) {
+      wasListeningRef.current = true;
+    } else if (wasListeningRef.current) {
+      wasListeningRef.current = false;
+      if (text.trim().length > 0 && !working) {
+        onSubmit();
+      }
+    }
+  }, [speech.listening, text, working, onSubmit]);
+
+  useEffect(() => {
+    if (speech.problem === 'blocked' || speech.problem === 'failed') {
+      setTypingMode(true);
+    }
+  }, [speech.problem]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     // Enter sends (Shift+Enter makes a new line), but never while the mic is open.
@@ -57,46 +79,38 @@ export function FreeTextBox({ text, onTextChange, working, result, onSubmit, onA
     }
   };
 
+  const suppressMatchedMessage =
+    result?.outcome === 'matched' && Boolean(result.reflection) && !speech.listening && !speech.problem && !working;
+
   const statusLine = speech.listening
-    ? MIC_LISTENING
+    ? voiceFirst
+      ? ''
+      : MIC_LISTENING
     : speech.problem === 'blocked'
       ? MIC_BLOCKED
       : speech.problem === 'failed'
         ? MIC_FAILED
         : working
-          ? FREE_TEXT_WORKING
-          : (result?.message ?? '');
+          ? voiceFirst
+            ? ''
+            : FREE_TEXT_WORKING
+          : suppressMatchedMessage
+            ? ''
+            : (result?.message ?? '');
 
   return (
     <div className="free-text">
-      <h3 className="free-text__title">{FREE_TEXT_TITLE}</h3>
-
-      <label className="free-text__label" htmlFor={inputId}>
-        {FREE_TEXT_LABEL}
-      </label>
-      <textarea
-        id={inputId}
-        className="free-text__input"
-        rows={3}
-        maxLength={FREE_TEXT_MAX}
-        value={text}
-        placeholder={FREE_TEXT_PLACEHOLDER}
-        aria-describedby={privacyId}
-        onChange={(event) => onTextChange(event.target.value)}
-        onKeyDown={onKeyDown}
-      />
-
-      <div className="free-text__actions">
-        {speech.supported && (
+      {voiceFirst ? (
+        <div className="free-text__voice-hero">
           <button
             type="button"
-            className={`free-text__mic ${speech.listening ? 'is-listening' : ''}`}
+            className={`free-text__mic free-text__mic-hero ${speech.listening ? 'is-listening' : ''}`}
             aria-pressed={speech.listening}
             aria-label={speech.listening ? MIC_STOP : MIC_START}
             title={speech.listening ? MIC_STOP : MIC_START}
             onClick={speech.onToggle}
           >
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
               <path
                 d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0M12 17v4"
                 fill="none"
@@ -107,21 +121,60 @@ export function FreeTextBox({ text, onTextChange, working, result, onSubmit, onA
               />
             </svg>
           </button>
-        )}
-        <button
-          type="button"
-          className="mirror-action mirror-action--primary free-text__send"
-          onClick={onSubmit}
-          disabled={!canSend || speech.listening}
-        >
-          {working ? FREE_TEXT_WORKING : FREE_TEXT_SEND}
-        </button>
-      </div>
+
+          <p className={`free-text__voice-prompt ${speech.listening ? 'is-listening' : ''}`} role="status" aria-live="polite">
+            {speech.listening ? MIC_LISTENING : working ? FREE_TEXT_WORKING : MIC_TAP_TO_SPEAK}
+          </p>
+
+          {speech.listening && text.trim() && (
+            <p className="free-text__voice-live">&ldquo;{text.trim()}&rdquo;</p>
+          )}
+
+          <button type="button" className="free-text__mode-toggle" onClick={() => setTypingMode(true)}>
+            {TYPE_INSTEAD}
+          </button>
+        </div>
+      ) : (
+        <>
+          <label className="free-text__label" htmlFor={inputId}>
+            {FREE_TEXT_LABEL}
+          </label>
+          <textarea
+            id={inputId}
+            className="free-text__input"
+            rows={2}
+            maxLength={FREE_TEXT_MAX}
+            value={text}
+            placeholder={FREE_TEXT_PLACEHOLDER}
+            aria-describedby={privacyId}
+            onChange={(event) => onTextChange(event.target.value)}
+            onKeyDown={onKeyDown}
+          />
+
+          <div className="free-text__actions">
+            <button
+              type="button"
+              className="mirror-action mirror-action--primary free-text__send"
+              onClick={onSubmit}
+              disabled={!canSend || speech.listening}
+            >
+              {working ? FREE_TEXT_WORKING : FREE_TEXT_SEND}
+            </button>
+            {speech.supported && (
+              <button type="button" className="free-text__mode-toggle" onClick={() => setTypingMode(false)}>
+                {USE_VOICE}
+              </button>
+            )}
+          </div>
+        </>
+      )}
 
       {/* Announced politely whenever the result, the listening state or a problem changes */}
-      <div className={`free-text__status ${speech.listening ? 'is-listening' : ''}`} role="status" aria-live="polite">
-        {statusLine}
-      </div>
+      {statusLine && (
+        <div className={`free-text__status ${speech.listening ? 'is-listening' : ''}`} role="status" aria-live="polite">
+          {statusLine}
+        </div>
+      )}
 
       {result && !working && !speech.listening && result.heard && (
         <p className="free-text__heard">
@@ -171,9 +224,12 @@ export function FreeTextBox({ text, onTextChange, working, result, onSubmit, onA
         </div>
       )}
 
-      <p id={privacyId} className="free-text__privacy">
-        {FREE_TEXT_PRIVACY}
-      </p>
+      <details className="free-text__privacy-toggle">
+        <summary>Privacy</summary>
+        <p id={privacyId} className="free-text__privacy">
+          {FREE_TEXT_PRIVACY}
+        </p>
+      </details>
     </div>
   );
 }

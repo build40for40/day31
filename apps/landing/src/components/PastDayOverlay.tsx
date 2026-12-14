@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { formatLongDate, type DayRecord } from '../lib/mirror/demoHistory';
 
 interface PastDayOverlayProps {
@@ -10,6 +11,17 @@ interface PastDayOverlayProps {
  * dial to a previous day: check-in photo, voice note transcript, and completed routine.
  */
 export function PastDayOverlay({ record, onReturnToday }: PastDayOverlayProps) {
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onReturnToday();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onReturnToday]);
+
   return (
     <section className="past-day" aria-label={`Memory from ${formatLongDate(record.dateKey)}`}>
       <div className="past-day__scrim" aria-hidden="true" />

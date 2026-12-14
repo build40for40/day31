@@ -206,6 +206,31 @@
   transform: translateX(3px);
 }
 
+.bottom-dock__secondary {
+  pointer-events: auto;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(18, 17, 16, 0.36);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  color: var(--ive-ink-soft);
+  font-size: 0.76rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition:
+    background 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+
+.bottom-dock__secondary:hover {
+  color: var(--ive-ink);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
 .voice-record-btn {
   position: relative;
   width: 56px;
@@ -373,6 +398,18 @@
   border-color: rgba(255, 140, 140, 0.48);
 }
 
+.voice-note-card.is-error {
+  border-color: rgba(255, 160, 140, 0.55);
+}
+
+.voice-note-card.is-error .voice-note-card__eyebrow {
+  color: rgba(255, 180, 166, 0.88);
+}
+
+.voice-note-card.is-error .voice-note-card__text {
+  color: rgba(255, 212, 200, 0.94);
+}
+
 .voice-note-card__head {
   display: flex;
   align-items: center;
@@ -438,8 +475,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  pointer-events: auto;
-  touch-action: none;
+  pointer-events: none;
 }
 
 .altimeter__readout {
@@ -497,6 +533,8 @@
   height: 100%;
   cursor: ns-resize;
   outline: none;
+  pointer-events: auto;
+  touch-action: none;
   mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
 }
@@ -790,6 +828,7 @@
 }
 
 .ritual-checklist__btn {
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -802,6 +841,15 @@
   cursor: pointer;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
   transition: color 200ms ease, transform 200ms var(--ive-ease);
+}
+
+.ritual-checklist__time {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ive-ink-muted);
+  opacity: 0.72;
 }
 
 .ritual-checklist__btn:hover {
@@ -1244,10 +1292,33 @@
   }
 }
 
+/* Medium & narrow viewports: keep voice dock and ritual focus clear of each other */
+@media (max-width: 960px) {
+  .voice-dock {
+    right: 16px;
+    bottom: clamp(20px, 3vh, 32px);
+    gap: 10px;
+  }
+
+  .voice-note-card {
+    width: min(260px, calc(100vw - 32px));
+    padding: 13px 16px;
+  }
+
+  .ritual-focus {
+    bottom: clamp(92px, 12vh, 120px);
+  }
+}
+
 /* Mobile polish */
 @media (max-width: 720px) {
   .past-day {
-    padding: 84px 68px 72px 16px;
+    padding: 84px 16px 88px 16px;
+  }
+
+  .past-day__header {
+    flex-wrap: wrap;
+    padding-right: 44px;
   }
 
   .past-day__grid {
@@ -1259,12 +1330,37 @@
   }
 
   .ritual-checklist {
-    top: 148px;
+    top: 172px;
+    left: 16px;
     bottom: auto;
+    max-width: 190px;
   }
 
   .altimeter {
-    width: 150px;
+    width: 120px;
+  }
+
+  .altimeter__readout {
+    right: 36px;
+    gap: 6px;
+  }
+
+  .altimeter__needle {
+    display: none;
+  }
+
+  .altimeter__date-label {
+    font-size: 0.72rem;
+  }
+
+  .altimeter__today-pill {
+    padding: 3px 8px;
+    font-size: 0.62rem;
+  }
+
+  .mirror-shell--minimal:has(.past-day) .altimeter__readout {
+    opacity: 0;
+    pointer-events: none;
   }
 
   .dev-switcher {

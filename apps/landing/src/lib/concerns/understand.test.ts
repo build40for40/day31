@@ -268,7 +268,7 @@ describe('matched concerns as removable tags, with no list to browse', () => {
       expect(html).not.toContain('<details');
       for (const other of listConcerns(activeCatalogue).filter((id) => id !== 'dry-skin')) expect(html).not.toContain(labelFor(other));
     }
-    expect(ask).toContain('Not sure, just look');
+    expect(ask).not.toContain('Not sure, just look');
     expect(later).toContain('Nothing to work on, just look');
     expect(later).toContain('Show my plan');
   });

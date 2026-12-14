@@ -108,8 +108,10 @@ export function App() {
   const [noteRecording, setNoteRecording] = useState(false);
   const [liveNoteTranscript, setLiveNoteTranscript] = useState('');
   const [noteExpanded, setNoteExpanded] = useState(false);
+  const [noteError, setNoteError] = useState<string | null>(null);
   const [savedNoteToast, setSavedNoteToast] = useState<string | null>(null);
   const noteSpeech = useSpeechInput();
+  const noteWasListeningRef = useRef(false);
 
   // Accepted scan photo & journey overlays ('ask' is Jade's ask-first screen before the scan)
   const [scanPhoto, setScanPhoto] = useState<ScanPhoto | null>(null);
@@ -204,7 +206,7 @@ export function App() {
   const changeGuide = useCallback(() => setPickedGuideId(nextGuideId(guideId)), [guideId]);
 
   const scanning = scan.phase === 'aligning' || scan.phase === 'capturing';
-  const scanActive = scanning || scan.phase === 'done';
+  const scanActive = scanning || scan.phase === 'done' || scan.phase === 'error';
   const stepId = SCAN_STEPS[scan.stepIndex]?.id;
   const ghostPose: GuidePose =
     stepId === 'left' || stepId === 'right' || stepId === 'up' || stepId === 'down' ? stepId : 'straight';
@@ -398,42 +400,99 @@ export function App() {
     }, 3200);
   }, []);
 
-  // Voice note toggle (Web Speech API when available, graceful fallback otherwise)
+  const finalizeVoiceNote = useCallback(
+    (transcript: string) => {
+      setNoteRecording(false);
+      noteWasListeningRef.current = false;
+      const trimmed = transcript.trim();
+      if (trimmed) {
+        recordCheckIn({ period, note: trimmed, dateKey: todayKey });
+        setLiveNoteTranscript('');
+        setNoteExpanded(true);
+        setNoteError(null);
+      } else if (IS_DEV && !noteSpeech.supported) {
+        // Dev-only convenience when iterating in a browser without Web Speech API
+        recordCheckIn({
+          period,
+          note: 'Skin felt calm and rested today after keeping the ritual simple.',
+          dateKey: todayKey,
+        });
+        setLiveNoteTranscript('');
+        setNoteExpanded(true);
+        setNoteError(null);
+      } else {
+        setLiveNoteTranscript('');
+      }
+    },
+    [recordCheckIn, period, todayKey, noteSpeech.supported],
+  );
+
+  // Sync when the browser auto-ends Web Speech recognition after a pause
+  useEffect(() => {
+    if (noteSpeech.listening) {
+      noteWasListeningRef.current = true;
+      return;
+    }
+    if (noteRecording && noteWasListeningRef.current) {
+      finalizeVoiceNote(liveNoteTranscript);
+    }
+  }, [noteSpeech.listening, noteRecording, liveNoteTranscript, finalizeVoiceNote]);
+
+  // Surface microphone permission / recognition errors clearly
+  useEffect(() => {
+    if (noteSpeech.problem === 'blocked') {
+      setNoteRecording(false);
+      noteWasListeningRef.current = false;
+      setNoteError('Microphone access is blocked. Allow mic permission in your browser to dictate notes.');
+    } else if (noteSpeech.problem === 'failed') {
+      setNoteRecording(false);
+      noteWasListeningRef.current = false;
+      setNoteError("Couldn't hear that — tap the mic to try again.");
+    }
+  }, [noteSpeech.problem]);
+
+  // Voice note toggle (Web Speech API when available)
   const handleToggleVoiceNote = useCallback(() => {
     if (noteRecording) {
       if (noteSpeech.listening) noteSpeech.stop();
-      setNoteRecording(false);
-      const finalText =
-        liveNoteTranscript.trim() ||
-        'Skin felt calm and rested today after keeping the ritual simple.';
-      recordCheckIn({ period, note: finalText, snapshotDataUrl: null });
-      setLiveNoteTranscript('');
-      setNoteExpanded(true);
+      finalizeVoiceNote(liveNoteTranscript);
       return;
     }
 
+    if (!noteSpeech.supported && !IS_DEV) {
+      setNoteError("Voice dictation isn't supported in this browser.");
+      return;
+    }
+
+    setNoteError(null);
     setLiveNoteTranscript('');
+    noteWasListeningRef.current = false;
     setNoteRecording(true);
     if (noteSpeech.supported) {
+      stopVoice();
       noteSpeech.start((heard) => {
         setLiveNoteTranscript(heard);
       });
     }
-  }, [noteRecording, noteSpeech, liveNoteTranscript, recordCheckIn, period, showToast]);
+  }, [noteRecording, noteSpeech, liveNoteTranscript, finalizeVoiceNote, stopVoice]);
+
+  // Effective mirror state: in production, new visitors start in pre-setup until they answer
+  const effectiveMirrorState: MirrorPreviewState =
+    !IS_DEV && !journey.answered && mirrorState !== 'post-onboarding' ? 'pre-setup' : mirrorState;
 
   // Primary central CTA behavior per state
   const allStepsDone = totalCount > 0 && completedCount === totalCount;
   const ctaConfig = useMemo(() => {
-    if (mirrorState === 'pre-setup') {
+    if (effectiveMirrorState === 'pre-setup') {
       return { label: 'Set up your mirror', subtle: false };
     }
-    if (mirrorState === 'night') {
+    if (effectiveMirrorState === 'night') {
       return {
         label: allStepsDone ? 'Night ritual complete' : 'Start night ritual',
         subtle: allStepsDone,
       };
     }
-    if (mirrorState === 'morning') {
+    if (effectiveMirrorState === 'morning') {
       return {
         label: allStepsDone ? 'Morning ritual complete' : 'Start morning ritual',
         subtle: allStepsDone,
@@ -443,10 +502,10 @@ export function App() {
       label: allStepsDone ? 'Ritual complete · Review' : 'Start morning ritual',
       subtle: allStepsDone,
     };
-  }, [mirrorState, allStepsDone]);
+  }, [effectiveMirrorState, allStepsDone]);
 
   const handlePrimaryCta = useCallback(() => {
-    if (mirrorState === 'pre-setup') {
+    if (effectiveMirrorState === 'pre-setup') {
       setJourneyView('picker');
       return;
     }
@@ -454,31 +513,41 @@ export function App() {
     setActiveStepIndex(firstIncomplete === -1 ? 0 : firstIncomplete);
     setPhotoPromptOpen(false);
     setRitualActive(true);
-  }, [mirrorState, steps]);
+  }, [effectiveMirrorState, steps]);
 
   const handleCompleteCurrentStep = useCallback(() => {
     const current = steps[activeStepIndex];
     if (current && !current.done) {
       toggleStep(current.id);
     }
-    if (activeStepIndex >= steps.length - 1) {
-      setPhotoPromptOpen(true);
-    } else {
-      setActiveStepIndex((i) => Math.min(steps.length - 1, i + 1));
+    const nextIncompleteAfter = steps.findIndex((s, idx) => idx > activeStepIndex && !s.done);
+    if (nextIncompleteAfter !== -1) {
+      setActiveStepIndex(nextIncompleteAfter);
+      return;
     }
+    const earlierIncomplete = steps.findIndex((s, idx) => idx < activeStepIndex && !s.done);
+    if (earlierIncomplete !== -1) {
+      setActiveStepIndex(earlierIncomplete);
+      return;
+    }
+    setPhotoPromptOpen(true);
   }, [activeStepIndex, steps, toggleStep]);
 
   const handleSnapRitualPhoto = useCallback(() => {
     const snapshot = captureSnapshot();
+    if (!snapshot) {
+      showToast('Turn on your mirror camera to snap a reflection');
+      return;
+    }
     recordCheckIn({
       period,
-      note: getTodayEntry(period)?.note ?? '',
-      snapshotDataUrl: snapshot ?? 'captured-placeholder',
+      snapshotDataUrl: snapshot,
+      dateKey: todayKey,
     });
     setPhotoPromptOpen(false);
     setRitualActive(false);
     showToast('Reflection captured');
-  }, [captureSnapshot, recordCheckIn, period, getTodayEntry, showToast]);
+  }, [captureSnapshot, recordCheckIn, period, todayKey, showToast]);
 
   const handleSkipRitualPhoto = useCallback(() => {
     setPhotoPromptOpen(false);
@@ -489,24 +558,26 @@ export function App() {
   // Logged dates set for the altimeter dots
   const loggedDates = useMemo(() => {
     const set = new Set<string>();
-    for (let i = 1; i <= 60; i++) {
-      const k = addDays(todayKey, -i);
-      const rec = getDayRecord(k, todayKey, checkIns, import.meta.env.BASE_URL);
-      if (rec.hasEntry) set.add(k);
+    if (IS_DEV) {
+      for (let i = 1; i <= 60; i++) {
+        const k = addDays(todayKey, -i);
+        const rec = getDayRecord(k, todayKey, checkIns, import.meta.env.BASE_URL, true);
+        if (rec.hasEntry) set.add(k);
+      }
     }
     checkIns.forEach((c) => set.add(c.dateKey));
     return set;
   }, [todayKey, checkIns]);
 
   const selectedDayRecord = useMemo(
-    () => getDayRecord(selectedDateKey, todayKey, checkIns, import.meta.env.BASE_URL),
+    () => getDayRecord(selectedDateKey, todayKey, checkIns, import.meta.env.BASE_URL, IS_DEV),
     [selectedDateKey, todayKey, checkIns],
   );
 
   const presetAmbient = STATE_TIME_AND_WEATHER[mirrorState];
   const displayTime = IS_DEV ? presetAmbient.time : liveTime;
   const displayWeather = IS_DEV ? presetAmbient.weather : liveWeather;
-  const todaySavedNote = getTodayEntry(period)?.note ?? '';
+  const todaySavedNote = getTodayEntry(period, todayKey)?.note ?? '';
 
   return (
     <main className={`mirror-shell mirror-shell--minimal ${isViewingPast ? 'is-viewing-past' : ''}`}>
@@ -585,6 +656,7 @@ export function App() {
           onCompleteCurrentStep={handleCompleteCurrentStep}
           onSnapPhoto={handleSnapRitualPhoto}
           onSkipPhoto={handleSkipRitualPhoto}
+          onEnableCamera={enableCamera}
           onClose={() => {
             setRitualActive(false);
             setPhotoPromptOpen(false);
@@ -598,16 +670,25 @@ export function App() {
           ctaLabel={ctaConfig.label}
           ctaSubtle={ctaConfig.subtle}
           onPrimaryAction={handlePrimaryCta}
+          secondaryLabel={
+            status !== 'live' && status !== 'unsupported'
+              ? status === 'requesting'
+                ? 'Opening camera…'
+                : 'Open mirror camera'
+              : null
+          }
+          onSecondaryAction={status !== 'live' && status !== 'unsupported' ? enableCamera : undefined}
           toast={savedNoteToast}
         />
       )}
 
       {/* Bottom-Right Voice Note Dock (mic + expandable `^` note preview) */}
-      {!isViewingPast && !scanActive && journeyView === 'none' && mirrorState !== 'pre-setup' && (
+      {!isViewingPast && !scanActive && journeyView === 'none' && effectiveMirrorState !== 'pre-setup' && (
         <VoiceNoteDock
           recording={noteRecording}
           liveTranscript={liveNoteTranscript}
           savedNote={todaySavedNote}
+          errorMessage={noteError}
           expanded={noteExpanded}
           onToggleExpand={() => setNoteExpanded((open) => !open)}
           onToggleRecord={handleToggleVoiceNote}
@@ -645,6 +726,11 @@ export function App() {
         onStartScan={startScan}
         onOpenPlan={() => setJourneyView('picker')}
         onOpenMemory={() => setMemoryOpen(true)}
+        period={period}
+        onChangePeriod={(next) => {
+          setPeriod(next);
+          setMirrorState(next === 'evening' ? 'night' : 'morning');
+        }}
         onWipeEverything={async () => {
           await wipeEverything(memoryClient);
           // Back to a first visit: fresh state everywhere, simplest by reload
