@@ -1,0 +1,26 @@
+{
+  "name": "@day31/evals",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Evals for the Day 31 mirror: how well it understands people's own words and how safe and sensible its plans are.",
+  "type": "module",
+  "scripts": {
+    "eval": "tsx src/cli.ts",
+    "eval:offline": "tsx src/cli.ts --mode offline",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@cloudflare/workers-types": "^5.20261210.1",
+    "@day31/catalogue": "workspace:*",
+    "@day31/journey": "workspace:*",
+    "@day31/plan": "workspace:*",
+    "@day31/voice": "workspace:*",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.2"
+  }
+}

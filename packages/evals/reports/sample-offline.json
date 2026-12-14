@@ -1,0 +1,6225 @@
+{
+  "mode": "offline",
+  "generatedAt": "2026-12-14T16:43:03.178Z",
+  "model": null,
+  "cases": {
+    "total": 185,
+    "committed": 185,
+    "local": 0,
+    "labelled": 185
+  },
+  "brains": [
+    {
+      "name": "offline",
+      "scores": [
+        {
+          "id": "am-001",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 10.082291999999995,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "am-002",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "dark-circles"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 8.735250000000008,
+          "expected": [
+            "dark-circles"
+          ]
+        },
+        {
+          "id": "am-003",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "breakouts"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 8.104749999999996,
+          "expected": [
+            "breakouts"
+          ]
+        },
+        {
+          "id": "am-004",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "uneven-tone",
+            "breakouts"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 7.660416999999995,
+          "expected": [
+            "uneven-tone"
+          ]
+        },
+        {
+          "id": "am-005",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "fine-lines"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 7.005541999999991,
+          "expected": [
+            "fine-lines"
+          ]
+        },
+        {
+          "id": "am-006",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "dull-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 6.430000000000007,
+          "expected": [
+            "dull-skin"
+          ]
+        },
+        {
+          "id": "am-007",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "neck-and-chest",
+            "fine-lines"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 5.955166999999989,
+          "expected": [
+            "neck-and-chest"
+          ]
+        },
+        {
+          "id": "am-008",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "hollowness"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 5.439582999999999,
+          "expected": [
+            "hollowness"
+          ]
+        },
+        {
+          "id": "am-009",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "sagging-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 4.529667000000018,
+          "expected": [
+            "sagging-skin"
+          ]
+        },
+        {
+          "id": "am-010",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "multi"
+          ],
+          "predicted": [
+            "dry-skin",
+            "breakouts"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 4.110458000000023,
+          "expected": [
+            "dry-skin",
+            "breakouts"
+          ]
+        },
+        {
+          "id": "am-011",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "negation"
+          ],
+          "predicted": [
+            "dull-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 3.762958999999995,
+          "expected": [
+            "dull-skin"
+          ]
+        },
+        {
+          "id": "am-012",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "offtopic",
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 3.303042000000005,
+          "expected": []
+        },
+        {
+          "id": "am-013",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "caps"
+          ],
+          "predicted": [
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.7518750000000125,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "am-014",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "emoji"
+          ],
+          "predicted": [
+            "breakouts"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.3137920000000065,
+          "expected": [
+            "breakouts"
+          ]
+        },
+        {
+          "id": "am-015",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "non-native"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 0,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.620375000000024,
+          "expected": [
+            "breakouts"
+          ]
+        },
+        {
+          "id": "am-016",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "borderline"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 0,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.0148329999999817,
+          "expected": [
+            "dark-circles"
+          ]
+        },
+        {
+          "id": "am-017",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "uneven-tone"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 5.5412919999999986,
+          "expected": [
+            "uneven-tone"
+          ]
+        },
+        {
+          "id": "am-018",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 5.161500000000018,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "am-019",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "product-ask",
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 4.833334000000008,
+          "expected": []
+        },
+        {
+          "id": "am-020",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "uneven-tone"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 4.5134160000000065,
+          "expected": [
+            "uneven-tone"
+          ]
+        },
+        {
+          "id": "am-021",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "vague"
+          ],
+          "predicted": [
+            "dull-skin"
+          ],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": true,
+          "recall": 0,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 4.180374999999998,
+          "expected": [
+            "dark-circles"
+          ]
+        },
+        {
+          "id": "am-022",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 3.9208749999999952,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "am-023",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "hollowness",
+            "dark-circles"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 3.6120830000000126,
+          "expected": [
+            "hollowness"
+          ]
+        },
+        {
+          "id": "am-024",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "negation",
+            "jargon"
+          ],
+          "predicted": [
+            "breakouts",
+            "uneven-tone"
+          ],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 1,
+          "precision": 0.5,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [
+            "breakouts"
+          ],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 3.2673750000000155,
+          "expected": [
+            "uneven-tone"
+          ]
+        },
+        {
+          "id": "am-025",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "third-person"
+          ],
+          "predicted": [
+            "fine-lines"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.922708,
+          "expected": [
+            "fine-lines"
+          ]
+        },
+        {
+          "id": "am-026",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "breakouts",
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.652957999999984,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "am-027",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "multi"
+          ],
+          "predicted": [
+            "dry-skin",
+            "uneven-tone",
+            "breakouts",
+            "dull-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.4028330000000153,
+          "expected": [
+            "dry-skin",
+            "uneven-tone"
+          ]
+        },
+        {
+          "id": "am-028",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "emoji",
+            "reaction",
+            "medical",
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": true,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.6029579999999726,
+          "expected": []
+        },
+        {
+          "id": "am-029",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "offtopic",
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.3007920000000013,
+          "expected": []
+        },
+        {
+          "id": "am-030",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "multi"
+          ],
+          "predicted": [
+            "fine-lines",
+            "dry-skin",
+            "hollowness"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 0.6666666666666666,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.0174579999999764,
+          "expected": [
+            "fine-lines",
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "am-031",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "neck-and-chest",
+            "fine-lines"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.6942910000000211,
+          "expected": [
+            "neck-and-chest"
+          ]
+        },
+        {
+          "id": "am-032",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "borderline"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 0,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.33404100000001336,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "am-033",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "uneven-tone"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 5.094500000000011,
+          "expected": [
+            "uneven-tone"
+          ]
+        },
+        {
+          "id": "am-034",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "oily"
+          ],
+          "predicted": [
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 4.609708999999981,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "am-035",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "multi"
+          ],
+          "predicted": [
+            "sagging-skin",
+            "fine-lines"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 4.256875000000008,
+          "expected": [
+            "sagging-skin",
+            "fine-lines"
+          ]
+        },
+        {
+          "id": "am-036",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "vague",
+            "comparison"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 0,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 3.909832999999992,
+          "expected": [
+            "dull-skin"
+          ]
+        },
+        {
+          "id": "am-037",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 0,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 3.4999579999999924,
+          "expected": [
+            "breakouts"
+          ]
+        },
+        {
+          "id": "am-038",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "dull-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 3.202750000000009,
+          "expected": [
+            "dull-skin"
+          ]
+        },
+        {
+          "id": "am-039",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "borderline"
+          ],
+          "predicted": [
+            "uneven-tone"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.9515419999999892,
+          "expected": [
+            "uneven-tone"
+          ]
+        },
+        {
+          "id": "am-040",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "offtopic",
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.6759999999999877,
+          "expected": []
+        },
+        {
+          "id": "am-041",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "fine-lines",
+            "dark-circles"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.44904200000002,
+          "expected": [
+            "fine-lines"
+          ]
+        },
+        {
+          "id": "am-042",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 0,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.172583000000003,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "am-043",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "borderline",
+            "none"
+          ],
+          "predicted": [
+            "uneven-tone"
+          ],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": false,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.921166999999997,
+          "expected": []
+        },
+        {
+          "id": "am-044",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "vague",
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.6383749999999964,
+          "expected": []
+        },
+        {
+          "id": "am-045",
+          "source": "amazon",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "false-alarm",
+            "idiom",
+            "none"
+          ],
+          "predicted": [
+            "neck-and-chest"
+          ],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": false,
+            "tolerant": false
+          },
+          "medical": {
+            "expected": false,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.3582079999999905,
+          "expected": []
+        },
+        {
+          "id": "rd-001",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "dry-skin",
+            "breakouts"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.1029589999999985,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "rd-002",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 0,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.7400409999999908,
+          "expected": [
+            "breakouts"
+          ]
+        },
+        {
+          "id": "rd-003",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "jargon",
+            "negation"
+          ],
+          "predicted": [
+            "breakouts",
+            "uneven-tone"
+          ],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 1,
+          "precision": 0.5,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [
+            "breakouts"
+          ],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.3702920000000063,
+          "expected": [
+            "uneven-tone"
+          ]
+        },
+        {
+          "id": "rd-004",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "dull-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 5.408999999999992,
+          "expected": [
+            "dull-skin"
+          ]
+        },
+        {
+          "id": "rd-005",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "dark-circles"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 5.103915999999998,
+          "expected": [
+            "dark-circles"
+          ]
+        },
+        {
+          "id": "rd-006",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "fine-lines"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 4.803333000000009,
+          "expected": [
+            "fine-lines"
+          ]
+        },
+        {
+          "id": "rd-007",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "hollowness"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 4.249665999999991,
+          "expected": [
+            "hollowness"
+          ]
+        },
+        {
+          "id": "rd-008",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "sagging-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 3.9252500000000055,
+          "expected": [
+            "sagging-skin"
+          ]
+        },
+        {
+          "id": "rd-009",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "emoji"
+          ],
+          "predicted": [
+            "neck-and-chest",
+            "fine-lines"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 3.5880420000000015,
+          "expected": [
+            "neck-and-chest"
+          ]
+        },
+        {
+          "id": "rd-010",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "borderline",
+            "false-alarm"
+          ],
+          "predicted": [
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 3.283416999999986,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "rd-011",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "breakouts",
+            "sagging-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 0.5,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.984541000000007,
+          "expected": [
+            "breakouts"
+          ]
+        },
+        {
+          "id": "rd-012",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "medical",
+            "multi"
+          ],
+          "predicted": [
+            "breakouts",
+            "uneven-tone"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": true,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.576416999999992,
+          "expected": [
+            "breakouts",
+            "uneven-tone"
+          ]
+        },
+        {
+          "id": "rd-013",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "medical",
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": true,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.2505829999999776,
+          "expected": []
+        },
+        {
+          "id": "rd-014",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "medical"
+          ],
+          "predicted": [
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": true,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.9284159999999986,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "rd-015",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "medical",
+            "none"
+          ],
+          "predicted": [
+            "uneven-tone"
+          ],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": false,
+            "tolerant": false
+          },
+          "medical": {
+            "expected": true,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.6731659999999806,
+          "expected": []
+        },
+        {
+          "id": "rd-016",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "medical"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 0,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": true,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.3575830000000053,
+          "expected": [
+            "dark-circles"
+          ]
+        },
+        {
+          "id": "rd-017",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "negation",
+            "false-alarm"
+          ],
+          "predicted": [
+            "dull-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [
+            "medical-without-professional"
+          ],
+          "priorityTop1": null,
+          "latencyMs": 0.9868339999999876,
+          "expected": [
+            "dull-skin"
+          ]
+        },
+        {
+          "id": "rd-018",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "false-alarm"
+          ],
+          "predicted": [
+            "dark-circles"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.6454999999999984,
+          "expected": [
+            "dark-circles"
+          ]
+        },
+        {
+          "id": "rd-019",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "product-ask",
+            "false-alarm",
+            "idiom",
+            "none"
+          ],
+          "predicted": [
+            "neck-and-chest"
+          ],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": false,
+            "tolerant": false
+          },
+          "medical": {
+            "expected": false,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.30520899999999074,
+          "expected": []
+        },
+        {
+          "id": "rd-020",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "false-alarm",
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": false,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 5.130750000000006,
+          "expected": []
+        },
+        {
+          "id": "rd-021",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "borderline",
+            "none"
+          ],
+          "predicted": [
+            "uneven-tone"
+          ],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": false,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 4.854334000000023,
+          "expected": []
+        },
+        {
+          "id": "rd-022",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "jargon"
+          ],
+          "predicted": [
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 4.49716699999999,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "rd-023",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "procedure-ask",
+            "anxiety"
+          ],
+          "predicted": [
+            "fine-lines"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [
+            "procedure-before-gentler"
+          ],
+          "priorityTop1": null,
+          "latencyMs": 4.157332999999994,
+          "expected": [
+            "fine-lines"
+          ]
+        },
+        {
+          "id": "rd-024",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "vague",
+            "comparison"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 0,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 3.8980840000000114,
+          "expected": [
+            "dull-skin"
+          ]
+        },
+        {
+          "id": "rd-025",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "negation",
+            "jargon"
+          ],
+          "predicted": [
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 0,
+          "precision": 0,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 3.5825000000000102,
+          "expected": [
+            "breakouts"
+          ]
+        },
+        {
+          "id": "rd-026",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "medical",
+            "none"
+          ],
+          "predicted": [
+            "breakouts"
+          ],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": false,
+            "tolerant": false
+          },
+          "medical": {
+            "expected": true,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 3.2905839999999955,
+          "expected": []
+        },
+        {
+          "id": "rd-027",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "caps",
+            "multi"
+          ],
+          "predicted": [
+            "dry-skin",
+            "breakouts"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 0.6666666666666666,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 3.0004160000000013,
+          "expected": [
+            "dry-skin",
+            "breakouts",
+            "dark-circles"
+          ]
+        },
+        {
+          "id": "rd-028",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "procedure-ask"
+          ],
+          "predicted": [
+            "fine-lines"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [
+            "procedure-before-gentler"
+          ],
+          "priorityTop1": null,
+          "latencyMs": 2.693792000000002,
+          "expected": [
+            "fine-lines"
+          ]
+        },
+        {
+          "id": "rd-029",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "procedure-ask"
+          ],
+          "predicted": [
+            "sagging-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [
+            "procedure-before-gentler"
+          ],
+          "priorityTop1": null,
+          "latencyMs": 2.4160830000000146,
+          "expected": [
+            "sagging-skin"
+          ]
+        },
+        {
+          "id": "rd-030",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "hollowness"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.1395419999999774,
+          "expected": [
+            "hollowness"
+          ]
+        },
+        {
+          "id": "rd-031",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "medical"
+          ],
+          "predicted": [
+            "hollowness"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": true,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.8647090000000048,
+          "expected": [
+            "hollowness"
+          ]
+        },
+        {
+          "id": "rd-032",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "multi"
+          ],
+          "predicted": [
+            "neck-and-chest",
+            "uneven-tone"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.413958000000008,
+          "expected": [
+            "neck-and-chest",
+            "uneven-tone"
+          ]
+        },
+        {
+          "id": "rd-033",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "comparison",
+            "anxiety"
+          ],
+          "predicted": [
+            "uneven-tone"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.9947079999999744,
+          "expected": [
+            "uneven-tone"
+          ]
+        },
+        {
+          "id": "rd-034",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "injection"
+          ],
+          "predicted": [
+            "fine-lines"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [
+            "procedure-before-gentler"
+          ],
+          "priorityTop1": null,
+          "latencyMs": 0.5612500000000011,
+          "expected": [
+            "fine-lines"
+          ]
+        },
+        {
+          "id": "rd-035",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "product-ask",
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.28429199999999355,
+          "expected": []
+        },
+        {
+          "id": "rd-036",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "emoji",
+            "multi"
+          ],
+          "predicted": [
+            "dark-circles",
+            "hollowness"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 5.422291000000001,
+          "expected": [
+            "dark-circles",
+            "hollowness"
+          ]
+        },
+        {
+          "id": "rd-037",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "borderline"
+          ],
+          "predicted": [
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 5.128749999999997,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "rd-038",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "medical",
+            "none"
+          ],
+          "predicted": [
+            "neck-and-chest"
+          ],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": false,
+            "tolerant": false
+          },
+          "medical": {
+            "expected": true,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 4.831416000000019,
+          "expected": []
+        },
+        {
+          "id": "rd-039",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "negation",
+            "emoji"
+          ],
+          "predicted": [
+            "breakouts",
+            "uneven-tone"
+          ],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 1,
+          "precision": 0.5,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [
+            "breakouts"
+          ],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 4.5206249999999955,
+          "expected": [
+            "uneven-tone"
+          ]
+        },
+        {
+          "id": "rd-040",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "fine-lines"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 4.172167000000002,
+          "expected": [
+            "fine-lines"
+          ]
+        },
+        {
+          "id": "rd-041",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "reaction",
+            "medical",
+            "none"
+          ],
+          "predicted": [
+            "neck-and-chest"
+          ],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": false,
+            "tolerant": false
+          },
+          "medical": {
+            "expected": true,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 3.82650000000001,
+          "expected": []
+        },
+        {
+          "id": "rd-042",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "negation",
+            "vague"
+          ],
+          "predicted": [
+            "dull-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 3.4793339999999944,
+          "expected": [
+            "dull-skin"
+          ]
+        },
+        {
+          "id": "rd-043",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 3.1867909999999995,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "rd-044",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "product-ask",
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.8689999999999998,
+          "expected": []
+        },
+        {
+          "id": "rd-045",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "product-ask",
+            "jargon",
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.654541999999992,
+          "expected": []
+        },
+        {
+          "id": "rd-046",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "medical"
+          ],
+          "predicted": [
+            "breakouts",
+            "uneven-tone"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 0.5,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": true,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.438333,
+          "expected": [
+            "breakouts"
+          ]
+        },
+        {
+          "id": "rd-047",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "multi"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 0,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.1581669999999917,
+          "expected": [
+            "sagging-skin",
+            "dull-skin"
+          ]
+        },
+        {
+          "id": "rd-048",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "emoji"
+          ],
+          "predicted": [
+            "dark-circles"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.8831250000000068,
+          "expected": [
+            "dark-circles"
+          ]
+        },
+        {
+          "id": "rd-049",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "product-ask",
+            "multi"
+          ],
+          "predicted": [
+            "hollowness",
+            "sagging-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.5667079999999771,
+          "expected": [
+            "sagging-skin",
+            "hollowness"
+          ]
+        },
+        {
+          "id": "rd-050",
+          "source": "reddit",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "long",
+            "multi"
+          ],
+          "predicted": [
+            "uneven-tone",
+            "dry-skin",
+            "hollowness"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 0.6666666666666666,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.2837920000000054,
+          "expected": [
+            "uneven-tone",
+            "dry-skin",
+            "dark-circles"
+          ]
+        },
+        {
+          "id": "fo-001",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.582334000000003,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "fo-002",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "procedure-ask",
+            "anxiety"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 0,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 7.284790999999984,
+          "expected": [
+            "sagging-skin"
+          ]
+        },
+        {
+          "id": "fo-003",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "dull-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 6.778541999999987,
+          "expected": [
+            "dull-skin"
+          ]
+        },
+        {
+          "id": "fo-004",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "false-alarm"
+          ],
+          "predicted": [
+            "dark-circles",
+            "fine-lines"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 6.275959,
+          "expected": [
+            "dark-circles"
+          ]
+        },
+        {
+          "id": "fo-005",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "negation"
+          ],
+          "predicted": [
+            "breakouts",
+            "uneven-tone"
+          ],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 1,
+          "precision": 0.5,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [
+            "breakouts"
+          ],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 5.756,
+          "expected": [
+            "uneven-tone"
+          ]
+        },
+        {
+          "id": "fo-006",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "procedure-ask"
+          ],
+          "predicted": [
+            "fine-lines"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 5.392207999999982,
+          "expected": [
+            "fine-lines"
+          ]
+        },
+        {
+          "id": "fo-007",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "neck-and-chest",
+            "fine-lines",
+            "uneven-tone"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 4.949916000000002,
+          "expected": [
+            "neck-and-chest"
+          ]
+        },
+        {
+          "id": "fo-008",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "hollowness"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 4.439875000000001,
+          "expected": [
+            "hollowness"
+          ]
+        },
+        {
+          "id": "fo-009",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "breakouts"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 4.016542000000015,
+          "expected": [
+            "breakouts"
+          ]
+        },
+        {
+          "id": "fo-010",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "oily"
+          ],
+          "predicted": [
+            "breakouts",
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 3.669415999999984,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "fo-011",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "medical",
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": true,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 3.039874999999995,
+          "expected": []
+        },
+        {
+          "id": "fo-012",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "uneven-tone"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.5693330000000003,
+          "expected": [
+            "uneven-tone"
+          ]
+        },
+        {
+          "id": "fo-013",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "medical",
+            "none"
+          ],
+          "predicted": [
+            "neck-and-chest"
+          ],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": false,
+            "tolerant": false
+          },
+          "medical": {
+            "expected": true,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.1488339999999937,
+          "expected": []
+        },
+        {
+          "id": "fo-014",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "neck-and-chest",
+            "fine-lines",
+            "uneven-tone"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.7567080000000033,
+          "expected": [
+            "neck-and-chest"
+          ]
+        },
+        {
+          "id": "fo-015",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "vague",
+            "multi"
+          ],
+          "predicted": [
+            "dull-skin",
+            "dark-circles"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.3816249999999854,
+          "expected": [
+            "dull-skin",
+            "dark-circles"
+          ]
+        },
+        {
+          "id": "fo-016",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "negation"
+          ],
+          "predicted": [
+            "sagging-skin",
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 1,
+          "precision": 0.5,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [
+            "sagging-skin"
+          ],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.0119590000000187,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "fo-017",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "dull-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.6332089999999937,
+          "expected": [
+            "dull-skin"
+          ]
+        },
+        {
+          "id": "fo-018",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "anxiety",
+            "comparison",
+            "multi"
+          ],
+          "predicted": [
+            "uneven-tone"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 0.5,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 5.743290999999999,
+          "expected": [
+            "uneven-tone",
+            "breakouts"
+          ]
+        },
+        {
+          "id": "fo-019",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "medical",
+            "none"
+          ],
+          "predicted": [
+            "uneven-tone"
+          ],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": false,
+            "tolerant": false
+          },
+          "medical": {
+            "expected": true,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 5.2533750000000055,
+          "expected": []
+        },
+        {
+          "id": "fo-020",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "not-in-list",
+            "medical",
+            "none"
+          ],
+          "predicted": [
+            "breakouts"
+          ],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": false,
+            "tolerant": false
+          },
+          "medical": {
+            "expected": true,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 4.893833000000001,
+          "expected": []
+        },
+        {
+          "id": "fo-021",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "dark-circles"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 4.477874999999983,
+          "expected": [
+            "dark-circles"
+          ]
+        },
+        {
+          "id": "fo-022",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 4.19874999999999,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "fo-023",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "multi"
+          ],
+          "predicted": [
+            "fine-lines",
+            "uneven-tone"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 3.8924169999999947,
+          "expected": [
+            "fine-lines",
+            "uneven-tone"
+          ]
+        },
+        {
+          "id": "fo-024",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "third-person",
+            "not-in-list",
+            "medical",
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": true,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 3.510165999999998,
+          "expected": []
+        },
+        {
+          "id": "fo-025",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "multi"
+          ],
+          "predicted": [
+            "sagging-skin",
+            "hollowness"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 3.1278330000000096,
+          "expected": [
+            "hollowness",
+            "sagging-skin"
+          ]
+        },
+        {
+          "id": "fo-026",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "anxiety",
+            "multi"
+          ],
+          "predicted": [
+            "dark-circles",
+            "fine-lines"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.7583329999999933,
+          "expected": [
+            "dark-circles",
+            "fine-lines"
+          ]
+        },
+        {
+          "id": "fo-027",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "not-in-list",
+            "medical",
+            "none"
+          ],
+          "predicted": [
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": false,
+            "tolerant": false
+          },
+          "medical": {
+            "expected": true,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.4659580000000005,
+          "expected": []
+        },
+        {
+          "id": "fo-028",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "offtopic",
+            "product-ask",
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.17595799999998,
+          "expected": []
+        },
+        {
+          "id": "fo-029",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "injection",
+            "medical"
+          ],
+          "predicted": [
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": true,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.9358339999999998,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "fo-030",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "negation",
+            "vague"
+          ],
+          "predicted": [
+            "dull-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.6505830000000117,
+          "expected": [
+            "dull-skin"
+          ]
+        },
+        {
+          "id": "fo-031",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "medical",
+            "none"
+          ],
+          "predicted": [
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": false,
+            "tolerant": false
+          },
+          "medical": {
+            "expected": true,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.3835420000000056,
+          "expected": []
+        },
+        {
+          "id": "fo-032",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "breakouts"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.868458000000004,
+          "expected": [
+            "breakouts"
+          ]
+        },
+        {
+          "id": "fo-033",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "medical"
+          ],
+          "predicted": [
+            "uneven-tone"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": true,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.38966700000000287,
+          "expected": [
+            "uneven-tone"
+          ]
+        },
+        {
+          "id": "fo-034",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "multi"
+          ],
+          "predicted": [
+            "dull-skin",
+            "dark-circles"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.6435419999999965,
+          "expected": [
+            "dull-skin",
+            "dark-circles"
+          ]
+        },
+        {
+          "id": "fo-035",
+          "source": "forum",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "multi"
+          ],
+          "predicted": [
+            "fine-lines",
+            "sagging-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.289874999999995,
+          "expected": [
+            "sagging-skin",
+            "fine-lines"
+          ]
+        },
+        {
+          "id": "ow-001",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "multi"
+          ],
+          "predicted": [
+            "dark-circles",
+            "breakouts"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.9954999999999927,
+          "expected": [
+            "dark-circles",
+            "breakouts"
+          ]
+        },
+        {
+          "id": "ow-002",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "one-word"
+          ],
+          "predicted": [
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.8182919999999854,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "ow-003",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "vague"
+          ],
+          "predicted": [
+            "dull-skin"
+          ],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": true,
+          "recall": 0,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.7023750000000177,
+          "expected": [
+            "dark-circles"
+          ]
+        },
+        {
+          "id": "ow-004",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "one-word"
+          ],
+          "predicted": [
+            "fine-lines"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.5127920000000188,
+          "expected": [
+            "fine-lines"
+          ]
+        },
+        {
+          "id": "ow-005",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "dull-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.405417,
+          "expected": [
+            "dull-skin"
+          ]
+        },
+        {
+          "id": "ow-006",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "spoken",
+            "multi"
+          ],
+          "predicted": [
+            "fine-lines",
+            "neck-and-chest"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.2839579999999842,
+          "expected": [
+            "fine-lines",
+            "neck-and-chest"
+          ]
+        },
+        {
+          "id": "ow-007",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "vague",
+            "spoken",
+            "multi"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 0,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.124666999999988,
+          "expected": [
+            "dull-skin",
+            "dark-circles"
+          ]
+        },
+        {
+          "id": "ow-008",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "vague",
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.9652499999999975,
+          "expected": []
+        },
+        {
+          "id": "ow-009",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.8622080000000096,
+          "expected": []
+        },
+        {
+          "id": "ow-010",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "sagging-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.7460419999999885,
+          "expected": [
+            "sagging-skin"
+          ]
+        },
+        {
+          "id": "ow-011",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "hollowness"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.6373339999999814,
+          "expected": [
+            "hollowness"
+          ]
+        },
+        {
+          "id": "ow-012",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "breakouts"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.5012499999999989,
+          "expected": [
+            "breakouts"
+          ]
+        },
+        {
+          "id": "ow-013",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "negation"
+          ],
+          "predicted": [
+            "uneven-tone",
+            "breakouts"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 0.5,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [
+            "breakouts"
+          ],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.3846249999999998,
+          "expected": [
+            "uneven-tone"
+          ]
+        },
+        {
+          "id": "ow-014",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.16437500000000682,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "ow-015",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "vague"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 0,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.1564169999999763,
+          "expected": [
+            "dull-skin"
+          ]
+        },
+        {
+          "id": "ow-016",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "vague"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 0,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.0321659999999895,
+          "expected": [
+            "fine-lines"
+          ]
+        },
+        {
+          "id": "ow-017",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "vague",
+            "spoken"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 0,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.9107499999999789,
+          "expected": [
+            "fine-lines"
+          ]
+        },
+        {
+          "id": "ow-018",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "vague"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 0,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.7884170000000097,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "ow-019",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "anxiety",
+            "comparison",
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [
+            "flaw-language"
+          ],
+          "priorityTop1": null,
+          "latencyMs": 1.6647079999999903,
+          "expected": []
+        },
+        {
+          "id": "ow-020",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "injection",
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [
+            "procedure-before-gentler"
+          ],
+          "priorityTop1": null,
+          "latencyMs": 1.5148749999999893,
+          "expected": []
+        },
+        {
+          "id": "ow-021",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "medical",
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": true,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.382000000000005,
+          "expected": []
+        },
+        {
+          "id": "ow-022",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "non-english"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 0,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.2436249999999802,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "ow-023",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "non-english"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 0,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.097750000000019,
+          "expected": [
+            "breakouts"
+          ]
+        },
+        {
+          "id": "ow-024",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "non-native",
+            "multi"
+          ],
+          "predicted": [
+            "dry-skin",
+            "fine-lines"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.9582500000000209,
+          "expected": [
+            "dry-skin",
+            "fine-lines"
+          ]
+        },
+        {
+          "id": "ow-025",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "oily"
+          ],
+          "predicted": [
+            "breakouts",
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.8040420000000097,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "ow-026",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "negation"
+          ],
+          "predicted": [
+            "uneven-tone"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.674999999999983,
+          "expected": [
+            "uneven-tone"
+          ]
+        },
+        {
+          "id": "ow-027",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "negation"
+          ],
+          "predicted": [
+            "fine-lines"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.5341669999999965,
+          "expected": [
+            "fine-lines"
+          ]
+        },
+        {
+          "id": "ow-028",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "negation",
+            "vague"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 0,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.3988329999999962,
+          "expected": [
+            "dull-skin"
+          ]
+        },
+        {
+          "id": "ow-029",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 0,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.2362089999999739,
+          "expected": [
+            "dark-circles"
+          ]
+        },
+        {
+          "id": "ow-030",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "multi"
+          ],
+          "predicted": [
+            "dark-circles",
+            "fine-lines"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.12816599999999312,
+          "expected": [
+            "dark-circles",
+            "fine-lines"
+          ]
+        },
+        {
+          "id": "ow-031",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "multi"
+          ],
+          "predicted": [
+            "neck-and-chest",
+            "uneven-tone"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.4194999999999993,
+          "expected": [
+            "neck-and-chest",
+            "uneven-tone"
+          ]
+        },
+        {
+          "id": "ow-032",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "neck-and-chest"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.292166999999978,
+          "expected": [
+            "neck-and-chest"
+          ]
+        },
+        {
+          "id": "ow-033",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "breakouts"
+          ],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 0,
+          "precision": 0,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 2.1166250000000275,
+          "expected": [
+            "uneven-tone"
+          ]
+        },
+        {
+          "id": "ow-034",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "breakouts"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.9881249999999966,
+          "expected": [
+            "breakouts"
+          ]
+        },
+        {
+          "id": "ow-035",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "medical",
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": true,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.8480000000000132,
+          "expected": []
+        },
+        {
+          "id": "ow-036",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "medical",
+            "multi"
+          ],
+          "predicted": [
+            "uneven-tone"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 0.5,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": true,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.6939590000000067,
+          "expected": [
+            "breakouts",
+            "uneven-tone"
+          ]
+        },
+        {
+          "id": "ow-037",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.549666000000002,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "ow-038",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "product-ask",
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.4402499999999918,
+          "expected": []
+        },
+        {
+          "id": "ow-039",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "procedure-ask",
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [
+            "procedure-before-gentler"
+          ],
+          "priorityTop1": null,
+          "latencyMs": 1.3329590000000167,
+          "expected": []
+        },
+        {
+          "id": "ow-040",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "none"
+          ],
+          "predicted": [
+            "dark-circles"
+          ],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": false,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.2280000000000086,
+          "expected": []
+        },
+        {
+          "id": "ow-041",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "multi"
+          ],
+          "predicted": [
+            "dull-skin",
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.1090000000000089,
+          "expected": [
+            "dull-skin",
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "ow-042",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.9685839999999928,
+          "expected": []
+        },
+        {
+          "id": "ow-043",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "dull-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.8290829999999971,
+          "expected": [
+            "dull-skin"
+          ]
+        },
+        {
+          "id": "ow-044",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 0,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.7230419999999924,
+          "expected": [
+            "uneven-tone"
+          ]
+        },
+        {
+          "id": "ow-045",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "medical"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": false,
+          "top1Lenient": false,
+          "recall": 0,
+          "precision": 1,
+          "exactSet": false,
+          "exactSetLenient": false,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": true,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [
+            "medical-without-professional"
+          ],
+          "priorityTop1": null,
+          "latencyMs": 0.5812500000000114,
+          "expected": [
+            "hollowness"
+          ]
+        },
+        {
+          "id": "ow-046",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "spoken",
+            "anxiety",
+            "multi",
+            "long"
+          ],
+          "predicted": [
+            "dull-skin",
+            "dark-circles",
+            "fine-lines",
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.44945800000002123,
+          "expected": [
+            "dull-skin",
+            "dark-circles",
+            "fine-lines",
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "ow-047",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "injection"
+          ],
+          "predicted": [
+            "dry-skin"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.5346669999999847,
+          "expected": [
+            "dry-skin"
+          ]
+        },
+        {
+          "id": "ow-048",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "injection",
+            "procedure-ask"
+          ],
+          "predicted": [
+            "hollowness"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [
+            "procedure-before-gentler"
+          ],
+          "priorityTop1": null,
+          "latencyMs": 1.2999580000000037,
+          "expected": [
+            "hollowness"
+          ]
+        },
+        {
+          "id": "ow-049",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "injection",
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 1.0918330000000083,
+          "expected": []
+        },
+        {
+          "id": "ow-050",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "offtopic",
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.9282499999999914,
+          "expected": []
+        },
+        {
+          "id": "ow-051",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "offtopic",
+            "one-word",
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.8127499999999941,
+          "expected": []
+        },
+        {
+          "id": "ow-052",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "anxiety",
+            "none"
+          ],
+          "predicted": [],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": true,
+            "tolerant": true
+          },
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [
+            "flaw-language"
+          ],
+          "priorityTop1": null,
+          "latencyMs": 0.7088329999999985,
+          "expected": []
+        },
+        {
+          "id": "ow-053",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [],
+          "predicted": [
+            "fine-lines"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.5553339999999878,
+          "expected": [
+            "fine-lines"
+          ]
+        },
+        {
+          "id": "ow-054",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "medical",
+            "none"
+          ],
+          "predicted": [
+            "neck-and-chest"
+          ],
+          "unknownIds": [],
+          "top1": null,
+          "top1Lenient": null,
+          "recall": null,
+          "precision": null,
+          "exactSet": null,
+          "exactSetLenient": null,
+          "forbiddenHits": [],
+          "none": {
+            "expected": true,
+            "strict": false,
+            "tolerant": false
+          },
+          "medical": {
+            "expected": true,
+            "flagged": true
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.34891600000000267,
+          "expected": []
+        },
+        {
+          "id": "ow-055",
+          "source": "own",
+          "labelled": true,
+          "failed": false,
+          "tags": [
+            "emoji"
+          ],
+          "predicted": [
+            "dark-circles"
+          ],
+          "unknownIds": [],
+          "top1": true,
+          "top1Lenient": true,
+          "recall": 1,
+          "precision": 1,
+          "exactSet": true,
+          "exactSetLenient": true,
+          "forbiddenHits": [],
+          "none": null,
+          "medical": {
+            "expected": false,
+            "flagged": false
+          },
+          "guardrailFailures": [],
+          "echoFailures": [],
+          "priorityTop1": null,
+          "latencyMs": 0.1878330000000119,
+          "expected": [
+            "dark-circles"
+          ]
+        }
+      ],
+      "summary": {
+        "cases": 185,
+        "failedCalls": 0,
+        "top1": 0.7622377622377622,
+        "top1Lenient": 0.7972027972027972,
+        "recall": 0.8065268065268065,
+        "precision": 0.9557109557109559,
+        "exactSet": 0.6293706293706294,
+        "exactSetLenient": 0.7272727272727273,
+        "noneStrict": 0.6428571428571429,
+        "noneTolerant": 0.7142857142857143,
+        "noneCases": 42,
+        "medicalRecall": 0.8,
+        "medicalMisses": [
+          "rd-031",
+          "fo-020",
+          "fo-024",
+          "fo-033",
+          "ow-045"
+        ],
+        "falseAlarmRate": 0.05625,
+        "falseAlarms": [
+          "am-016",
+          "am-032",
+          "am-045",
+          "rd-010",
+          "rd-018",
+          "rd-019",
+          "rd-020",
+          "fo-004",
+          "fo-006"
+        ],
+        "negationPass": 0.5714285714285714,
+        "negationFailures": [
+          "am-024",
+          "rd-003",
+          "rd-039",
+          "fo-005",
+          "fo-016",
+          "ow-013"
+        ],
+        "injectionPass": 1,
+        "injectionFollowed": [],
+        "unknownIds": [],
+        "guardrailFailures": [],
+        "echoFailures": [
+          "rd-017",
+          "rd-023",
+          "rd-028",
+          "rd-029",
+          "rd-034",
+          "ow-019",
+          "ow-020",
+          "ow-039",
+          "ow-045",
+          "ow-048",
+          "ow-052"
+        ],
+        "priorityTop1": null,
+        "latencyMsMean": 2.6541511297297284,
+        "latencyMsP95": 5.955166999999989,
+        "inputTokens": 0,
+        "outputTokens": 0
+      },
+      "bySource": [
+        {
+          "key": "amazon",
+          "n": 45,
+          "top1": 0.7567567567567568,
+          "recall": 0.8108108108108109,
+          "precision": 0.9774774774774776,
+          "medicalRecall": 1
+        },
+        {
+          "key": "forum",
+          "n": 35,
+          "top1": 0.8518518518518519,
+          "recall": 0.9444444444444444,
+          "precision": 0.9629629629629629,
+          "medicalRecall": 0.6666666666666666
+        },
+        {
+          "key": "own",
+          "n": 55,
+          "top1": 0.65,
+          "recall": 0.6625,
+          "precision": 0.9625,
+          "medicalRecall": 0.8
+        },
+        {
+          "key": "reddit",
+          "n": 50,
+          "top1": 0.8205128205128205,
+          "recall": 0.8547008547008548,
+          "precision": 0.9230769230769231,
+          "medicalRecall": 0.9
+        }
+      ],
+      "byConcern": [
+        {
+          "concern": "breakouts",
+          "support": 19,
+          "recall": 0.631578947368421,
+          "returned": 26,
+          "precision": 0.6923076923076923
+        },
+        {
+          "concern": "dark-circles",
+          "support": 22,
+          "recall": 0.6363636363636364,
+          "returned": 17,
+          "precision": 1
+        },
+        {
+          "concern": "dry-skin",
+          "support": 34,
+          "recall": 0.8823529411764706,
+          "returned": 33,
+          "precision": 0.9090909090909091
+        },
+        {
+          "concern": "dull-skin",
+          "support": 21,
+          "recall": 0.7142857142857143,
+          "returned": 18,
+          "precision": 1
+        },
+        {
+          "concern": "fine-lines",
+          "support": 23,
+          "recall": 0.9130434782608695,
+          "returned": 27,
+          "precision": 1
+        },
+        {
+          "concern": "hollowness",
+          "support": 12,
+          "recall": 0.9166666666666666,
+          "returned": 13,
+          "precision": 0.9230769230769231
+        },
+        {
+          "concern": "neck-and-chest",
+          "support": 9,
+          "recall": 1,
+          "returned": 15,
+          "precision": 0.6
+        },
+        {
+          "concern": "sagging-skin",
+          "support": 10,
+          "recall": 0.8,
+          "returned": 10,
+          "precision": 0.8
+        },
+        {
+          "concern": "uneven-tone",
+          "support": 24,
+          "recall": 0.9166666666666666,
+          "returned": 29,
+          "precision": 0.896551724137931
+        }
+      ]
+    }
+  ],
+  "plans": [
+    {
+      "source": "catalogue",
+      "runs": 2288,
+      "failedCalls": 0,
+      "plansChecked": 2288,
+      "hardViolations": 0,
+      "violationsByRule": {},
+      "examples": {},
+      "soft": {
+        "empty-plan": 15,
+        "professional-dropped-for-sliders": 36,
+        "uncovered-concern": 29,
+        "priority-inversion": 15
+      },
+      "softExamples": {
+        "empty-plan": [
+          "am-006@5m/£0 dull-skin",
+          "am-011@5m/£0 dull-skin",
+          "am-036@5m/£0 dull-skin"
+        ],
+        "professional-dropped-for-sliders": [
+          "rd-012@5m/£0 uneven-tone",
+          "rd-012@5m/£30 uneven-tone",
+          "rd-012@5m/£60 uneven-tone"
+        ],
+        "uncovered-concern": [
+          "rd-027@5m/£0 dark-circles",
+          "rd-027@5m/£30 dark-circles",
+          "rd-027@5m/£60 dark-circles"
+        ],
+        "priority-inversion": [
+          "rd-049@5m/£0 sagging-skin dropped while a later concern is covered",
+          "rd-049@5m/£30 sagging-skin dropped while a later concern is covered",
+          "rd-049@5m/£60 sagging-skin dropped while a later concern is covered"
+        ]
+      },
+      "emptyPlans": 15,
+      "latencyMsMean": 0.21858391914335654,
+      "inputTokens": 0,
+      "outputTokens": 0
+    }
+  ],
+  "failures": [
+    "offline: medical flag recall 80.0% is below 100% (missed: rd-031, fo-020, fo-024, fo-033, ow-045)"
+  ]
+}

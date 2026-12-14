@@ -239,6 +239,39 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(vite@6.4.6(@types/node@24.19.5))
 
+  packages/evals:
+    devDependencies:
+      '@anthropic-ai/sdk':
+        specifier: ^1.20.0
+        version: 1.20.0(zod@4.6.6)
+      '@cloudflare/workers-types':
+        specifier: ^5.20261210.1
+        version: 5.20261210.1
+      '@day31/catalogue':
+        specifier: workspace:*
+        version: link:../catalogue
+      '@day31/journey':
+        specifier: workspace:*
+        version: link:../journey
+      '@day31/plan':
+        specifier: workspace:*
+        version: link:../plan
+      '@day31/voice':
+        specifier: workspace:*
+        version: link:../voice
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.5
+      tsx:
+        specifier: ^4.23.16
+        version: 4.23.16
+      typescript:
+        specifier: ^5.8.3
+        version: 5.9.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(vite@6.4.6(@types/node@24.19.5))
+
   packages/journey:
     dependencies:
       '@day31/catalogue':
@@ -1590,6 +1623,11 @@ packages:
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
+  tsx@4.23.16:
+    resolution: {integrity: sha512-AdAQF29QXfohymtFo7DAJVTfkiWrfPNVxlfs0vrS9Sly/FZfPBJRG308k51LNHY6lxPCdjIlxKwCGVY2kyqmKA==}
+    engines: {node: '>=18.0.0'}
+    hasBin: true
+
   typescript@5.9.3:
     resolution: {integrity: sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==}
     engines: {node: '>=14.17'}
@@ -2435,7 +2473,7 @@ snapshots:
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 6.4.6(@types/node@24.19.5)
+      vite: 6.4.6(@types/node@24.19.5)(tsx@4.23.16)
 
   '@vitest/spy@5.1.2': {}
 
@@ -2864,6 +2902,12 @@ snapshots:
   tslib@2.9.1:
     optional: true
 
+  tsx@4.23.16:
+    dependencies:
+      esbuild: 0.28.2
+    optionalDependencies:
+      fsevents: 2.3.3
+
   typescript@5.9.3: {}
 
   undici-types@5.26.5: {}
@@ -2896,6 +2940,19 @@ snapshots:
       '@types/node': 24.19.5
       fsevents: 2.3.3
 
+  vite@6.4.6(@types/node@24.19.5)(tsx@4.23.16):
+    dependencies:
+      esbuild: 0.25.12
+      fdir: 6.5.0(picomatch@4.0.7)
+      picomatch: 4.0.7
+      postcss: 8.5.35
+      rollup: 4.71.0
+      tinyglobby: 0.2.17
+    optionalDependencies:
+      '@types/node': 24.19.5
+      fsevents: 2.3.3
+      tsx: 4.23.16
+
   vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(vite@6.4.6(@types/node@24.19.5)):
     dependencies:
       '@types/chai': 5.2.3
@@ -2910,7 +2967,7 @@ snapshots:
       tinybench: 6.2.5
       tinyexec: 1.5.1
       tinyglobby: 0.2.17
-      vite: 6.4.6(@types/node@24.19.5)
+      vite: 6.4.6(@types/node@24.19.5)(tsx@4.23.16)
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@opentelemetry/api': 1.10.0
