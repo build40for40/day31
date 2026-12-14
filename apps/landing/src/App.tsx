@@ -11,7 +11,7 @@ import { useAuth } from './hooks/useAuth';
 import { useFaceMesh, type UseFaceMeshResult } from './hooks/useFaceMesh';
 import { HINT_COPY, NO_FACE } from './lib/vision/alignment';
 import { ASK_SPOKEN } from './lib/concerns/copy';
-import { CONFIRMED_PREFIX, DONE_LINE, RETRY_LINES, SKIP_HINT_LINE, STEP_LINES } from './lib/scan/voiceLines';
+import { CORRECTIONS, DONE_LINE, PRAISE, RETRY_LINES, SKIP_HINT_LINE, STEP_LINES } from './lib/scan/voiceLines';
 import { useVoiceGuide } from './hooks/useVoiceGuide';
 import { nearestByIta } from './lib/vision/skinTone';
 import { DEFAULT_GUIDE_ID, GUIDES, ROOM_LIGHT_BIAS, type GuidePose } from './lib/guides';
@@ -185,16 +185,17 @@ export function App() {
   }, [say, scan]);
   const spokenStepRef = useRef(-1);
   const lastNudgeRef = useRef(0);
+  // When praise was last said, so the next instruction queues after it
+  // instead of cutting it off, and which step it was for (once per step)
+  const praisedAtRef = useRef(0);
+  const praisedStepRef = useRef(-1);
   useEffect(() => {
     if (scan.phase === 'aligning') {
       if (spokenStepRef.current !== scan.stepIndex) {
         // Step one was already said by the click that started it
         if (scan.stepIndex > 0) {
           const line = STEP_LINES[SCAN_STEPS[scan.stepIndex].id];
-          // "Got it" only straight after a turn that face tracking actually saw
-          const prev = SCAN_STEPS[scan.stepIndex - 1].id;
-          const afterTurn = prev === 'left' || prev === 'right' || prev === 'up' || prev === 'down';
-          say(afterTurn && scan.lastOutcome === 'confirmed' ? `${CONFIRMED_PREFIX} ${line}` : line);
+          say(line, { queue: Date.now() - praisedAtRef.current < 2500 });
         }
         spokenStepRef.current = scan.stepIndex;
       }
@@ -203,7 +204,36 @@ export function App() {
       if (scan.phase === 'error' && scan.errorMessage) say(scan.errorMessage);
       spokenStepRef.current = -1;
     }
-  }, [scan.phase, scan.stepIndex, scan.errorMessage, scan.lastOutcome, say]);
+  }, [scan.phase, scan.stepIndex, scan.errorMessage, say]);
+
+  // Doing it right: say so the moment face tracking sees it, once per step
+  const meshLocked = mesh.metrics.aligned;
+  useEffect(() => {
+    if (scan.phase !== 'aligning' || praisedStepRef.current === scan.stepIndex) return;
+    const turning = stepId === 'left' || stepId === 'right' || stepId === 'up' || stepId === 'down';
+    const hit = turning ? scan.feedback === 'reached' : stepId === 'straight' && meshLocked;
+    if (!hit) return;
+    praisedStepRef.current = scan.stepIndex;
+    praisedAtRef.current = Date.now();
+    // Queued: never cut off the instruction they're still hearing
+    say(turning ? PRAISE.pose : PRAISE.locked, { queue: true });
+  }, [scan.phase, scan.stepIndex, scan.feedback, stepId, meshLocked, say]);
+
+  // Doing it wrong: tell them straight away what to do instead. Wrong way and
+  // lost after a beat, stopped short after a longer one, never more than
+  // every 2.5 seconds. The 5 second retry lines below still back this up.
+  useEffect(() => {
+    if (scan.phase !== 'aligning' || !scan.feedback || scan.feedback === 'reached' || scan.feedback === 'not-yet') return;
+    if (stepId !== 'left' && stepId !== 'right' && stepId !== 'up' && stepId !== 'down') return;
+    const line = CORRECTIONS[stepId][scan.feedback];
+    if (!line) return;
+    const t = window.setTimeout(() => {
+      if (Date.now() - lastNudgeRef.current < 2500) return;
+      lastNudgeRef.current = Date.now();
+      say(line);
+    }, scan.feedback === 'partway' ? 1500 : 600);
+    return () => window.clearTimeout(t);
+  }, [scan.feedback, scan.phase, stepId, say]);
   // Not seen yet: say so, ask again, and after the second miss offer the skip
   useEffect(() => {
     if (scan.phase !== 'aligning' || scan.retries === 0 || !stepId) return;
@@ -219,10 +249,10 @@ export function App() {
     if (scan.phase !== 'aligning' || (stepId !== 'straight' && stepId !== 'still')) return;
     if (hint === 'locked') return;
     const t = window.setTimeout(() => {
-      if (Date.now() - lastNudgeRef.current < 4000) return;
+      if (Date.now() - lastNudgeRef.current < 3000) return;
       lastNudgeRef.current = Date.now();
       say(HINT_COPY[hint]);
-    }, 2200);
+    }, 1500);
     return () => window.clearTimeout(t);
   }, [hint, scan.phase, stepId, say]);
 

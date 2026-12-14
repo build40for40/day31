@@ -200,6 +200,28 @@ export const POSE_THRESHOLD = { turn: 0.09, pitch: 0.03 };
  * Has the person turned as asked, measured against their own straight on
  * baseline? "Left" is their own left, which in a mirror is screen left.
  */
+/** How a turn is going right now, so the voice can coach while you move. */
+export type PoseFeedback = 'reached' | 'partway' | 'not-yet' | 'wrong-way' | 'lost';
+
+/**
+ * Like poseReached, but tells "started the right way" from "went the wrong
+ * way". Partway is 40% of the threshold the right way; wrong way is 60% of
+ * it the other way, so a small wobble on the way round doesn't count.
+ */
+export function poseFeedback(pose: TurnPose, now: AlignmentMetrics, base: AlignmentMetrics): PoseFeedback {
+  if (!now.found) return 'lost';
+  if (poseReached(pose, now, base)) return 'reached';
+  const horizontal = pose === 'left' || pose === 'right';
+  const delta = horizontal ? now.turnX - base.turnX : now.pitch - base.pitch;
+  const threshold = horizontal ? POSE_THRESHOLD.turn : POSE_THRESHOLD.pitch;
+  // Left and up move the measure down; right and down move it up
+  const wanted = pose === 'left' || pose === 'up' ? -1 : 1;
+  const along = delta * wanted;
+  if (along < -threshold * 0.6) return 'wrong-way';
+  if (along > threshold * 0.4) return 'partway';
+  return 'not-yet';
+}
+
 export function poseReached(pose: TurnPose, now: AlignmentMetrics, base: AlignmentMetrics): boolean {
   if (!now.found) return false;
   const dTurn = now.turnX - base.turnX;
