@@ -287,7 +287,8 @@ export function App() {
     completedCount,
     totalCount,
     toggleStep,
-  } = useRoutine(memoryClient);
+    followsPlan,
+  } = useRoutine(memoryClient, { plan: journey.plan, loading: journey.loading });
 
   const {
     daysLogged,
@@ -357,6 +358,7 @@ export function App() {
           completedCount={completedCount}
           totalCount={totalCount}
           onToggleStep={toggleStep}
+          followsPlan={followsPlan}
         />
 
         {/* Center column intentionally left open so nothing overlaps the face */}

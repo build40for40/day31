@@ -102,6 +102,8 @@ export async function handleMemoryRequest(
         model: liveModel(env),
         bytes: photo.bytes,
         mediaType: photo.mediaType,
+        angles: photo.angles,
+        freeText: photo.freeText,
       });
       return json(analysis);
     } catch (e) {

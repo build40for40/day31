@@ -9,6 +9,7 @@ import {
   AnalysisError,
   analyzePhoto,
   findAnalysisViolations,
+  MAX_FREE_TEXT_CHARS,
   MAX_PHOTO_BYTES,
   type AnalyzeClient,
 } from "./analyze";
@@ -428,6 +429,96 @@ describe("POST /day31/api/analyze route", () => {
     expect(body.photoKey).toBeUndefined();
     expect(Date.parse(body.analysedAt)).not.toBeNaN();
     expect(findAnalysisViolations(body)).toEqual([]);
+  });
+
+  it("passes optional free_text and angled photos (angle_left, angle_right, angle_up, angle_down) to Claude", async () => {
+    const token = await signTestWorkosToken(fakeUserId());
+    const claude = mockClaude({
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify({
+            strengths: ["Your skin looks rested across all angles."],
+            concerns: [
+              {
+                id: "dry-skin",
+                label: "Cheeks feel a bit dry",
+                area: "cheeks",
+                confidence: 0.8,
+                observation: "Your cheeks look a bit thirsty from the side views too. A gentle cream could help.",
+                seeAProfessional: false,
+              },
+            ],
+            summary: `Calm check-in overall. ${NOT_MEDICAL_ADVICE_NOTE}`,
+          }),
+        },
+      ],
+    });
+
+    const form = new FormData();
+    form.append("photo", new File([SAMPLE_JPEG], "straight.jpg", { type: "image/jpeg" }));
+    form.append("angle_left", new File([SAMPLE_PNG], "left.png", { type: "image/png" }));
+    form.append("angle_right", new File([SAMPLE_WEBP], "right.webp", { type: "image/webp" }));
+    form.append("free_text", "  My cheeks feel tight after commuting. Concerns: dry-skin  ");
+
+    const res = await worker.fetch(
+      new Request(`https://build40for40.com${API_PREFIX}/analyze`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: form,
+      }),
+      env,
+    );
+
+    expect(res.status).toBe(200);
+    expect(claude.requests).toHaveLength(1);
+
+    const firstMsg = claude.requests[0].messages[0];
+    expect(Array.isArray(firstMsg.content)).toBe(true);
+    const blocks = firstMsg.content as Array<{ type: string; text?: string; source?: { media_type?: string } }>;
+    const imageBlocks = blocks.filter((b) => b.type === "image");
+    expect(imageBlocks).toHaveLength(3);
+    expect(imageBlocks[0].source?.media_type).toBe("image/jpeg");
+    expect(imageBlocks[1].source?.media_type).toBe("image/png");
+    expect(imageBlocks[2].source?.media_type).toBe("image/webp");
+
+    const textCombined = blocks
+      .filter((b) => b.type === "text")
+      .map((b) => b.text ?? "")
+      .join("\n");
+    expect(textCombined).toContain("Additional angled view (left):");
+    expect(textCombined).toContain("Additional angled view (right):");
+    expect(textCombined).toContain("My cheeks feel tight after commuting. Concerns: dry-skin");
+  });
+
+  it("returns 400 when free_text is too long or an angled photo is invalid", async () => {
+    const token = await signTestWorkosToken(fakeUserId());
+
+    const longTextForm = new FormData();
+    longTextForm.append("photo", new File([SAMPLE_JPEG], "straight.jpg", { type: "image/jpeg" }));
+    longTextForm.append("free_text", "a".repeat(MAX_FREE_TEXT_CHARS + 1));
+    const longRes = await worker.fetch(
+      new Request(`https://build40for40.com${API_PREFIX}/analyze`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: longTextForm,
+      }),
+      env,
+    );
+    expect(longRes.status).toBe(400);
+
+    const badAngleForm = new FormData();
+    badAngleForm.append("photo", new File([SAMPLE_JPEG], "straight.jpg", { type: "image/jpeg" }));
+    badAngleForm.append("angle_left", new File([new Uint8Array([1, 2, 3])], "left.txt", { type: "text/plain" }));
+    const badAngleRes = await worker.fetch(
+      new Request(`https://build40for40.com${API_PREFIX}/analyze`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: badAngleForm,
+      }),
+      env,
+    );
+    expect(badAngleRes.status).toBe(400);
   });
 
   it("returns 502 with analysis_failed when Claude returns an upstream error", async () => {
