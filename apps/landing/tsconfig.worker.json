@@ -6,6 +6,8 @@
     "lib": ["ES2024"],
     "module": "ESNext",
     "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
     "types": ["@cloudflare/workers-types"],
     "strict": true,
     "noUnusedLocals": true,

@@ -1,9 +1,9 @@
 import { RITUAL_PERIODS, ToolError, type RitualPeriod } from "./types";
 
 export const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
-const MAX_STEPS_PER_PERIOD = 20;
-const MAX_LABEL_CHARS = 120;
-const MAX_NOTES_CHARS = 300;
+export const MAX_STEPS_PER_PERIOD = 20;
+export const MAX_LABEL_CHARS = 120;
+export const MAX_NOTES_CHARS = 300;
 
 export interface RoutineStepInput {
   id?: string;
@@ -52,6 +52,11 @@ export function assertPeriod(value: unknown): RitualPeriod {
 export function assertDateKey(value: unknown): string {
   if (typeof value !== "string" || !DATE_KEY_RE.test(value)) {
     throw new ToolError("date_key must be YYYY-MM-DD.");
+  }
+  const [y, m, d] = value.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
+    throw new ToolError("date_key must be a valid calendar date (YYYY-MM-DD).");
   }
   return value;
 }

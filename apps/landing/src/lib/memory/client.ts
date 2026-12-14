@@ -34,6 +34,11 @@ export interface RemoteRoutineDay {
   evening: RemoteRoutineStep[];
 }
 
+export interface AcceptPlanResponse {
+  accepted_at: string;
+  routines: RemoteRoutineDay;
+}
+
 export interface JournalEntry {
   id: string;
   date_key: string;
@@ -174,6 +179,27 @@ export class MemoryClient {
     }
   }
 
+  /**
+   * Hands the plan to the server, which stores it and rewrites the morning and evening routines
+   * from its steps (ticks for steps that stay are kept). Null when signed out or on any failure.
+   */
+  async acceptPlan(plan: unknown, dateKey?: string): Promise<AcceptPlanResponse | null> {
+    const headers = await this.authHeaders();
+    if (!headers) return null;
+    try {
+      const qs = dateKey ? `?date=${encodeURIComponent(dateKey)}` : '';
+      const response = await fetch(`${this.baseUrl}/plan/accept${qs}`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(plan),
+      });
+      if (!response.ok) return null;
+      return (await response.json()) as AcceptPlanResponse;
+    } catch {
+      return null;
+    }
+  }
+
   async saveJournal(payload: SaveJournalRequest): Promise<JournalEntry | null> {
     const headers = await this.authHeaders();
     if (!headers) return null;
@@ -257,6 +283,7 @@ export class MemoryClient {
       localStorage.removeItem('day31.mirror.journal.v1');
       localStorage.removeItem('day31.mirror.journal.v2');
       localStorage.removeItem('day31.mirror.routine.v1');
+      localStorage.removeItem('day31.mirror.routine.v2');
     } catch {
       // Ignore storage errors
     }

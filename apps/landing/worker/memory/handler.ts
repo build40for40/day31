@@ -1,9 +1,14 @@
-import { parseJournalInput } from './journal';
+import { AnalysisError, analyzePhoto, parsePhotoFromMultipart } from './analyze';
+import { createClient, liveModel } from './claude';
+import { journalPhotoKey, parseJournalInput } from './journal';
+import { parseAcceptedPlan } from './plan';
 import { assertDateKey, assertPeriod, parseRoutineSteps } from './routines';
 import { ToolError } from './types';
 import { londonDate } from './vault';
 
 const MAX_JSON_BODY_BYTES = 1_500_000; // Allows an optional base64 JPEG snapshot alongside a journal note
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024; // 5 MiB cap for multipart scan uploads
+const ALLOWED_PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
 function json(data: unknown, status = 200): Response {
   return Response.json(data, {
@@ -29,11 +34,6 @@ async function readJsonBody(request: Request): Promise<Record<string, unknown>> 
   return parsed as Record<string, unknown>;
 }
 
-async function sha256Hex(value: string): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
 function decodeDataUrl(dataUrl: string): { bytes: Uint8Array; contentType: string } | null {
   const match = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl.trim());
   if (!match) return null;
@@ -43,15 +43,28 @@ function decodeDataUrl(dataUrl: string): { bytes: Uint8Array; contentType: strin
   return { bytes, contentType: match[1] };
 }
 
+function optionalFormString(formData: FormData, field: string): string | undefined {
+  const value = formData.get(field);
+  if (value === null) return undefined;
+  if (typeof value !== 'string') {
+    throw new ToolError(`${field} must be a text field.`);
+  }
+  return value;
+}
+
 /**
  * Returns true if `route` (relative to `/day31/api`) belongs to the
  * authenticated MirrorMemory surface (routines, journal, chat, sessions, memory).
  */
 export function isMemoryRoute(route: string): boolean {
   return (
+    route === '/analyze' ||
+    route === '/plan' ||
+    route === '/plan/accept' ||
     route === '/routines' ||
     route.startsWith('/routines/') ||
     route === '/journal' ||
+    route === '/journal/photo' ||
     route === '/chat' ||
     route === '/turn' ||
     route === '/sessions/end' ||
@@ -61,7 +74,7 @@ export function isMemoryRoute(route: string): boolean {
 }
 
 /**
- * Handles all authenticated memory/routine/journal/chat/sessions routes for a
+ * Handles all authenticated memory/routine/journal/chat/sessions/analyze routes for a
  * verified WorkOS `userId`. The Durable Object key is always the verified userId.
  */
 export async function handleMemoryRequest(
@@ -70,6 +83,41 @@ export async function handleMemoryRequest(
   route: string,
   userId: string,
 ): Promise<Response> {
+  // Stateless Claude vision analysis (decoupled from MirrorMemory and photo storage)
+  if (route === '/analyze' && request.method === 'POST') {
+    const apiKey = env.ANTHROPIC_API_KEY?.trim();
+    if (!apiKey) {
+      return json(
+        {
+          error: 'ai_not_configured',
+          message: 'Photo analysis is unavailable until ANTHROPIC_API_KEY is configured.',
+        },
+        503,
+      );
+    }
+    try {
+      const photo = await parsePhotoFromMultipart(request);
+      const analysis = await analyzePhoto({
+        client: createClient(apiKey),
+        model: liveModel(env),
+        bytes: photo.bytes,
+        mediaType: photo.mediaType,
+        angles: photo.angles,
+        freeText: photo.freeText,
+      });
+      return json(analysis);
+    } catch (e) {
+      if (e instanceof ToolError) {
+        return json({ error: 'bad_request', message: e.message }, 400);
+      }
+      if (e instanceof AnalysisError) {
+        return json({ error: 'analysis_failed', message: e.message }, 502);
+      }
+      console.error(JSON.stringify({ event: 'mirror_analyze_error', error: String(e) }));
+      return json({ error: 'internal_error' }, 500);
+    }
+  }
+
   if (!env.MIRROR_MEMORY) {
     return json({ error: 'memory_unavailable', message: 'Memory binding is not configured.' }, 503);
   }
@@ -78,6 +126,25 @@ export async function handleMemoryRequest(
   const stub = env.MIRROR_MEMORY.getByName(userId);
 
   try {
+    // Accepted plan -> morning & evening routines
+    if (route === '/plan' && request.method === 'GET') {
+      const record = await stub.getAcceptedPlan();
+      return json(record);
+    }
+
+    if (route === '/plan/accept' && request.method === 'POST') {
+      const body = await readJsonBody(request);
+      const rawPlan =
+        body.plan && typeof body.plan === 'object' && !Array.isArray(body.plan) && !('steps' in body)
+          ? body.plan
+          : body;
+      const plan = parseAcceptedPlan(rawPlan);
+      const dateParam = url.searchParams.get('date');
+      const dateKey = dateParam ? assertDateKey(dateParam) : londonDate(new Date().toISOString());
+      const result = await stub.acceptPlan(plan, dateKey);
+      return json(result);
+    }
+
     // Routines
     if (route === '/routines' && request.method === 'GET') {
       const dateParam = url.searchParams.get('date');
@@ -117,37 +184,133 @@ export async function handleMemoryRequest(
 
     if (route === '/journal' && request.method === 'POST') {
       const body = await readJsonBody(request);
-      const fallbackDate = londonDate(new Date().toISOString());
+      const dateKey = assertDateKey(body.date_key);
+      const period = assertPeriod(body.period);
       const photoDataUrl = typeof body.photo_data_url === 'string' ? body.photo_data_url : null;
       let photoKey: string | null | undefined = typeof body.photo_key === 'string' ? body.photo_key : undefined;
       let hasPhoto = Boolean(body.has_photo || photoDataUrl || photoKey);
+      let decodedPhoto: { bytes: Uint8Array; contentType: string } | null = null;
 
       if (photoDataUrl && env.JOURNAL_PHOTOS) {
-        const decoded = decodeDataUrl(photoDataUrl);
-        if (!decoded) throw new ToolError('photo_data_url must be a base64 jpeg, png, or webp image.');
-        const userHash = (await sha256Hex(userId)).slice(0, 24);
-        const dateKey = body.date_key ? assertDateKey(body.date_key) : fallbackDate;
-        const period = assertPeriod(body.period);
-        photoKey = `${userHash}/${dateKey}/${period}-${Date.now()}.jpg`;
-        await env.JOURNAL_PHOTOS.put(photoKey, decoded.bytes, {
-          httpMetadata: { contentType: decoded.contentType },
-        });
+        decodedPhoto = decodeDataUrl(photoDataUrl);
+        if (!decodedPhoto) throw new ToolError('photo_data_url must be a base64 jpeg, png, or webp image.');
+        photoKey = journalPhotoKey(userId, dateKey, period);
         hasPhoto = true;
       }
 
-      const parsed = parseJournalInput(
-        {
-          date_key: body.date_key,
-          period: body.period,
-          note: body.note,
-          mood: body.mood,
-          has_photo: hasPhoto,
-          photo_key: photoKey,
-        },
-        fallbackDate,
-      );
+      const parsed = parseJournalInput({
+        date_key: dateKey,
+        period,
+        note: body.note,
+        mood: body.mood,
+        makeup_state: body.makeup_state,
+        has_photo: hasPhoto,
+        photo_key: photoKey,
+      });
+
+      if (decodedPhoto && photoKey && env.JOURNAL_PHOTOS) {
+        await env.JOURNAL_PHOTOS.put(photoKey, decodedPhoto.bytes, {
+          httpMetadata: { contentType: decodedPhoto.contentType },
+        });
+      }
+
       const saved = await stub.saveJournalEntry(parsed);
       return json({ entry: saved }, 201);
+    }
+
+    if (route === '/journal/photo' && request.method === 'POST') {
+      if (!env.JOURNAL_PHOTOS) {
+        return json(
+          { error: 'photos_bucket_not_configured', message: 'Photo storage is not configured.' },
+          503,
+        );
+      }
+
+      const contentTypeHeader = request.headers.get('Content-Type') ?? '';
+      if (!contentTypeHeader.toLowerCase().includes('multipart/form-data')) {
+        throw new ToolError('Expected a multipart/form-data request.');
+      }
+
+      let formData: FormData;
+      try {
+        formData = await request.formData();
+      } catch {
+        throw new ToolError('Malformed multipart/form-data body.');
+      }
+
+      const photo = formData.get('photo');
+      if (!photo || typeof photo === 'string') {
+        throw new ToolError('photo file is required.');
+      }
+
+      const photoContentType = photo.type.split(';')[0].trim().toLowerCase();
+      if (!ALLOWED_PHOTO_TYPES.has(photoContentType)) {
+        throw new ToolError('photo must be a JPEG, PNG, or WebP image.');
+      }
+      if (photo.size === 0) {
+        throw new ToolError('photo file cannot be empty.');
+      }
+      if (photo.size > MAX_PHOTO_BYTES) {
+        throw new ToolError(`photo must be at most ${MAX_PHOTO_BYTES} bytes.`);
+      }
+
+      const dateKey = assertDateKey(optionalFormString(formData, 'date_key'));
+      const period = assertPeriod(optionalFormString(formData, 'period'));
+      const makeupState = optionalFormString(formData, 'makeup_state');
+      const note = optionalFormString(formData, 'note') ?? '';
+      const mood = optionalFormString(formData, 'mood');
+      const photoKey = journalPhotoKey(userId, dateKey, period);
+
+      const parsed = parseJournalInput({
+        date_key: dateKey,
+        period,
+        makeup_state: makeupState,
+        note,
+        mood,
+        has_photo: true,
+        photo_key: photoKey,
+      });
+
+      const bytes = await photo.arrayBuffer();
+      if (bytes.byteLength === 0) {
+        throw new ToolError('photo file cannot be empty.');
+      }
+      if (bytes.byteLength > MAX_PHOTO_BYTES) {
+        throw new ToolError(`photo must be at most ${MAX_PHOTO_BYTES} bytes.`);
+      }
+
+      await env.JOURNAL_PHOTOS.put(photoKey, bytes, {
+        httpMetadata: { contentType: photoContentType },
+      });
+
+      const entry = await stub.saveJournalEntry(parsed);
+      return json({ entry, photo_key: photoKey }, 201);
+    }
+
+    if (route === '/journal/photo' && request.method === 'GET') {
+      if (!env.JOURNAL_PHOTOS) {
+        return json(
+          { error: 'photos_bucket_not_configured', message: 'Photo storage is not configured.' },
+          503,
+        );
+      }
+
+      const dateKey = assertDateKey(url.searchParams.get('date_key'));
+      const period = assertPeriod(url.searchParams.get('period'));
+      const photoKey = journalPhotoKey(userId, dateKey, period);
+
+      const object = await env.JOURNAL_PHOTOS.get(photoKey);
+      if (!object) {
+        return json({ error: 'not_found', message: 'Photo not found.' }, 404);
+      }
+
+      const headers = new Headers();
+      headers.set('Content-Type', object.httpMetadata?.contentType || 'image/jpeg');
+      headers.set('Cache-Control', 'private, no-store');
+      if (object.httpEtag) {
+        headers.set('ETag', object.httpEtag);
+      }
+      return new Response(object.body, { status: 200, headers });
     }
 
     // Assistant chat / turn
@@ -216,7 +379,9 @@ export async function handleMemoryRequest(
     if (route === '/memory' && request.method === 'DELETE') {
       const photoKeys = await stub.wipe();
       if (env.JOURNAL_PHOTOS && photoKeys.length) {
-        await env.JOURNAL_PHOTOS.delete(photoKeys);
+        for (let i = 0; i < photoKeys.length; i += 1000) {
+          await env.JOURNAL_PHOTOS.delete(photoKeys.slice(i, i + 1000));
+        }
       }
       console.log(JSON.stringify({ event: 'mirror_memory_wiped', photos_deleted: photoKeys.length }));
       return json({ ok: true, wiped: true });

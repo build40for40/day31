@@ -53,3 +53,7 @@ if (!ok) {
 ## Limits
 
 The checker looks for words and patterns. It cannot judge tone, so a pass means "no rule was broken", not "this is lovely". It is a safety net behind the prompt, not a replacement for it. If it wrongly flags something or misses something, add the word or phrase to the lists in `src/guardrails.ts` and a test for it.
+
+## Tone of voice options (card 588)
+
+`src/voices.ts` holds three voices: **corporate babe** (the default), **excited and flamboyant**, and **big sister**. They change delivery only. `voicePrompt(id)` returns `PERSONALITY_PROMPT` plus that voice's wording, so the rules always apply. The draft example lines are for Jade to edit. The app does not let people pick a voice yet: who chooses, and whether it changes the spoken guide, are open questions on the card.

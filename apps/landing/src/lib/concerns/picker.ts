@@ -12,30 +12,27 @@ import { NOT_MEDICAL_ADVICE_NOTE, SEE_A_PROFESSIONAL_NOTE, checkGuardrails } fro
  */
 
 interface ConcernCopy {
-  /** Kind, first-person-friendly label. Never flaw or shame wording. */
-  label: string;
   /** Mark true only when the concern is clearly medical: the plan then leads with a pointer to a GP. */
   medical?: boolean;
 }
 
 /**
- * Catalogue concern id to friendly wording. Jade owns the catalogue's ids, so
- * unknown ids fall back to a humanised label (see labelFor). Add a line here
- * when her real catalogue brings new ids.
+ * Concerns the picker lists first, in this order, and any flagged as medical.
+ * The wording is NOT here: a concern is shown by its own name from the
+ * catalogue ("Dark circles", "Dry skin"), the same words on every screen.
  */
 export const CONCERN_COPY: Readonly<Record<ConcernId, ConcernCopy>> = {
-  'dry-skin': { label: 'Skin feels thirsty' },
-  dullness: { label: 'Skin looks a little tired' },
-  'dark-circles': { label: 'Eyes could use some rest' },
-  'uneven-tone': { label: 'Tone that wants evening out' },
-  'fine-lines': { label: 'Fine lines I would like to look after' },
-  breakouts: { label: 'Breakouts popping up' },
-  redness: { label: 'Skin feels a bit flushed' },
-  // Jade's real catalogue (PR 22) brought these four.
-  'dull-skin': { label: 'Skin that could look more awake' },
-  hollowness: { label: 'Fullness in my face I am curious about' },
-  'sagging-skin': { label: 'Firmness I would like to look after' },
-  'neck-and-chest': { label: 'Neck and chest I would like to look after' },
+  'dry-skin': {},
+  dullness: {},
+  'dark-circles': {},
+  'uneven-tone': {},
+  'fine-lines': {},
+  breakouts: {},
+  redness: {},
+  'dull-skin': {},
+  hollowness: {},
+  'sagging-skin': {},
+  'neck-and-chest': {},
 };
 
 /** Shown when an id has no mapping and its humanised form would not pass the guardrails. */
@@ -49,13 +46,11 @@ const sentenceCase = (text: string): string => text.charAt(0).toUpperCase() + te
 /** "sun-spots" to "Sun spots". */
 const humanise = (id: ConcernId): string => sentenceCase(id.replace(/-/g, ' ').trim());
 
-/** The friendly label for a concern id, with a sensible fallback for ids we have not mapped. */
+/** A concern's label: its own name from the catalogue, "dark-circles" to "Dark circles". Same words everywhere. */
 export function labelFor(id: ConcernId): string {
-  const mapped = CONCERN_COPY[id];
-  if (mapped) return mapped.label;
   const label = humanise(id);
-  // An unmapped id could say anything. Never show wording that breaks our own rules.
-  // A medical-sounding id is fine as a label: concernFromPick adds the GP pointer to its observation.
+  if (CONCERN_COPY[id]) return label;
+  // An id nobody has looked at yet could say anything. Never show wording that breaks our own rules.
   const broken = checkGuardrails(`${label}. ${NOT_MEDICAL_ADVICE_NOTE}`).violations.filter(
     (v) => v.rule !== 'medical-without-professional',
   );

@@ -27,10 +27,11 @@ import { usePlan } from './hooks/usePlan';
 import { useRoutine } from './hooks/useRoutine';
 import { useSpeechInput } from './hooks/useSpeechInput';
 import { useVoiceGuide } from './hooks/useVoiceGuide';
+import { ASK_SPOKEN } from './lib/concerns/copy';
 import { DEFAULT_GUIDE_ID, GUIDES, ROOM_LIGHT_BIAS, type GuidePose } from './lib/guides';
 import { addDays, getDayRecord, toDateKey } from './lib/mirror/demoHistory';
 import { MemoryClient } from './lib/memory/client';
-import { DONE_LINE, STEP_LINES } from './lib/scan/voiceLines';
+import { CORRECTIONS, DONE_LINE, PRAISE, RETRY_LINES, SKIP_HINT_LINE, STEP_LINES } from './lib/scan/voiceLines';
 import { HINT_COPY, NO_FACE } from './lib/vision/alignment';
 import { nearestByIta } from './lib/vision/skinTone';
 import './styles/minimal-mirror.css';
@@ -108,10 +109,17 @@ export function App() {
   const [savedNoteToast, setSavedNoteToast] = useState<string | null>(null);
   const noteSpeech = useSpeechInput();
 
-  // Accepted scan photo & journey overlays (voice-first concern picker + plan)
+  // Accepted scan photo & journey overlays ('ask' is Jade's ask-first screen before the scan)
   const [scanPhoto, setScanPhoto] = useState<ScanPhoto | null>(null);
-  const [journeyView, setJourneyView] = useState<'none' | 'picker' | 'plan'>('none');
-  const journey = usePlan();
+  const [journeyView, setJourneyView] = useState<'none' | 'ask' | 'picker' | 'plan'>('none');
+  // Signed in people get the model plan once they open the plan. Everyone else, and any failure, keeps the catalogue plan.
+  const journey = usePlan({
+    isAuthenticated: auth.status === 'signed-in',
+    getAccessToken: auth.getAccessToken,
+    refine: journeyView === 'plan',
+  });
+  const answeredRef = useRef(journey.answered);
+  answeredRef.current = journey.answered;
 
   const freeText = useFreeText({
     catalogue: activeCatalogue,
@@ -126,13 +134,17 @@ export function App() {
       concernSpeech.stop();
       return;
     }
+    // Hush the mirror's own voice so the mic doesn't hear it
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     const base = freeTextValue.trim();
     concernSpeech.start((heard) => setFreeText(base ? `${base} ${heard}` : heard));
   }, [concernSpeech, freeTextValue, setFreeText]);
 
   const handleScanComplete = useCallback((photo: ScanPhoto) => {
     setScanPhoto(photo);
-    setJourneyView('picker');
+    // Told us what they'd like to work on before the scan: straight to the
+    // plan. Chose "just look": the picker, until card 4's analysis fills it.
+    setJourneyView(answeredRef.current ? 'plan' : 'picker');
   }, []);
 
   const meshRef = useRef<UseFaceMeshResult | null>(null);
@@ -182,20 +194,60 @@ export function App() {
 
   const voice = useVoiceGuide();
   const { say } = voice;
-  const startScan = useCallback(() => {
+  // Ask first, then scan (Jade's order). Asked once per visit; "just look"
+  // or an answer lets the scan go ahead without asking again.
+  const [askDone, setAskDone] = useState(false);
+  const askedRef = useRef(false);
+  const openAsk = useCallback(() => {
+    askedRef.current = true;
+    setJourneyView('ask');
+    say(ASK_SPOKEN);
+  }, [say]);
+  const runScan = useCallback(() => {
+    // Speak inside the click so iOS Safari allows it
     say(STEP_LINES.straight);
     scan.start();
   }, [say, scan]);
+  const startScan = useCallback(() => {
+    if (!journey.answered && !askDone) {
+      openAsk();
+      return;
+    }
+    runScan();
+  }, [journey.answered, askDone, openAsk, runScan]);
+  const scanFromAsk = useCallback(() => {
+    setAskDone(true);
+    setJourneyView('none');
+    runScan();
+  }, [runScan]);
+  // The moment the mirror opens, it asks
+  useEffect(() => {
+    if (status === 'live' && !askedRef.current && !journey.answered && scan.phase === 'idle') openAsk();
+  }, [status, journey.answered, scan.phase, openAsk]);
+  // Read back what it understood, while the ask screen is up
+  useEffect(() => {
+    // Their own words first, so they know they've been heard, then the match
+    if (journeyView === 'ask' && freeText.result?.spoken) say(freeText.result.spoken);
+  }, [journeyView, freeText.result, say]);
   const retakeScan = useCallback(() => {
     say(STEP_LINES.straight);
     scan.retake();
   }, [say, scan]);
 
   const spokenStepRef = useRef(-1);
+  const lastNudgeRef = useRef(0);
+  // When praise was last said, so the next instruction queues after it
+  // instead of cutting it off, and which step it was for (once per step)
+  const praisedAtRef = useRef(0);
+  const praisedStepRef = useRef(-1);
   useEffect(() => {
     if (scan.phase === 'aligning') {
       if (spokenStepRef.current !== scan.stepIndex) {
-        if (scan.stepIndex > 0) say(STEP_LINES[SCAN_STEPS[scan.stepIndex].id]);
+        // Step one was already said by the click that started it
+        if (scan.stepIndex > 0) {
+          const line = STEP_LINES[SCAN_STEPS[scan.stepIndex].id];
+          say(line, { queue: Date.now() - praisedAtRef.current < 2500 });
+        }
         spokenStepRef.current = scan.stepIndex;
       }
     } else {
@@ -205,16 +257,53 @@ export function App() {
     }
   }, [scan.phase, scan.stepIndex, scan.errorMessage, say]);
 
-  const lastNudgeRef = useRef(0);
+  // Doing it right: say so the moment face tracking sees it, once per step
+  const meshLocked = mesh.metrics.aligned;
+  useEffect(() => {
+    if (scan.phase !== 'aligning' || praisedStepRef.current === scan.stepIndex) return;
+    const turning = stepId === 'left' || stepId === 'right' || stepId === 'up' || stepId === 'down';
+    const hit = turning ? scan.feedback === 'reached' : stepId === 'straight' && meshLocked;
+    if (!hit) return;
+    praisedStepRef.current = scan.stepIndex;
+    praisedAtRef.current = Date.now();
+    // Queued: never cut off the instruction they're still hearing
+    say(turning ? PRAISE.pose : PRAISE.locked, { queue: true });
+  }, [scan.phase, scan.stepIndex, scan.feedback, stepId, meshLocked, say]);
+
+  // Doing it wrong: tell them straight away what to do instead. Wrong way and
+  // lost after a beat, stopped short after a longer one, never more than
+  // every 2.5 seconds. The 5 second retry lines below still back this up.
+  useEffect(() => {
+    if (scan.phase !== 'aligning' || !scan.feedback || scan.feedback === 'reached' || scan.feedback === 'not-yet') return;
+    if (stepId !== 'left' && stepId !== 'right' && stepId !== 'up' && stepId !== 'down') return;
+    const line = CORRECTIONS[stepId][scan.feedback];
+    if (!line) return;
+    const t = window.setTimeout(() => {
+      if (Date.now() - lastNudgeRef.current < 2500) return;
+      lastNudgeRef.current = Date.now();
+      say(line);
+    }, scan.feedback === 'partway' ? 1500 : 600);
+    return () => window.clearTimeout(t);
+  }, [scan.feedback, scan.phase, stepId, say]);
+  // Not seen yet: say so, ask again, and after the second miss offer the skip
+  useEffect(() => {
+    if (scan.phase !== 'aligning' || scan.retries === 0 || !stepId) return;
+    const line = RETRY_LINES[stepId];
+    if (!line) return;
+    lastNudgeRef.current = Date.now();
+    say(scan.retries >= 2 ? `${line} ${SKIP_HINT_LINE}` : line);
+  }, [scan.retries, scan.phase, stepId, say]);
+  // Nudges only on straight ahead and hold still, only if the same one has
+  // stuck for a couple of seconds, and never more than every 4 seconds
   const hint = mesh.metrics.hint;
   useEffect(() => {
     if (scan.phase !== 'aligning' || (stepId !== 'straight' && stepId !== 'still')) return;
     if (hint === 'locked') return;
     const t = window.setTimeout(() => {
-      if (Date.now() - lastNudgeRef.current < 4000) return;
+      if (Date.now() - lastNudgeRef.current < 3000) return;
       lastNudgeRef.current = Date.now();
       say(HINT_COPY[hint]);
-    }, 2200);
+    }, 1500);
     return () => window.clearTimeout(t);
   }, [hint, scan.phase, stepId, say]);
 
@@ -223,7 +312,14 @@ export function App() {
     if (scan.phase === 'aligning') {
       const step = SCAN_STEPS[scan.stepIndex];
       const tracking = mesh.status === 'ready' && (stepId === 'straight' || stepId === 'still');
-      const state = tracking ? (mesh.metrics.aligned ? 'Locked' : mesh.metrics.found ? 'Tracking' : 'Searching') : 'Scanning';
+      const turning = stepId === 'left' || stepId === 'right' || stepId === 'up' || stepId === 'down';
+      const state = tracking
+        ? mesh.metrics.aligned ? 'Locked' : mesh.metrics.found ? 'Tracking' : 'Searching'
+        : turning && mesh.status === 'ready'
+          ? scan.feedback === 'outside'
+            ? 'Back in the circle'
+            : scan.stepProgress > 0 ? 'Holding' : scan.retries > 0 ? 'Not seen yet' : 'Watching'
+          : 'Scanning';
       return `${state} · ${scan.stepIndex + 1}/${total} · ${step.label}`;
     }
     if (scan.phase === 'capturing') return `Capturing · ${Math.min(scan.frameScores.length + 1, FRAME_COUNT)}/${FRAME_COUNT}`;
@@ -238,7 +334,7 @@ export function App() {
     completedCount,
     totalCount,
     toggleStep,
-  } = useRoutine(memoryClient);
+  } = useRoutine(memoryClient, { plan: journey.plan, loading: journey.loading });
 
   const {
     checkIns,
@@ -411,7 +507,7 @@ export function App() {
         meshPoints={mesh.pointCount}
         faceLocked={mesh.metrics.aligned}
         ghost={
-          scanning && guideReady && stepId !== 'hair'
+          scanning && guideReady
             ? { guideId, pose: ghostPose, label: SCAN_STEPS[scan.stepIndex]?.label ?? '' }
             : null
         }
@@ -503,9 +599,6 @@ export function App() {
             scan={{ ...scan, start: startScan, retake: retakeScan }}
             hasScan={scanPhoto !== null}
             meshStatus={mesh.status}
-            voiceSupported={voice.supported}
-            voiceOn={voice.enabled}
-            onToggleVoice={voice.toggle}
             alignment={mesh.metrics}
             guideMatched={pickedGuideId === null && autoGuideId !== null}
             onChangeGuide={changeGuide}
@@ -543,9 +636,9 @@ export function App() {
         memoryClient={memoryClient}
       />
 
-      {/* Voice-first Concern Picker */}
-      {journeyView === 'picker' && (
+      {(journeyView === 'picker' || journeyView === 'ask') && (
         <ConcernPicker
+          ask={journeyView === 'ask' ? { onScan: scanFromAsk, onJustLook: scanFromAsk } : undefined}
           options={journey.options}
           picked={journey.picked}
           nothing={journey.nothing}
@@ -556,13 +649,18 @@ export function App() {
             setJourneyView('plan');
             if (mirrorState === 'pre-setup') setMirrorState('post-onboarding');
           }}
-          onClose={() => setJourneyView('none')}
+          onClose={() => {
+            // Closing the question counts as "not now": don't ask again this visit
+            if (journeyView === 'ask') setAskDone(true);
+            setJourneyView('none');
+          }}
           freeText={{
             text: freeText.text,
             onTextChange: freeText.setText,
             working: freeText.working,
             result: freeText.result,
             onSubmit: () => void freeText.submit(),
+            onAnswerClarify: (answer: string) => void freeText.answerClarify(answer),
             speech: {
               supported: concernSpeech.supported,
               listening: concernSpeech.listening,
@@ -577,6 +675,9 @@ export function App() {
       {journeyView === 'plan' && (
         <PlanPreview
           plan={journey.plan}
+          summary={journey.summary}
+          refining={journey.loading}
+          personalised={journey.source === 'model'}
           placeholder={journey.placeholder}
           controls={
             <FitControls constraints={journey.constraints} onChange={journey.setConstraints} plan={journey.plan} />
