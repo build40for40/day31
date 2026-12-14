@@ -165,7 +165,8 @@ function run(name: string, input: Record<string, unknown>, ctx: ToolContext): st
       return input.completed ? "marked done" : "unmarked";
     }
     case "log_journal_entry": {
-      const entry = parseJournalInput(input, ctx.todayDateKey);
+      const rawDate = typeof input.date_key === "string" && input.date_key.trim() ? input.date_key.trim() : ctx.todayDateKey;
+      const entry = parseJournalInput({ ...input, date_key: rawDate });
       ctx.journalEntries.push(entry);
       return `saved ${entry.period} journal entry for ${entry.date_key}`;
     }

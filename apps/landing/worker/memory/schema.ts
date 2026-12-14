@@ -90,6 +90,16 @@ const migrations: string[] = [
 
   CREATE VIRTUAL TABLE recall_index USING fts5(source UNINDEXED, key UNINDEXED, ref, text, tokenize = 'porter unicode61 remove_diacritics 2');
   `,
+  `
+  ALTER TABLE journal_entries ADD COLUMN makeup_state TEXT CHECK (makeup_state IN ('bare', 'made-up'));
+  `,
+  `
+  CREATE TABLE accepted_plans (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    plan_json TEXT NOT NULL,
+    accepted_at TEXT NOT NULL
+  );
+  `,
 ];
 
 export const SCHEMA_VERSION = migrations.length;

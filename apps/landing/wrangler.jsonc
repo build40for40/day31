@@ -14,8 +14,7 @@
   // Secrets (set with `pnpm --filter landing wrangler secret put <NAME>` and in .dev.vars locally):
   //   ANTHROPIC_API_KEY  (required for /day31/api/chat, ingest, and lint; chat answers 503 until set)
   //   WORKOS_CLIENT_ID   (optional local override; production picks by hostname)
-  // Optional R2 bucket for storing optional journal pictures:
-  // "r2_buckets": [{ "binding": "JOURNAL_PHOTOS", "bucket_name": "day31-journal-photos" }],
+  "r2_buckets": [{ "binding": "JOURNAL_PHOTOS", "bucket_name": "day31" }],
   "durable_objects": {
     "bindings": [{ "name": "MIRROR_MEMORY", "class_name": "MirrorMemory" }]
   },
