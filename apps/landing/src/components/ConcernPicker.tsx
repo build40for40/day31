@@ -12,7 +12,7 @@ import {
   TAG_REMOVE,
 } from '../lib/concerns/copy';
 import { labelFor } from '../lib/concerns/picker';
-import { FreeTextBox, type FreeTextBoxProps } from './FreeTextBox';
+import type { FreeTextBoxProps } from './FreeTextBox';
 import '../styles/concern-picker.css';
 
 interface ConcernPickerProps {
@@ -25,7 +25,7 @@ interface ConcernPickerProps {
   onToggleNothing: () => void;
   onShowPlan: () => void;
   onClose: () => void;
-  /** The "in your own words" box. */
+  /** Unused here: the "in your own words" box now lives in the fixed chat dock in App. */
   freeText?: FreeTextBoxProps;
   /**
    * Ask first mode: shown before the scan. Your own words lead, and the footer
@@ -71,7 +71,7 @@ export function ConcernTags({ picked, nothing, onRemove, onToggleNothing }: { pi
  * "What would you like to work on?" The person says it in their own words,
  * typed or spoken. Lives in a side panel, never over the face.
  */
-export function ConcernPicker({ picked, nothing, answered, onToggle, onToggleNothing, onShowPlan, onClose, freeText, ask }: ConcernPickerProps) {
+export function ConcernPicker({ picked, nothing, answered, onToggle, onToggleNothing, onShowPlan, onClose, ask }: ConcernPickerProps) {
   if (ask) {
     return (
       <section className="picker-panel picker-panel--ask" aria-label={ASK_TITLE}>
@@ -84,8 +84,6 @@ export function ConcernPicker({ picked, nothing, answered, onToggle, onToggleNot
 
         <h2 className="picker-panel__title">{ASK_TITLE}</h2>
         <p className="rail-copy rail-copy--muted">{ASK_SUBTITLE}</p>
-
-        {freeText && <FreeTextBox {...freeText} />}
 
         <ConcernTags picked={picked} nothing={false} onRemove={onToggle} />
 
@@ -113,8 +111,6 @@ export function ConcernPicker({ picked, nothing, answered, onToggle, onToggleNot
 
       <h2 className="picker-panel__title">What would you like to work on?</h2>
       <p className="rail-copy rail-copy--muted">Say it how you would say it to a friend. You can change your mind any time.</p>
-
-      {freeText && <FreeTextBox {...freeText} />}
 
       <ConcernTags picked={picked} nothing={nothing} onRemove={onToggle} onToggleNothing={onToggleNothing} />
 

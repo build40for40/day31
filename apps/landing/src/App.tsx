@@ -5,6 +5,7 @@ import { AfterPicture } from './components/AfterPicture';
 import { AltimeterDial } from './components/AltimeterDial';
 import { AmbientHeader, type WeatherInfo } from './components/AmbientHeader';
 import { BottomDock } from './components/BottomDock';
+import { FreeTextBox } from './components/FreeTextBox';
 import { ConcernPicker } from './components/ConcernPicker';
 import { DevStateBar, type MirrorPreviewState } from './components/DevStateBar';
 import { FitControls } from './components/FitControls';
@@ -745,7 +746,14 @@ export function App() {
               finishCheckIn();
             }
           }}
-          freeText={{
+                  />
+      )}
+
+      {/* The chat box: fixed at the bottom of the screen on every step of the journey, so it never moves */}
+      {(journeyView === 'ask' || journeyView === 'picker' || journeyView === 'plan') && !scanActive && !ritualActive && (
+        <div className="chat-dock">
+          <FreeTextBox
+            {...{
             text: freeText.text,
             onTextChange: freeText.setText,
             working: freeText.working,
@@ -759,7 +767,8 @@ export function App() {
               onToggle: toggleConcernDictation,
             },
           }}
-        />
+          />
+        </div>
       )}
 
       {/* Plan Preview + Fit Controls + After Picture */}
