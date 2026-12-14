@@ -128,17 +128,17 @@ describe('createPlanRefiner: the catalogue plan is the fallback, and stale answe
     expect(signals[1].aborted).toBe(false);
   });
 
-  it('a failure settles with no plan, so the caller keeps the catalogue plan', async () => {
+  it('a failure settles with no plan and failed set, so the caller falls back to the standard plan', async () => {
     const { refiner, states } = setup(async () => null);
     refiner.request('a', input, true);
     await vi.advanceTimersByTimeAsync(0);
-    expect(states.at(-1)).toEqual({ loading: false, key: null, plan: null });
+    expect(states.at(-1)).toEqual({ loading: false, key: null, plan: null, failed: true, failedKey: 'a' });
     const throwing = setup(async () => {
       throw new Error('boom');
     });
     throwing.refiner.request('a', input, true);
     await vi.advanceTimersByTimeAsync(0);
-    expect(throwing.states.at(-1)).toEqual({ loading: false, key: null, plan: null });
+    expect(throwing.states.at(-1)).toEqual({ loading: false, key: null, plan: null, failed: true, failedKey: 'a' });
   });
 
   it('cancel drops a queued request and a late answer', async () => {

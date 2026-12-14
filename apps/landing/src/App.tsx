@@ -122,7 +122,7 @@ export function App() {
   // Accepted scan photo & journey overlays ('ask' is Jade's ask-first screen before the scan)
   const [scanPhoto, setScanPhoto] = useState<ScanPhoto | null>(null);
   const [journeyView, setJourneyView] = useState<'none' | 'ask' | 'picker' | 'plan'>('none');
-  // Signed in people get the model plan once they open the plan. Everyone else, and any failure, keeps the catalogue plan.
+  // Claude writes the plan once they open it. Only a failure shows the standard (catalogue) plan.
   const journey = usePlan({
     isAuthenticated: auth.status === 'signed-in',
     getAccessToken: auth.getAccessToken,
@@ -438,7 +438,7 @@ export function App() {
     completedCount,
     totalCount,
     toggleStep,
-  } = useRoutine(memoryClient, { plan: journey.plan, loading: journey.loading });
+  } = useRoutine(memoryClient, { plan: journey.plan, loading: journey.loading, storable: journey.source === 'model' });
 
   const {
     checkIns,
@@ -940,6 +940,7 @@ export function App() {
           refining={journey.loading}
           personalised={journey.source === 'model'}
           standardReason="unavailable"
+          standardNote={journey.status === 'fallback'}
           placeholder={journey.placeholder}
           controls={
             <FitControls constraints={journey.constraints} onChange={journey.setConstraints} plan={journey.plan} />
