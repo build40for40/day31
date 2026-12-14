@@ -1,5 +1,5 @@
 {
-  "include": ["worker/**/*.ts", "src/lib/auth/workos.ts"],
+  "include": ["worker/**/*.ts", "src/lib/auth/workos.ts", "src/lib/afterPicture/strength.ts", "src/lib/afterPicture/generativePrompt.ts"],
   "exclude": ["worker/**/*.test.ts", "worker/memory/testing.ts"],
   "compilerOptions": {
     "target": "ES2024",
@@ -12,6 +12,8 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true
   }
 }

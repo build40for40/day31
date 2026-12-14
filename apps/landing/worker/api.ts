@@ -9,6 +9,7 @@ import {
   type VerifyWorkosOptions,
   type WorkosSession,
 } from './auth';
+import { AFTER_PICTURE_ROUTE, handleAfterPicture } from './afterPicture';
 import { handleMemoryRequest, isMemoryRoute } from './memory/handler';
 
 export const API_PREFIX = '/day31/api';
@@ -62,6 +63,15 @@ export async function handleApiRequest(
         sessionId: session.sessionId ?? null,
       },
     });
+  }
+
+  // Spike, off unless AFTER_PICTURE_ENABLED is "true" (see docs/after-picture.md)
+  if (route === AFTER_PICTURE_ROUTE) {
+    if (env.AFTER_PICTURE_ENABLED !== 'true') return json({ error: 'Not found' }, 404);
+    const session = await verify(request, { clientId });
+    if (!session) return json({ error: 'Sign in to continue.' }, 401);
+    if (!env.GEMINI_API_KEY?.trim()) return json({ error: 'Not available right now.' }, 503);
+    return handleAfterPicture(request, env);
   }
 
   if (isMemoryRoute(route)) {
