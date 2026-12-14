@@ -18,7 +18,7 @@ Day 31 is a **"mirror on the wall"** beauty and skincare assistant designed arou
 ## 2. System Architecture & Deployment
 
 ```
-apps/landing/                      Single web app + landing page (Vite + React + TypeScript)
+apps/landing/                      Single web app, landing page, and unified `day31` Cloudflare Worker
 ├── index.html                     Entry HTML
 ├── public/
 │   └── mirror-placeholder.jpg     Calm stock mirror backdrop shown pre-permission
@@ -27,24 +27,41 @@ apps/landing/                      Single web app + landing page (Vite + React +
 │   ├── components/
 │   │   ├── MirrorStage.tsx        Full-screen stock image, mirrored <video>, overlay <canvas>
 │   │   ├── LeftRail.tsx           Brand mark, grounding reframe, AM/PM routine checklist
-│   │   └── RightRail.tsx          Camera consent/controls, daily journal cadence & status
+│   │   ├── RightRail.tsx          Camera consent/controls, daily journal cadence, account & memory trigger
+│   │   └── MemoryDrawer.tsx       Transparent view/edit/wipe UI for what Still remembers
 │   ├── hooks/
+│   │   ├── useAuth.ts             WorkOS AuthKit browser session & access token hook
 │   │   ├── useMirrorCamera.ts     getUserMedia lifecycle, mirroring, snapshot capture
-│   │   ├── useRoutine.ts          AM/PM routine state (localStorage)
+│   │   ├── useRoutine.ts          AM/PM routine state (local-first + synced when signed in)
 │   │   └── useJournal.ts          Daily check-in tracking & weekly reveal countdown
-│   ├── lib/vision/
-│   │   └── types.ts               TBC interfaces: FaceTracker, FaceAnalyzer, BackgroundBlurPipeline
+│   ├── lib/
+│   │   ├── auth/                  WorkOS AuthKit client & hostname-based clientId resolution
+│   │   ├── memory/client.ts       Authenticated `/day31/api/*` client with local-first fallback
+│   │   └── vision/types.ts        TBC interfaces: FaceTracker, FaceAnalyzer, BackgroundBlurPipeline
 │   └── styles/mirror.css          Minimalist design tokens, edge scrims, responsive rails
+├── worker/
+│   ├── index.ts                   Unified `day31` Worker entry: static assets + `/day31/api/*` + `MirrorMemory` export
+│   ├── auth.ts                    WorkOS AuthKit JWKS JWT verification (`verifyWorkosRequest`)
+│   ├── env.d.ts                   Unified Worker `Env` bindings (`ASSETS`, `MIRROR_MEMORY`, secrets, optional R2)
+│   └── memory/                    Per-person SQLite Durable Object (`MirrorMemory`): LLM wiki, typed routine/journal tables, Claude turn/ingest/lint loop, HTTP handler
 ├── vite.config.ts                 base: '/day31/', build.outDir: 'dist/day31'
-└── wrangler.jsonc                 Cloudflare Worker static assets (./dist) + build hook
+└── wrangler.jsonc                 Single `day31` Worker: static assets (`./dist`), `MirrorMemory` SQLite DO, migrations
 ```
 
-### Hosting & CI/CD
+### Hosting, Auth, Memory & CI/CD
 
-- **Runtime:** Static single-page web app served by the existing `day31` Cloudflare Worker (`apps/landing/wrangler.jsonc`) mounted at `build40for40.com/day31/*`.
-- **Build pipeline:** `wrangler.jsonc` runs `pnpm run build` (`tsc -b && vite build`), outputting assets to `apps/landing/dist/day31/` so all routes and static assets resolve cleanly under `/day31/`.
-- **CI/CD:** `.github/workflows/ci.yml` runs `wrangler deploy --dry-run` on PRs (posting a preview URL) and deploys automatically on pushes to `main`.
-- **Future backend (when needed):** If opt-in cloud vision analysis or sync is added later, API endpoints can live either as Worker routes inside `apps/landing` or a dedicated Worker under `workers/`.
+- **Single unified Worker (`day31`):** `apps/landing/wrangler.jsonc` deploys one Cloudflare Worker mounted at `build40for40.com/day31/*` that serves:
+  1. **Static assets** (`dist/day31/`) via the `ASSETS` binding, with `run_worker_first: ["/day31/api/*"]`.
+  2. **Public config & health routes:** `GET /day31/api/health`, `GET /day31/api/auth/config`.
+  3. **WorkOS AuthKit-authenticated routes** (verified via `verifyWorkosRequest` against WorkOS JWKS):
+     - `GET /day31/api/me`
+     - Routines: `GET /day31/api/routines`, `PUT /day31/api/routines/:period`, `POST /day31/api/routines/:period/completions`
+     - Daily journal: `GET /day31/api/journal`, `POST /day31/api/journal` (optional R2 `JOURNAL_PHOTOS` bucket)
+     - Assistant chat & sessions: `POST /day31/api/chat` (`/turn`), `POST /day31/api/sessions/end`
+     - Memory transparency & control: `GET /day31/api/memory`, `PUT /day31/api/memory/pages`, `POST /day31/api/memory/revert`, `DELETE /day31/api/memory`
+  4. **Per-person Durable Object (`MirrorMemory`):** SQLite-backed DO keyed strictly by the verified WorkOS `user.id` (`env.MIRROR_MEMORY.getByName(session.userId)`), holding the versioned LLM wiki (`files`, `file_versions`, `links`, FTS5 `recall_index`), typed routine/journal tables, and alarm-driven background ingest/lint passes.
+- **Build pipeline:** `wrangler.jsonc` runs `pnpm run build` (`tsc --noEmit && tsc --noEmit -p tsconfig.worker.json && vite build`), outputting assets to `apps/landing/dist/day31/` so all routes and static assets resolve cleanly under `/day31/`.
+- **CI/CD:** `.github/workflows/ci.yml` runs `pnpm --filter landing test` and `wrangler deploy --dry-run` on PRs (posting a preview URL) and deploys automatically on pushes to `main`.
 
 ---
 

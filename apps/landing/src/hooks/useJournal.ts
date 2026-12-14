@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { defaultMemoryClient, type RitualPeriod } from '../lib/memory/client';
+import { defaultMemoryClient, type MemoryClient, type RitualPeriod } from '../lib/memory/client';
 
 export interface JournalCheckIn {
   id: string;
@@ -43,7 +43,7 @@ export interface RecordCheckInInput {
   snapshotDataUrl?: string | null;
 }
 
-export function useJournal() {
+export function useJournal(memoryClient: MemoryClient = defaultMemoryClient) {
   const [checkIns, setCheckIns] = useState<JournalCheckIn[]>(loadCheckIns);
   const [justCaptured, setJustCaptured] = useState(false);
 
@@ -55,42 +55,66 @@ export function useJournal() {
     }
   }, [checkIns]);
 
-  const recordCheckIn = useCallback(({ period, note = '', snapshotDataUrl = null }: RecordCheckInInput) => {
-    const trimmedNote = note.trim();
-    const hasPhoto = Boolean(snapshotDataUrl);
-    if (!trimmedNote && !hasPhoto) return false;
-
-    const now = new Date();
-    const dateKey = todayKey();
-
-    setCheckIns((prev) => {
-      const withoutSameSlot = prev.filter((item) => !(item.dateKey === dateKey && item.period === period));
-      return [
-        ...withoutSameSlot,
-        {
-          id: `${dateKey}-${period}-${now.getTime()}`,
-          dateKey,
-          period,
-          note: trimmedNote,
-          hasPhoto,
-          capturedAt: now.toISOString(),
-        },
-      ];
+  useEffect(() => {
+    if (!memoryClient.isRemoteConfigured) return;
+    let active = true;
+    memoryClient.getJournal(14).then((remote) => {
+      if (!active || !remote) return;
+      setCheckIns(
+        remote.entries.map((entry) => ({
+          id: entry.id,
+          dateKey: entry.date_key,
+          period: entry.period,
+          note: entry.note,
+          hasPhoto: entry.has_photo,
+          capturedAt: entry.updated_at || entry.created_at,
+        })),
+      );
     });
+    return () => {
+      active = false;
+    };
+  }, [memoryClient]);
 
-    // Fire-and-forget sync to the assistant memory worker when configured
-    void defaultMemoryClient.saveJournal({
-      date_key: dateKey,
-      period,
-      note: trimmedNote,
-      has_photo: hasPhoto,
-      photo_data_url: snapshotDataUrl,
-    });
+  const recordCheckIn = useCallback(
+    ({ period, note = '', snapshotDataUrl = null }: RecordCheckInInput) => {
+      const trimmedNote = note.trim();
+      const hasPhoto = Boolean(snapshotDataUrl);
+      if (!trimmedNote && !hasPhoto) return false;
 
-    setJustCaptured(true);
-    window.setTimeout(() => setJustCaptured(false), 3000);
-    return true;
-  }, []);
+      const now = new Date();
+      const dateKey = todayKey();
+
+      setCheckIns((prev) => {
+        const withoutSameSlot = prev.filter((item) => !(item.dateKey === dateKey && item.period === period));
+        return [
+          ...withoutSameSlot,
+          {
+            id: `${dateKey}-${period}-${now.getTime()}`,
+            dateKey,
+            period,
+            note: trimmedNote,
+            hasPhoto,
+            capturedAt: now.toISOString(),
+          },
+        ];
+      });
+
+      // Fire-and-forget sync to the unified day31 Worker when signed in
+      void memoryClient.saveJournal({
+        date_key: dateKey,
+        period,
+        note: trimmedNote,
+        has_photo: hasPhoto,
+        photo_data_url: snapshotDataUrl,
+      });
+
+      setJustCaptured(true);
+      window.setTimeout(() => setJustCaptured(false), 3000);
+      return true;
+    },
+    [memoryClient],
+  );
 
   const clearJournal = useCallback(() => {
     setCheckIns([]);

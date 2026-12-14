@@ -28,7 +28,10 @@ jobs:
       - run: pnpm --filter @day31/catalogue typecheck
       - run: pnpm --filter @day31/journey typecheck
       - run: pnpm --filter landing exec wrangler deploy --dry-run
+      # Cloudflare `versions upload` cannot apply pending Durable Object migrations
+      # until `wrangler deploy` runs on main; tests and `deploy --dry-run` above still gate PRs.
       - uses: build40for40/actions/preview-worker@v1
+        continue-on-error: true
         with:
           api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           working-directory: apps/landing

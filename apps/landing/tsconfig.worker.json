@@ -1,9 +1,9 @@
 {
   "include": ["worker/**/*.ts", "src/lib/auth/workos.ts"],
-  "exclude": ["worker/**/*.test.ts"],
+  "exclude": ["worker/**/*.test.ts", "worker/memory/testing.ts"],
   "compilerOptions": {
-    "target": "ES2022",
-    "lib": ["ES2022"],
+    "target": "ES2024",
+    "lib": ["ES2024"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "types": ["@cloudflare/workers-types"],

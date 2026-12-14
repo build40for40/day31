@@ -4,14 +4,12 @@ import {
   type VerifyWorkosOptions,
   type WorkosSession,
 } from './auth';
+import { MirrorMemory } from './memory/brain';
+import { handleMemoryRequest, isMemoryRoute } from './memory/handler';
 
-export interface Env {
-  ASSETS?: Fetcher;
-  /** Optional override in .dev.vars because `wrangler dev` sees the production hostname. */
-  WORKOS_CLIENT_ID?: string;
-}
+export { MirrorMemory };
 
-const API_PREFIX = '/day31/api';
+export const API_PREFIX = '/day31/api';
 
 function json(body: unknown, status = 200): Response {
   return Response.json(body, {
@@ -20,22 +18,38 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
+function stripApiPrefix(pathname: string): string {
+  if (pathname === API_PREFIX || pathname === `${API_PREFIX}/`) return '/';
+  if (pathname.startsWith(`${API_PREFIX}/`)) return pathname.slice(API_PREFIX.length);
+  return pathname;
+}
+
 export async function handleApiRequest(
   request: Request,
-  env: Env,
+  env: Partial<Env>,
   verify: (
     req: Request,
     options?: VerifyWorkosOptions,
   ) => Promise<WorkosSession | null> = verifyWorkosRequest,
 ): Promise<Response> {
   const { pathname } = new URL(request.url);
+  const route = stripApiPrefix(pathname);
   const clientId = resolveWorkosClientId(request, env.WORKOS_CLIENT_ID);
 
-  if (request.method === 'GET' && pathname === `${API_PREFIX}/auth/config`) {
+  if (request.method === 'GET' && route === '/health') {
+    return json({
+      ok: true,
+      service: 'day31',
+      ai_configured: Boolean(env.ANTHROPIC_API_KEY?.trim()),
+      photos_bucket_configured: Boolean(env.JOURNAL_PHOTOS),
+    });
+  }
+
+  if (request.method === 'GET' && route === '/auth/config') {
     return json({ clientId });
   }
 
-  if (request.method === 'GET' && pathname === `${API_PREFIX}/me`) {
+  if (request.method === 'GET' && route === '/me') {
     const session = await verify(request, { clientId });
     if (!session) {
       return json({ error: 'Sign in to continue.' }, 401);
@@ -48,11 +62,19 @@ export async function handleApiRequest(
     });
   }
 
+  if (isMemoryRoute(route)) {
+    const session = await verify(request, { clientId });
+    if (!session) {
+      return json({ error: 'Sign in to continue.' }, 401);
+    }
+    return handleMemoryRequest(request, env as Env, route, session.userId);
+  }
+
   return json({ error: 'Not found' }, 404);
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url);
 
     if (pathname === API_PREFIX || pathname.startsWith(`${API_PREFIX}/`)) {
