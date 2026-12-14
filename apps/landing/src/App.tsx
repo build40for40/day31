@@ -1,11 +1,14 @@
 import { LeftRail } from './components/LeftRail';
 import { MirrorStage } from './components/MirrorStage';
 import { RightRail } from './components/RightRail';
+import { useAuth } from './hooks/useAuth';
 import { useJournal } from './hooks/useJournal';
 import { useMirrorCamera } from './hooks/useMirrorCamera';
 import { useRoutine } from './hooks/useRoutine';
 
 export function App() {
+  const auth = useAuth();
+
   const {
     status,
     errorMessage,
@@ -64,6 +67,12 @@ export function App() {
           hasCheckedInToday={hasCheckedInToday}
           daysUntilReveal={daysUntilReveal}
           justCaptured={justCaptured}
+          authStatus={auth.status}
+          authUser={auth.user}
+          authBusy={auth.busy}
+          authError={auth.errorMessage}
+          onSignIn={auth.signIn}
+          onSignOut={auth.signOut}
         />
       </div>
     </main>

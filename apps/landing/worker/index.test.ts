@@ -1,0 +1,84 @@
+// @vitest-environment node
+import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose';
+import { describe, expect, it } from 'vitest';
+
+import { WORKOS_CLIENT_IDS } from '../src/lib/auth/workos';
+import { verifyWorkosRequest, workosIssuer } from './auth';
+import { handleApiRequest } from './index';
+
+const { publicKey, privateKey } = await generateKeyPair('RS256');
+const testClientId = WORKOS_CLIENT_IDS.staging;
+const testIssuer = workosIssuer(testClientId);
+const testKeys = createLocalJWKSet({
+  keys: [{ ...(await exportJWK(publicKey)), kid: 'test', alg: 'RS256' }],
+});
+
+async function makeToken(sub = 'user_mirror_1', sid = 'session_1') {
+  return new SignJWT({ sid })
+    .setProtectedHeader({ alg: 'RS256', kid: 'test' })
+    .setSubject(sub)
+    .setIssuer(testIssuer)
+    .setIssuedAt()
+    .setExpirationTime('5m')
+    .sign(privateKey);
+}
+
+describe('landing worker API', () => {
+  it('returns 401 on GET /day31/api/me when unauthenticated', async () => {
+    const res = await handleApiRequest(
+      new Request('http://localhost:8787/day31/api/me'),
+      {},
+      (req, opts) => verifyWorkosRequest(req, { ...opts, keys: testKeys }),
+    );
+
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ error: 'Sign in to continue.' });
+  });
+
+  it('returns the authenticated user on GET /day31/api/me with a valid token', async () => {
+    const token = await makeToken('user_mirror_1', 'session_abc');
+    const res = await handleApiRequest(
+      new Request('http://localhost:8787/day31/api/me', {
+        headers: { Authorization: `Bearer ${token}` },
+      }),
+      {},
+      (req, opts) => verifyWorkosRequest(req, { ...opts, keys: testKeys }),
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Cache-Control')).toBe('no-store');
+    expect(await res.json()).toEqual({
+      user: {
+        id: 'user_mirror_1',
+        sessionId: 'session_abc',
+      },
+    });
+  });
+
+  it('returns the active WorkOS clientId on GET /day31/api/auth/config', async () => {
+    const prodRes = await handleApiRequest(
+      new Request('https://build40for40.com/day31/api/auth/config'),
+      {},
+    );
+    expect(prodRes.status).toBe(200);
+    expect(await prodRes.json()).toEqual({
+      clientId: WORKOS_CLIENT_IDS.production,
+    });
+
+    const overrideRes = await handleApiRequest(
+      new Request('https://build40for40.com/day31/api/auth/config'),
+      { WORKOS_CLIENT_ID: WORKOS_CLIENT_IDS.staging },
+    );
+    expect(await overrideRes.json()).toEqual({
+      clientId: WORKOS_CLIENT_IDS.staging,
+    });
+  });
+
+  it('returns 404 for unknown API routes', async () => {
+    const res = await handleApiRequest(
+      new Request('http://localhost:8787/day31/api/unknown'),
+      {},
+    );
+    expect(res.status).toBe(404);
+  });
+});

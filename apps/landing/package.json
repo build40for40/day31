@@ -6,22 +6,27 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port 8787",
-    "build": "tsc -b && vite build",
+    "build": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json && vite build",
     "preview": "vite preview --port 8787",
-    "dev:worker": "pnpm wrangler dev",
+    "test": "vitest run",
+    "dev:worker": "pnpm wrangler dev --port 8788",
     "deploy": "pnpm wrangler deploy",
     "wrangler": "env -u CLOUDFLARE_API_KEY -u CLOUDFLARE_EMAIL wrangler --profile 40for40"
   },
   "dependencies": {
+    "@workos-inc/authkit-js": "^0.20.5",
+    "jose": "^6.3.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261210.1",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^4.4.1",
     "typescript": "^5.8.3",
     "vite": "^6.3.5",
+    "vitest": "^5.1.2",
     "wrangler": "^4.158.0"
   }
 }

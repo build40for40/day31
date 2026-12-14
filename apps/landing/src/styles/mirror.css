@@ -327,11 +327,34 @@ body,
   color: #ffd7c2;
 }
 
-.journal-section {
+.journal-section,
+.account-section {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 6px;
+}
+
+.account-identity {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink);
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-signin {
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 2px 0;
+}
+
+.account-signin:hover:not(:disabled) {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
 }
 
 .journal-metric {
@@ -401,6 +424,7 @@ body,
 
   .camera-section,
   .journal-section,
+  .account-section,
   .live-actions {
     align-items: flex-start;
   }
