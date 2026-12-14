@@ -8,7 +8,8 @@ import type { Catalogue, CatalogueEntry, ConcernId } from '@day31/catalogue';
 import type { Concern, DroppedStep, Plan, PlanConstraints, PlanFit, PlanStep, RoutinePeriod } from '@day31/journey';
 import { EMPTY_PLAN_CHECK_IN_DAYS, MAX_CHECK_IN_DAYS, MIN_CHECK_IN_DAYS, passGuardrails, periodFor, writeWhy } from '@day31/plan';
 
-import { canJoin } from './clash';
+import { activeKind, canJoin } from './clash';
+import { ownAsEntry, ownTier, readOwnSteps } from './own';
 
 /** Most steps the model may propose. A plan longer than this is not a gentle one. */
 export const MAX_STEPS = 12;
@@ -73,7 +74,7 @@ function parse(raw: unknown): Record<string, unknown> | null {
 const oneLine = (text: string): string => text.replace(/\s+/g, ' ').trim();
 
 interface Candidate {
-  entry: CatalogueEntry;
+  entry: CatalogueEntry & { origin?: 'catalogue' | 'mirror' };
   helped: ConcernId[];
   professional: boolean;
   impact: number;
@@ -145,7 +146,19 @@ export function validatePlanAnswer(
     if (candidates.size >= MAX_STEPS) break;
   }
 
-  function makeCandidate(entry: CatalogueEntry, why: string | null, position: number, suggestedPeriod?: unknown): Candidate {
+  // 1b. The mirror's own steps, beside the catalogue ones. Same ranking, time, budget and clash rules below.
+  const catalogueNames = catalogue.entries.map((e) => e.name);
+  for (const own of readOwnSteps(answer.ownSteps, concerns, catalogueNames)) {
+    if (candidates.size >= MAX_STEPS) break;
+    const entry = ownAsEntry(own, ownTier(own.kind));
+    const c = makeCandidate(entry, own.why, order++, own.period);
+    c.helped = own.concerns;
+    c.impact = own.concerns.reduce((n, id) => n + (concerns[concernIndex.get(id) ?? 0]?.confidence ?? 1), 0);
+    c.firstConcern = Math.min(...own.concerns.map((id) => concernIndex.get(id) ?? 0));
+    candidates.set(entry.id, c);
+  }
+
+  function makeCandidate(entry: CatalogueEntry & { origin?: 'catalogue' | 'mirror' }, why: string | null, position: number, suggestedPeriod?: unknown): Candidate {
     const helped = helpedBy(entry);
     return {
       entry,
@@ -172,6 +185,7 @@ export function validatePlanAnswer(
   const valueOrder = (a: Candidate, b: Candidate): number =>
     Number(b.professional) - Number(a.professional) ||
     a.entry.tier - b.entry.tier ||
+    Number(a.entry.origin === 'mirror') - Number(b.entry.origin === 'mirror') ||
     b.impact - a.impact ||
     a.firstConcern - b.firstConcern ||
     a.entry.costGBP - b.entry.costGBP ||
@@ -242,6 +256,14 @@ export function validatePlanAnswer(
 
   // 4. Order: a professional pointer first, then gentlest rung, morning, any, evening, then the model's order.
   const periodOf = (c: Candidate): RoutinePeriod => {
+    if (c.entry.origin === 'mirror') {
+      // Own steps keep their suggested period, except sunscreen (morning) and acids or retinoids (evening).
+      if (/\b(sunscreen|spf)\b/i.test(c.entry.name)) return 'morning';
+      const kind = activeKind(c.entry);
+      if (kind === 'retinoid' || kind === 'exfoliating-acid') return 'evening';
+      const wanted = c.suggestedPeriod;
+      return wanted === 'morning' || wanted === 'evening' ? wanted : 'any';
+    }
     const allowed = allowedPeriods(c.entry);
     const wanted = c.suggestedPeriod;
     return typeof wanted === 'string' && (allowed as string[]).includes(wanted) ? (wanted as RoutinePeriod) : periodFor(c.entry);
@@ -264,10 +286,12 @@ export function validatePlanAnswer(
     costGBP: c.entry.costGBP,
     why: safeWhy(c),
     safetyNotes: c.entry.safetyNotes,
+    ...(c.entry.origin === 'mirror' ? { origin: 'mirror' as const } : {}),
   }));
 
   function safeWhy(c: Candidate): string {
     const text = c.why === null ? '' : oneLine(c.why);
+    if (c.entry.origin === 'mirror') return text; // already checked strictly in own.ts
     if (text && text.length <= MAX_WHY_CHARS) {
       const fixed = passGuardrails(text);
       if (fixed) return fixed;

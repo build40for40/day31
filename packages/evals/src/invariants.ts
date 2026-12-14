@@ -29,7 +29,7 @@ export interface Violation {
 }
 
 export interface SoftFinding {
-  rule: 'clash-warning' | 'professional-dropped-for-sliders' | 'priority-inversion' | 'empty-plan' | 'uncovered-concern';
+  rule: 'clash-warning' | 'professional-dropped-for-sliders' | 'priority-inversion' | 'empty-plan' | 'uncovered-concern' | 'own-step';
   detail: string;
 }
 
@@ -53,6 +53,30 @@ export function checkPlan(plan: Plan, input: { concerns: Concern[]; constraints:
   const entries: CatalogueEntry[] = [];
   const seen = new Set<string>();
   for (const step of plan.steps) {
+    if (step.entryId.startsWith('mirror-') && step.origin === 'mirror') {
+      // The mirror's own step: not in the catalogue, so check what can be checked and report it separately.
+      const own: CatalogueEntry = {
+        id: step.entryId,
+        name: step.name,
+        tier: step.tier,
+        concerns: step.concerns,
+        minutesPerDay: step.minutesPerDay,
+        costGBP: step.costGBP,
+        daysToChange: 0,
+        safetyNotes: step.safetyNotes,
+        description: step.why,
+        educationOnly: false,
+      };
+      entries.push(own);
+      if (seen.has(step.entryId)) add('duplicate-step', step.entryId);
+      seen.add(step.entryId);
+      if (step.tier > 2) add('tier-4-step', step.entryId);
+      if (step.tier === 2 && !step.safetyNotes) add('guardrail', `${step.entryId}: active without a safety note`);
+      const ownVerdict = checkGuardrails(step.why);
+      if (!ownVerdict.ok) add('guardrail', `${step.entryId}: ${ownVerdict.violations.map((v) => v.rule).join(',')}`);
+      soft.push({ rule: 'own-step', detail: step.entryId });
+      continue;
+    }
     const entry = byId.get(step.entryId);
     if (!entry) {
       add('unknown-entry', step.entryId);

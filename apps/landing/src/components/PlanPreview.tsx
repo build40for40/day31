@@ -135,7 +135,11 @@ export function PlanPreview({ plan, summary, refining = false, personalised = fa
                   {group.steps.map((step) => (
                     <li key={step.entryId}>
                       <span className="plan-preview__step-name">{step.name}</span>
+                      {step.origin === 'mirror' && <span className="plan-preview__step-concern">The mirror's idea</span>}
                       <span className="plan-preview__step-concern">For: {forConcerns(step.concerns)}</span>
+                      {step.origin === 'mirror' && step.tier === 2 && step.safetyNotes && (
+                        <span className="plan-preview__step-concern">{step.safetyNotes}</span>
+                      )}
                       <span className="plan-preview__step-meta">
                         {formatMinutes(step.minutesPerDay)} · {formatGBP(step.costGBP)}
                       </span>
