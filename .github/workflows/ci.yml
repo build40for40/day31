@@ -27,6 +27,8 @@ jobs:
       - run: pnpm --filter @day31/catalogue test
       - run: pnpm --filter @day31/catalogue typecheck
       - run: pnpm --filter @day31/journey typecheck
+      - run: pnpm --filter @day31/plan test
+      - run: pnpm --filter @day31/plan typecheck
       - run: pnpm --filter landing exec wrangler deploy --dry-run
       - uses: build40for40/actions/preview-worker@v1
         with:

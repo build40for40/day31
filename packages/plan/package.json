@@ -1,0 +1,26 @@
+{
+  "name": "@day31/plan",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "The Day 31 plan builder: turns concerns, time and budget into a gentle plan and a shopping list, using the ladder catalogue.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@day31/catalogue": "workspace:*",
+    "@day31/journey": "workspace:*",
+    "@day31/voice": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.2"
+  }
+}
