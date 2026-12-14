@@ -147,6 +147,8 @@ export async function apiFetch(path: string, userId: string, init: RequestInit =
     const token = await signTestWorkosToken(userId);
     headers.set('Authorization', `Bearer ${token}`);
   }
-  if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+  if (init.body && !(init.body instanceof FormData) && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
   return exports.default.fetch(`https://build40for40.com${API_PREFIX}${path}`, { ...init, headers });
 }

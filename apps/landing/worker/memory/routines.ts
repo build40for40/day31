@@ -53,6 +53,11 @@ export function assertDateKey(value: unknown): string {
   if (typeof value !== "string" || !DATE_KEY_RE.test(value)) {
     throw new ToolError("date_key must be YYYY-MM-DD.");
   }
+  const [y, m, d] = value.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
+    throw new ToolError("date_key must be a valid calendar date (YYYY-MM-DD).");
+  }
   return value;
 }
 

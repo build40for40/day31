@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { listRecentJournal, upsertJournalEntry } from "./journal";
+import {
+  journalPhotoKey,
+  listRecentJournal,
+  parseJournalInput,
+  renderJournalSummary,
+  upsertJournalEntry,
+} from "./journal";
 import { getRoutineDay, replaceRoutine, setRoutineCompletion } from "./routines";
 import { withSql } from "./testing";
+import { ToolError } from "./types";
 
 describe("Typed SQLite tables: morning/evening routines and journal", () => {
   it("seeds default morning and evening routines, updates steps, and tracks daily completions", async () => {
@@ -93,6 +100,55 @@ describe("Typed SQLite tables: morning/evening routines and journal", () => {
       expect(weekSummary.days_logged).toBe(7);
       expect(weekSummary.days_until_reveal).toBe(0);
       expect(weekSummary.weekly_reveal_ready).toBe(true);
+    });
+  });
+
+  it("persists makeup_state tags, renders them in summaries, and validates journal inputs strictly", async () => {
+    expect(journalPhotoKey("user_abc", "2026-12-14", "morning")).toBe("users/user_abc/photos/14-12-2026-morning.jpg");
+    expect(journalPhotoKey("user_abc", "2026-01-05", "evening")).toBe("users/user_abc/photos/05-01-2026-evening.jpg");
+
+    expect(() => parseJournalInput({ period: "morning", note: "Missing date" })).toThrow(ToolError);
+    expect(() => parseJournalInput({ date_key: "2026-02-31", period: "morning", note: "Bad calendar date" })).toThrow(ToolError);
+    expect(() => parseJournalInput({ date_key: "2026-12-14", period: "afternoon", note: "Bad period" })).toThrow(ToolError);
+    expect(() =>
+      parseJournalInput({ date_key: "2026-12-14", period: "morning", note: "Bad makeup", makeup_state: "natural" }),
+    ).toThrow(ToolError);
+
+    const parsed = parseJournalInput({
+      date_key: "2026-12-14",
+      period: "morning",
+      note: "Fresh morning scan",
+      makeup_state: "bare",
+      has_photo: true,
+      photo_key: "users/user_abc/photos/14-12-2026-morning.jpg",
+    });
+    expect(parsed.makeup_state).toBe("bare");
+
+    await withSql((sql) => {
+      const bare = upsertJournalEntry(sql, parsed, "2026-12-14T08:00:00.000Z");
+      expect(bare.makeup_state).toBe("bare");
+
+      const madeUp = upsertJournalEntry(
+        sql,
+        {
+          date_key: "2026-12-14",
+          period: "evening",
+          note: "Dinner look",
+          makeup_state: "made-up",
+          has_photo: true,
+          photo_key: "users/user_abc/photos/14-12-2026-evening.jpg",
+        },
+        "2026-12-14T20:00:00.000Z",
+      );
+      expect(madeUp.makeup_state).toBe("made-up");
+
+      const summary = listRecentJournal(sql, 14);
+      expect(summary.entries.find((e) => e.period === "morning")?.makeup_state).toBe("bare");
+      expect(summary.entries.find((e) => e.period === "evening")?.makeup_state).toBe("made-up");
+
+      const rendered = renderJournalSummary(summary);
+      expect(rendered).toContain("bare");
+      expect(rendered).toContain("made-up");
     });
   });
 });

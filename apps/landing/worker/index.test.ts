@@ -92,6 +92,8 @@ describe('landing worker API', () => {
       ['GET', '/day31/api/memory'],
       ['GET', '/day31/api/routines'],
       ['GET', '/day31/api/journal'],
+      ['GET', '/day31/api/journal/photo?date_key=2026-12-14&period=morning'],
+      ['POST', '/day31/api/journal/photo'],
       ['POST', '/day31/api/chat'],
       ['POST', '/day31/api/sessions/end'],
     ] as const) {
