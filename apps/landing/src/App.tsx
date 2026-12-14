@@ -306,6 +306,27 @@ export function App() {
 
   return (
     <main className="mirror-shell">
+      {/* Audio on or off, always in reach, remembered on this device */}
+      {voice.supported && (
+        <button
+          type="button"
+          className={`audio-toggle ${voice.enabled ? 'is-on' : ''}`}
+          onClick={voice.toggle}
+          aria-pressed={voice.enabled}
+          aria-label={voice.enabled ? 'Turn the mirror voice off' : 'Turn the mirror voice on'}
+          title={voice.enabled ? 'Voice on' : 'Voice off'}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9h4l5-4v14l-5-4H4z" />
+            {voice.enabled ? (
+              <path className="audio-toggle__waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" />
+            ) : (
+              <path className="audio-toggle__waves" d="M16 9l5 6M21 9l-5 6" />
+            )}
+          </svg>
+          <span>{voice.enabled ? 'Voice on' : 'Voice off'}</span>
+        </button>
+      )}
       <MirrorStage
         status={status}
         videoRef={videoRef}
@@ -368,9 +389,6 @@ export function App() {
               scan={{ ...scan, start: startScan, retake: retakeScan }}
               hasScan={scanPhoto !== null}
               meshStatus={mesh.status}
-              voiceSupported={voice.supported}
-              voiceOn={voice.enabled}
-              onToggleVoice={voice.toggle}
               alignment={mesh.metrics}
               guideMatched={pickedGuideId === null && autoGuideId !== null}
               onChangeGuide={changeGuide}

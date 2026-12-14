@@ -13,9 +13,6 @@ interface ScanPanelProps {
   onChangeGuide: () => void;
   /** Measured skin tone (ITA), shown in the open. Null before a reading. */
   skinIta: number | null;
-  voiceSupported: boolean;
-  voiceOn: boolean;
-  onToggleVoice: () => void;
 }
 
 /** Guided scan prompts and controls. Lives on the right rail, never over the face. */
@@ -27,20 +24,7 @@ export function ScanPanel({
   guideMatched,
   onChangeGuide,
   skinIta,
-  voiceSupported,
-  voiceOn,
-  onToggleVoice,
 }: ScanPanelProps) {
-  const voiceToggle = voiceSupported && (
-    <button
-      type="button"
-      className="mirror-action mirror-action--ghost guide-switch"
-      onClick={onToggleVoice}
-      aria-pressed={voiceOn}
-    >
-      {voiceOn ? '◉ Voice guide on' : '○ Voice guide off'}
-    </button>
-  );
   const { phase, stepIndex, frameScores, bestFrame, errorMessage, start, retake, accept, cancel } = scan;
   const scanning = phase === 'aligning' || phase === 'capturing';
 
@@ -167,7 +151,6 @@ export function ScanPanel({
         <button type="button" className="mirror-action mirror-action--ghost guide-switch" onClick={onChangeGuide}>
           {guideMatched ? 'Guide matched to your skin tone · Swap' : 'Swap guide'}
         </button>
-        {voiceToggle}
         {meshReadout}
         {telemetry}
         <button type="button" className="mirror-action mirror-action--ghost" onClick={cancel}>
@@ -190,7 +173,6 @@ export function ScanPanel({
       <button type="button" className="mirror-action mirror-action--primary" onClick={start}>
         {phase === 'error' ? 'Try the scan again' : hasScan ? 'Scan again' : 'Start a guided scan'}
       </button>
-      {voiceToggle}
     </div>
   );
 }
