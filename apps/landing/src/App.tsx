@@ -1,6 +1,8 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { ConcernPicker } from './components/ConcernPicker';
 import { LeftRail } from './components/LeftRail';
 import { MirrorStage } from './components/MirrorStage';
+import { PlanPreview } from './components/PlanPreview';
 import { RightRail } from './components/RightRail';
 import { ScanPanel } from './components/ScanPanel';
 import { useAuth } from './hooks/useAuth';
@@ -8,6 +10,7 @@ import { useFaceMesh, type UseFaceMeshResult } from './hooks/useFaceMesh';
 import { FRAME_COUNT, useGuidedScan, type ScanPhoto } from './hooks/useGuidedScan';
 import { useJournal } from './hooks/useJournal';
 import { useMirrorCamera } from './hooks/useMirrorCamera';
+import { usePlan } from './hooks/usePlan';
 import { useRoutine } from './hooks/useRoutine';
 import { MemoryClient } from './lib/memory/client';
 
@@ -36,10 +39,18 @@ export function App() {
   // The accepted scan photo. Card 8's results screen reads this.
   const [scanPhoto, setScanPhoto] = useState<ScanPhoto | null>(null);
 
+  // Which journey panel is open on the right. Card 8's results screen takes
+  // over the 'plan' view.
+  const [journeyView, setJourneyView] = useState<'none' | 'picker' | 'plan'>('none');
+  const journey = usePlan();
+
   // Seam for the rest of the journey: card 4 sends photo.blob to Ben's
-  // /analyze route here, then card 8 shows the results.
+  // /analyze route here and feeds its Concern[] into usePlan, then card 8
+  // shows the results. Until that exists, the scan hands off to the concern
+  // picker (the person taps what they want to work on themselves).
   const handleScanComplete = useCallback((photo: ScanPhoto) => {
     setScanPhoto(photo);
+    setJourneyView('picker');
   }, []);
 
   // The scan reads the mesh and the mesh runs during the scan, so the scan
@@ -142,10 +153,34 @@ export function App() {
           authError={auth.errorMessage}
           onSignIn={auth.signIn}
           onSignOut={auth.signOut}
+          onPickConcerns={() => setJourneyView('picker')}
           scanActive={scan.phase === 'aligning' || scan.phase === 'capturing' || scan.phase === 'done'}
           scanSlot={<ScanPanel scan={scan} hasScan={scanPhoto !== null} meshStatus={mesh.status} alignment={mesh.metrics} />}
         />
       </div>
+
+      {journeyView === 'picker' && (
+        <ConcernPicker
+          options={journey.options}
+          picked={journey.picked}
+          nothing={journey.nothing}
+          answered={journey.answered}
+          onToggle={journey.togglePick}
+          onToggleNothing={journey.toggleNothing}
+          onShowPlan={() => setJourneyView('plan')}
+          onClose={() => setJourneyView('none')}
+        />
+      )}
+
+      {/* STAND-IN: card 8's results screen replaces PlanPreview here. */}
+      {journeyView === 'plan' && (
+        <PlanPreview
+          plan={journey.plan}
+          placeholder={journey.placeholder}
+          onEdit={() => setJourneyView('picker')}
+          onClose={() => setJourneyView('none')}
+        />
+      )}
     </main>
   );
 }

@@ -338,6 +338,7 @@ body,
   color: #ffd7c2;
 }
 
+.concerns-section,
 .journal-section,
 .account-section {
   display: flex;
@@ -529,6 +530,7 @@ body,
   }
 
   .camera-section,
+  .concerns-section,
   .journal-section,
   .account-section,
   .live-actions {
@@ -536,7 +538,8 @@ body,
   }
 
   .reframe-note,
-  .rail-footer {
+  .rail-footer,
+  .concerns-section .rail-copy {
     display: none;
   }
 }
@@ -826,6 +829,7 @@ body,
   }
 
   /* Mid scan on a phone, only the scan prompts stay on the bottom rail */
+  .side-rail--scanning .concerns-section,
   .side-rail--scanning .journal-section,
   .side-rail--scanning .account-section,
   .scan-step:not(.is-current) {

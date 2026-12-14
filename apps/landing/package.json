@@ -15,6 +15,10 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
+    "@day31/catalogue": "workspace:*",
+    "@day31/journey": "workspace:*",
+    "@day31/plan": "workspace:*",
+    "@day31/voice": "workspace:*",
     "@mediapipe/tasks-vision": "^1.4.0",
     "@workos-inc/authkit-js": "^0.20.5",
     "jose": "^6.3.1",
