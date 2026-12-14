@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { coverMapping, measureAlignment, poseReached, toScreen, type Landmark } from './alignment';
+import { NO_FACE, coverMapping, measureAlignment, poseFeedback, poseReached, toScreen, type Landmark } from './alignment';
 
 /** A fake 468 point face: a box of points plus the few named ones we read. */
 function fakeFace({ cx, cy, w, h, tilt = 0, noseShift = 0, noseDrop = 0 }: {
@@ -86,5 +86,19 @@ describe('poseReached', () => {
     expect(poseReached('up', up, base)).toBe(true);
     expect(poseReached('down', down, base)).toBe(true);
     expect(poseReached('up', base, base)).toBe(false);
+  });
+});
+
+describe('poseFeedback', () => {
+  const base = { ...NO_FACE, found: true, turnX: 0, pitch: 0.5 };
+  it('tells reached, partway, wrong way, not yet and lost apart', () => {
+    expect(poseFeedback('left', { ...base, turnX: -0.12 }, base)).toBe('reached');
+    expect(poseFeedback('left', { ...base, turnX: -0.05 }, base)).toBe('partway');
+    expect(poseFeedback('left', { ...base, turnX: 0.08 }, base)).toBe('wrong-way');
+    expect(poseFeedback('left', { ...base, turnX: 0.01 }, base)).toBe('not-yet');
+    expect(poseFeedback('right', { ...base, turnX: -0.08 }, base)).toBe('wrong-way');
+    expect(poseFeedback('up', { ...base, pitch: 0.53 }, base)).toBe('wrong-way');
+    expect(poseFeedback('down', { ...base, pitch: 0.54 }, base)).toBe('reached');
+    expect(poseFeedback('down', { ...NO_FACE }, base)).toBe('lost');
   });
 });

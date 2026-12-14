@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { scoreSharpness } from '../lib/scan/sharpness';
-import { NO_FACE, poseReached, type AlignmentMetrics, type TurnPose } from '../lib/vision/alignment';
+import {
+  NO_FACE,
+  poseFeedback,
+  type AlignmentMetrics,
+  type PoseFeedback,
+  type TurnPose,
+} from '../lib/vision/alignment';
 
 /**
  * Guided scan (card 1): idle → aligning → capturing → done, or error.
@@ -82,6 +88,8 @@ export interface UseGuidedScanResult {
   lastOutcome: 'confirmed' | 'skipped' | null;
   /** Give up on the current turn without a photo, and move on. */
   skipStep: () => void;
+  /** On a turn step with face tracking: how the turn is going right now. */
+  feedback: PoseFeedback | null;
   errorMessage: string | null;
   start: () => void;
   retake: () => void;
@@ -99,7 +107,8 @@ const STEP_MS: Record<ScanStep['id'], number> = {
   still: 0,
 };
 /** With the mesh: hold a turn this long before snapping it, or give up after the timeout. */
-const POSE_HOLD_MS = 350;
+// Long enough for "That's it, hold there" to be heard before the next line
+const POSE_HOLD_MS = 600;
 const POSE_TIMEOUT_MS = 5000;
 export const FRAME_COUNT = 3;
 const FRAME_GAP_MS = 220;
@@ -172,6 +181,7 @@ export function useGuidedScan({
   const [stepProgress, setStepProgress] = useState(0);
   const [shots, setShots] = useState(0);
   const [retries, setRetries] = useState(0);
+  const [feedback, setFeedback] = useState<PoseFeedback | null>(null);
   const [lastOutcome, setLastOutcome] = useState<'confirmed' | 'skipped' | null>(null);
   const skipRef = useRef(false);
 
@@ -193,6 +203,7 @@ export function useGuidedScan({
     setBestFrame(-1);
     setStepProgress(0);
     setRetries(0);
+    setFeedback(null);
     setLastOutcome(null);
   }, []);
 
@@ -220,6 +231,7 @@ export function useGuidedScan({
       setStepIndex(i);
       setStepProgress(0);
       setRetries(0);
+      setFeedback(null);
       skipRef.current = false;
       const skipped = () => skipRef.current;
       const halt = () => stale() || skipped();
@@ -247,7 +259,12 @@ export function useGuidedScan({
           // pretend it happened
           while (!confirmed && meshOn() && !halt()) {
             confirmed = await waitForHold(
-              () => poseReached(pose, metrics(), baseline),
+              () => {
+                // Report how it's going on every tick (React drops repeats)
+                const now = poseFeedback(pose, metrics(), baseline);
+                setFeedback(now);
+                return now === 'reached';
+              },
               POSE_HOLD_MS,
               POSE_TIMEOUT_MS,
               halt,
@@ -276,6 +293,7 @@ export function useGuidedScan({
     }
 
     setStepIndex(SCAN_STEPS.length - 1);
+    setFeedback(null);
     setStepProgress(0);
     setRetries(0);
     // Hold still: with the mesh, snap only once they're back in the oval
@@ -364,6 +382,7 @@ export function useGuidedScan({
     stepProgress,
     shots,
     retries,
+    feedback,
     lastOutcome,
     skipStep,
     errorMessage,

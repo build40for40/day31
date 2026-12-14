@@ -3,7 +3,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 /**
  * Says the scan steps out loud with the browser's own speech (no keys, no
  * server, works offline on most devices). On by default, remembered per
- * device, and each new line cuts off the last so it never talks over itself.
+ * device. A new line cuts off the last so it never talks over itself, unless
+ * it's queued (the next instruction after a bit of praise).
  */
 
 const STORAGE_KEY = 'day31.voice';
@@ -28,7 +29,8 @@ export interface UseVoiceGuideResult {
   supported: boolean;
   enabled: boolean;
   toggle: () => void;
-  say: (text: string) => void;
+  /** Speak now, cutting off whatever's playing. With queue, wait for it to finish. */
+  say: (text: string, options?: { queue?: boolean }) => void;
 }
 
 export function useVoiceGuide(): UseVoiceGuideResult {
@@ -50,10 +52,10 @@ export function useVoiceGuide(): UseVoiceGuideResult {
   }, [supported]);
 
   const say = useCallback(
-    (text: string) => {
+    (text: string, options?: { queue?: boolean }) => {
       if (!supported || !enabled || !text) return;
       const synth = window.speechSynthesis;
-      synth.cancel();
+      if (!options?.queue) synth.cancel();
       const u = new SpeechSynthesisUtterance(text);
       if (voiceRef.current) u.voice = voiceRef.current;
       u.lang = voiceRef.current?.lang ?? 'en-GB';
