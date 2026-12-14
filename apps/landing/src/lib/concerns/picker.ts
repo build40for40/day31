@@ -31,6 +31,11 @@ export const CONCERN_COPY: Readonly<Record<ConcernId, ConcernCopy>> = {
   'fine-lines': { label: 'Fine lines I would like to look after' },
   breakouts: { label: 'Breakouts popping up' },
   redness: { label: 'Skin feels a bit flushed' },
+  // Jade's real catalogue (PR 22) brought these four.
+  'dull-skin': { label: 'Skin that could look more awake' },
+  hollowness: { label: 'Fullness in my face I am curious about' },
+  'sagging-skin': { label: 'Firmness I would like to look after' },
+  'neck-and-chest': { label: 'Neck and chest I would like to look after' },
 };
 
 /** Shown when an id has no mapping and its humanised form would not pass the guardrails. */
