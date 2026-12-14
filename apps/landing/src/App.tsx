@@ -271,7 +271,9 @@ export function App() {
       const state = tracking
         ? mesh.metrics.aligned ? 'Locked' : mesh.metrics.found ? 'Tracking' : 'Searching'
         : turning && mesh.status === 'ready'
-          ? scan.stepProgress > 0 ? 'Holding' : scan.retries > 0 ? 'Not seen yet' : 'Watching'
+          ? scan.feedback === 'outside'
+            ? 'Back in the circle'
+            : scan.stepProgress > 0 ? 'Holding' : scan.retries > 0 ? 'Not seen yet' : 'Watching'
           : 'Scanning';
       return `${state} · ${scan.stepIndex + 1}/${total} · ${step.label}`;
     }

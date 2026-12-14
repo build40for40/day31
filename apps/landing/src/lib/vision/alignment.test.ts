@@ -90,7 +90,7 @@ describe('poseReached', () => {
 });
 
 describe('poseFeedback', () => {
-  const base = { ...NO_FACE, found: true, turnX: 0, pitch: 0.5 };
+  const base = { ...NO_FACE, found: true, turnX: 0, pitch: 0.5, sizeRatio: 0.85 };
   it('tells reached, partway, wrong way, not yet and lost apart', () => {
     expect(poseFeedback('left', { ...base, turnX: -0.12 }, base)).toBe('reached');
     expect(poseFeedback('left', { ...base, turnX: -0.05 }, base)).toBe('partway');
@@ -100,5 +100,14 @@ describe('poseFeedback', () => {
     expect(poseFeedback('up', { ...base, pitch: 0.53 }, base)).toBe('wrong-way');
     expect(poseFeedback('down', { ...base, pitch: 0.54 }, base)).toBe('reached');
     expect(poseFeedback('down', { ...NO_FACE }, base)).toBe('lost');
+  });
+});
+
+describe('turns only count inside the oval', () => {
+  const base = { ...NO_FACE, found: true, turnX: 0, pitch: 0.5, sizeRatio: 0.85 };
+  it('says outside when the face has slid out of the circle, even mid turn', () => {
+    expect(poseFeedback('left', { ...base, turnX: -0.12, offsetX: 0.4 }, base)).toBe('outside');
+    expect(poseFeedback('left', { ...base, turnX: -0.12, sizeRatio: 0.3 }, base)).toBe('outside');
+    expect(poseFeedback('left', { ...base, turnX: -0.12, offsetX: 0.15 }, base)).toBe('reached');
   });
 });
