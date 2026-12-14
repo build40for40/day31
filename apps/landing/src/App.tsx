@@ -30,14 +30,16 @@ export function App() {
   const {
     daysLogged,
     hasCheckedInToday,
+    getTodayEntry,
     daysUntilReveal,
     justCaptured,
     recordCheckIn,
+    clearJournal,
   } = useJournal();
 
-  const handleCaptureCheckIn = () => {
-    const snapshot = captureSnapshot();
-    recordCheckIn(snapshot);
+  const handleCaptureCheckIn = ({ note, includePhoto }: { note: string; includePhoto: boolean }) => {
+    const snapshot = includePhoto ? captureSnapshot() : null;
+    recordCheckIn({ period, note, snapshotDataUrl: snapshot });
   };
 
   return (
@@ -58,11 +60,14 @@ export function App() {
         <div className="mirror-clear-center" aria-hidden="true" />
 
         <RightRail
+          period={period}
           cameraStatus={status}
           errorMessage={errorMessage}
           onEnableCamera={enableCamera}
           onDisableCamera={disableCamera}
           onCaptureCheckIn={handleCaptureCheckIn}
+          onMemoryWiped={clearJournal}
+          todayEntry={getTodayEntry(period)}
           daysLogged={daysLogged}
           hasCheckedInToday={hasCheckedInToday}
           daysUntilReveal={daysUntilReveal}

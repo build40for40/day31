@@ -365,6 +365,100 @@ body,
   color: var(--ink);
 }
 
+.journal-note-input {
+  width: 100%;
+  resize: none;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(24, 21, 18, 0.36);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  padding: 8px 10px;
+  text-align: left;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.journal-note-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.journal-note-input:focus {
+  outline: none;
+  border-color: var(--line-strong);
+  background: rgba(24, 21, 18, 0.56);
+}
+
+.journal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* Right-anchored memory drawer: stays on the side rail, never overlaps the face */
+.memory-drawer {
+  position: fixed;
+  top: clamp(20px, 3vw, 36px);
+  right: clamp(20px, 3vw, 36px);
+  bottom: clamp(20px, 3vw, 36px);
+  width: min(320px, 86vw);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: rgba(22, 19, 16, 0.88);
+  text-align: left;
+  color: var(--ink);
+  pointer-events: auto;
+}
+
+.memory-drawer__header,
+.memory-drawer__footer,
+.memory-drawer__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.memory-drawer__header .eyebrow {
+  margin: 0;
+}
+
+.memory-drawer__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.memory-drawer__body {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.memory-drawer__content {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: inherit;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.memory-drawer__editor {
+  height: 100%;
+  min-height: 180px;
+}
+
 .rail-footer {
   display: flex;
   gap: 16px;
