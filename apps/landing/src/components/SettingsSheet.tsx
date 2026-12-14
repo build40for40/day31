@@ -1,0 +1,183 @@
+import {
+  formatAuthDisplayName,
+  type AuthStatus,
+  type AuthUser,
+} from '../hooks/useAuth';
+import type { CameraStatus } from '../hooks/useMirrorCamera';
+
+interface SettingsSheetProps {
+  open: boolean;
+  onClose: () => void;
+  cameraStatus: CameraStatus;
+  cameraError: string | null;
+  onEnableCamera: () => void;
+  onDisableCamera: () => void;
+  voiceSupported: boolean;
+  voiceOn: boolean;
+  onToggleVoice: () => void;
+  onStartScan: () => void;
+  onOpenPlan: () => void;
+  onOpenMemory: () => void;
+  authStatus: AuthStatus;
+  authUser: AuthUser | null;
+  authBusy: boolean;
+  authError: string | null;
+  onSignIn: () => void;
+  onSignOut: () => void;
+}
+
+/**
+ * Minimal frosted glass settings popover tucked behind the top-right gear icon.
+ * Houses secondary mirror controls (camera, scan, plan, voice guide, memory, account)
+ * so the mirror surface stays uncluttered.
+ */
+export function SettingsSheet({
+  open,
+  onClose,
+  cameraStatus,
+  cameraError,
+  onEnableCamera,
+  onDisableCamera,
+  voiceSupported,
+  voiceOn,
+  onToggleVoice,
+  onStartScan,
+  onOpenPlan,
+  onOpenMemory,
+  authStatus,
+  authUser,
+  authBusy,
+  authError,
+  onSignIn,
+  onSignOut,
+}: SettingsSheetProps) {
+  if (!open) return null;
+
+  const isLive = cameraStatus === 'live';
+  const isRequesting = cameraStatus === 'requesting';
+
+  return (
+    <div className="settings-backdrop" onClick={onClose}>
+      <aside
+        className="settings-sheet"
+        aria-label="Mirror settings"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <header className="settings-sheet__header">
+          <span className="settings-sheet__title">Still</span>
+          <button
+            type="button"
+            className="settings-sheet__close"
+            onClick={onClose}
+            aria-label="Close settings"
+          >
+            ×
+          </button>
+        </header>
+
+        <div className="settings-sheet__group">
+          <button
+            type="button"
+            className="settings-row"
+            onClick={() => {
+              if (isLive) onDisableCamera();
+              else onEnableCamera();
+            }}
+            disabled={isRequesting || cameraStatus === 'unsupported'}
+          >
+            <span className="settings-row__label">Mirror camera</span>
+            <span className="settings-row__value">
+              {isRequesting ? 'Opening…' : isLive ? 'Live · Pause' : 'Off · Open'}
+            </span>
+          </button>
+
+          {cameraError && (
+            <p className="settings-sheet__error" role="status">
+              {cameraError}
+            </p>
+          )}
+
+          <button
+            type="button"
+            className="settings-row"
+            onClick={() => {
+              onClose();
+              onStartScan();
+            }}
+            disabled={!isLive}
+          >
+            <span className="settings-row__label">Guided face scan</span>
+            <span className="settings-row__value">{isLive ? 'Start' : 'Enable camera'}</span>
+          </button>
+
+          <button
+            type="button"
+            className="settings-row"
+            onClick={() => {
+              onClose();
+              onOpenPlan();
+            }}
+          >
+            <span className="settings-row__label">Concerns &amp; plan</span>
+            <span className="settings-row__value">Edit</span>
+          </button>
+
+          {voiceSupported && (
+            <button
+              type="button"
+              className="settings-row"
+              onClick={onToggleVoice}
+              aria-pressed={voiceOn}
+            >
+              <span className="settings-row__label">Voice guide</span>
+              <span className="settings-row__value">{voiceOn ? 'On' : 'Off'}</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            className="settings-row"
+            onClick={() => {
+              onClose();
+              onOpenMemory();
+            }}
+          >
+            <span className="settings-row__label">What Still remembers</span>
+            <span className="settings-row__value">View</span>
+          </button>
+        </div>
+
+        <div className="settings-sheet__divider" />
+
+        <div className="settings-sheet__group">
+          {authStatus === 'signed-in' && authUser ? (
+            <button
+              type="button"
+              className="settings-row"
+              onClick={onSignOut}
+              disabled={authBusy}
+            >
+              <span className="settings-row__label">{formatAuthDisplayName(authUser)}</span>
+              <span className="settings-row__value">{authBusy ? 'Signing out…' : 'Sign out'}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="settings-row"
+              onClick={onSignIn}
+              disabled={authBusy || authStatus === 'loading'}
+            >
+              <span className="settings-row__label">Account</span>
+              <span className="settings-row__value">{authBusy ? 'Opening…' : 'Sign in'}</span>
+            </button>
+          )}
+          {authError && (
+            <p className="settings-sheet__error" role="status">
+              {authError}
+            </p>
+          )}
+        </div>
+      </aside>
+    </div>
+  );
+}
