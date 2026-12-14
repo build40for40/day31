@@ -1,6 +1,7 @@
 import { AnalysisError, analyzePhoto, parsePhotoFromMultipart } from './analyze';
 import { createClient, liveModel } from './claude';
 import { journalPhotoKey, parseJournalInput } from './journal';
+import { parseAcceptedPlan } from './plan';
 import { assertDateKey, assertPeriod, parseRoutineSteps } from './routines';
 import { ToolError } from './types';
 import { londonDate } from './vault';
@@ -58,6 +59,8 @@ function optionalFormString(formData: FormData, field: string): string | undefin
 export function isMemoryRoute(route: string): boolean {
   return (
     route === '/analyze' ||
+    route === '/plan' ||
+    route === '/plan/accept' ||
     route === '/routines' ||
     route.startsWith('/routines/') ||
     route === '/journal' ||
@@ -121,6 +124,25 @@ export async function handleMemoryRequest(
   const stub = env.MIRROR_MEMORY.getByName(userId);
 
   try {
+    // Accepted plan -> morning & evening routines
+    if (route === '/plan' && request.method === 'GET') {
+      const record = await stub.getAcceptedPlan();
+      return json(record);
+    }
+
+    if (route === '/plan/accept' && request.method === 'POST') {
+      const body = await readJsonBody(request);
+      const rawPlan =
+        body.plan && typeof body.plan === 'object' && !Array.isArray(body.plan) && !('steps' in body)
+          ? body.plan
+          : body;
+      const plan = parseAcceptedPlan(rawPlan);
+      const dateParam = url.searchParams.get('date');
+      const dateKey = dateParam ? assertDateKey(dateParam) : londonDate(new Date().toISOString());
+      const result = await stub.acceptPlan(plan, dateKey);
+      return json(result);
+    }
+
     // Routines
     if (route === '/routines' && request.method === 'GET') {
       const dateParam = url.searchParams.get('date');

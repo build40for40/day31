@@ -93,6 +93,13 @@ const migrations: string[] = [
   `
   ALTER TABLE journal_entries ADD COLUMN makeup_state TEXT CHECK (makeup_state IN ('bare', 'made-up'));
   `,
+  `
+  CREATE TABLE accepted_plans (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    plan_json TEXT NOT NULL,
+    accepted_at TEXT NOT NULL
+  );
+  `,
 ];
 
 export const SCHEMA_VERSION = migrations.length;
