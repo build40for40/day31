@@ -1,8 +1,8 @@
 # Day 31
 
-Day 31 of 40 for 40, built live on Twitch on Monday 14 December 2026. Today is a guest day and the problem is TBC. Work is tracked on the Superthread `day31` board.
+Day 31 of 40 for 40, built live on Twitch on Monday 14 December 2026. Today is a guest day: a beauty product anchored on a "mirror on the wall" concept for young professional women. Work is tracked on the Superthread `day31` board.
 
-- **Form factor:** TBC.
+- **Form factor:** Web app (web page with camera as MVP; physical smart mirror considered later).
 - **Live at:** https://build40for40.com/day31/.
 - **Licence:** MIT (`LICENSE`).
 
@@ -29,12 +29,44 @@ A pnpm workspace, so the day can add artifacts without restructuring.
 
 ## The problem
 
-TBC (guest day).
+Target user is defined by need rather than demographic: anyone who wants to boost their physical confidence or aesthetic, anchored on a narrow archetype of a young professional woman (where awareness of appearance and skincare tends to start). Ethnic minority users are especially underserved by mainstream beauty content and YouTube makeup tutorials that don't speak to them.
+
+As people age, makeup shifts from creative expression to something preventative or covering, driven by societal pressure, comparison culture (Instagram), and shifting norms (blowouts, eyebrow tattooing, Botox, GLP-1s). That creates a tension between wanting to look youthful and knowing it is okay to age ("where's your line?"). Beauty choices should come from empowerment rather than fear, meeting people where they are with education and non-invasive alternatives first rather than pushing injectables.
 
 ## What we're building
 
-TBC. Plan and brief to follow.
+A "mirror on the wall" web app used during morning or night skincare and makeup rituals: a camera check-in and daily photo journal paired with a routine to-do list, showing before-and-after progress and course-correcting based on subsequent days' photos.
+
+## From the brief and plan
+
+Pulled from Superthread page 237 ("Day 31 - plan and brief").
+
+- **MVP (foundation first):**
+  - Start as a web page with a camera (considering a physical mirror later).
+  - Routine to-do list plus daily photo journal with a before-and-after state, course-correcting based on the next days' photos.
+  - Cadence: capture daily photos for data, but surface results only weekly or biweekly to avoid preoccupation.
+- **Key themes and decisions made:**
+  - Start from the problem rather than presupposing the solution.
+  - Narrow the archetype (young professional woman) so the product is specific, while explicitly serving ethnic minority users who are underserved by generic tutorials.
+  - Empowerment over fear: challenge why you want a beauty change, pair external care with reframing/stoicism (lines as tree rings or autumn, scars as expressions of life, gratitude exercises).
+  - Do not push injectables: offer alternatives to try first, check in later if the concern persists, and educate on safety and long-term consequences (minimal last step only).
+  - The group leaned toward the **reframe lane** ("you're beautiful with what you have"), with quick wins potentially coming from trending looks.
+  - Pricing analogy noted: free tracking tier plus paid AI tier (like a baby sleep app).
+- **Open questions:**
+  - What a dedicated mirror does that a webcam or phone does not (fixed place and lighting like a weighing scale, ring light, real-time input/output).
+  - Exact age range for the young professional woman archetype.
+- **Stretch goals / later directions on the same foundation:**
+  - **The look:** pick trending looks (e.g. winter glam) and guide how to do them on the mirror.
+  - **Reframe and retrain:** affirmation and gratitude exercises plus community around thinking differently about beauty.
+  - **Beauty mark ("You Are [name]"):** turn an imperfection into a feature and build the look around it (note: needs evals and is heavier to build).
+  - **Au naturale:** input time and budget, see a projected result, get a daily set list.
+  - **Escalation route / injectables:** try a cream first, check in later, optionally contact a professional online, with education on body prep and long-term consequences.
+  - **Other brainstormed ideas:** Clueless wardrobe picker / hair-first look builder, face training workout mirror, no-makeup photo angles, doppelganger / archetypes & golden ratio to minimise change, parents' historical / vintage looks.
+- **Next steps:**
+  - Build the foundation first (to-do list + daily photo journal with before/after and course correction), then layer divide-and-conquer expressions (reframe, the look, au naturale, injectables, beauty mark) on top.
 
 ## Decided
 
-Don't record architecture, design or tech choices here until the team has made them.
+- Start the MVP as a camera-enabled web page, not hardware.
+- Build the routine to-do list + daily photo journal foundation before adding separate feature lanes.
+- Don't record architecture, design or tech choices here until the team has made them.

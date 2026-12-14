@@ -1,6 +1,6 @@
 # Day 31
 
-A 40 for 40 guest day app (problem TBC). Day 31 of [40 for 40](https://build40for40.com), built live on Twitch from London.
+A 40 for 40 guest day app: a "mirror on the wall" daily photo journal and skincare/beauty routine to-do list built around empowerment over comparison culture. Day 31 of [40 for 40](https://build40for40.com), built live on Twitch from London.
 
 ## Develop
 
