@@ -27,6 +27,10 @@ describe('guardrails on the picker wording', () => {
     for (const id of ids) expect(CONCERN_COPY[id], id).toBeDefined();
   });
 
+  it('has a kind mapped label for every concern in the active catalogue', () => {
+    for (const id of listConcerns(activeCatalogue)) expect(CONCERN_COPY[id], id).toBeDefined();
+  });
+
   // Labels are always shown beside the "not medical advice" note in the picker,
   // so they are checked the way the person sees them.
   it('passes every label (shown with the note) and every observation', () => {
