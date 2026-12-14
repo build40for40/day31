@@ -12,6 +12,8 @@ interface PlanPreviewProps {
   placeholder: boolean;
   /** Optional slot for the fit sliders (card 7), shown above the plan. */
   controls?: ReactNode;
+  /** Optional slot for the opt-in after picture, shown under the steps. */
+  afterPicture?: ReactNode;
   onEdit: () => void;
   onClose: () => void;
 }
@@ -23,7 +25,7 @@ interface PlanPreviewProps {
  * App.tsx where <PlanPreview> is rendered from usePlan().plan, so swapping
  * it is one import and one element.
  */
-export function PlanPreview({ plan, placeholder, controls, onEdit, onClose }: PlanPreviewProps) {
+export function PlanPreview({ plan, placeholder, controls, afterPicture, onEdit, onClose }: PlanPreviewProps) {
   const groups = groupByPeriod(plan);
   const shopping = shoppingList(plan);
 
@@ -96,6 +98,8 @@ export function PlanPreview({ plan, placeholder, controls, onEdit, onClose }: Pl
             )}
           </>
         )}
+
+        {afterPicture}
       </div>
 
       <footer className="plan-preview__footer">

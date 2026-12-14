@@ -5,6 +5,7 @@ import { DEFAULT_CONSTRAINTS } from '@day31/journey';
 import { buildPlan } from '@day31/plan';
 
 import { renderAfterPicture, buildRegions, type AfterResult, type Pixels, type Point } from '../lib/afterPicture';
+import { detectLandmarks } from '../lib/afterPicture/detect';
 import { checkInvariants } from '../lib/afterPicture/invariants';
 import { addSyntheticConcerns } from '../lib/afterPicture/synthetic';
 import { labelFor } from '../lib/concerns/picker';
@@ -34,26 +35,6 @@ const RUNGS: { tier: Tier; label: string }[] = [
   { tier: 3, label: '3 See a professional' },
 ];
 const MEDWORDS: ConcernId[] = [];
-
-const MEDIAPIPE_VERSION = '1.4.0';
-const WASM_BASE = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MEDIAPIPE_VERSION}/wasm`;
-const MODEL_URL =
-  'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
-
-async function detectLandmarks(source: HTMLCanvasElement): Promise<Point[]> {
-  const { FaceLandmarker, FilesetResolver } = await import('@mediapipe/tasks-vision');
-  const fileset = await FilesetResolver.forVisionTasks(WASM_BASE);
-  const landmarker = await FaceLandmarker.createFromOptions(fileset, {
-    baseOptions: { modelAssetPath: MODEL_URL, delegate: 'CPU' },
-    runningMode: 'IMAGE',
-    numFaces: 1,
-  });
-  const res = landmarker.detect(source);
-  landmarker.close();
-  const pts = res.faceLandmarks[0];
-  if (!pts) throw new Error('No face found');
-  return pts.map((p) => ({ x: p.x, y: p.y, z: p.z }));
-}
 
 function placed(z: { x0: number; y0: number; w: number; h: number } | null, before: Pixels | null): React.CSSProperties {
   if (!z || !before) return { position: 'absolute', inset: 0, width: '100%', height: '100%' };

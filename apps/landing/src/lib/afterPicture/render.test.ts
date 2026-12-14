@@ -10,7 +10,7 @@ import { CATALOGUE, PORTRAIT_LANDMARKS, SKIN_TONES, TEST_H, TEST_W, planFor, syn
 import type { AfterResult, Pixels } from './types';
 
 const regions = buildRegions(PORTRAIT_LANDMARKS, TEST_W, TEST_H);
-const IDS = ['dry-skin', 'dull-skin', 'dark-circles', 'uneven-tone', 'breakouts', 'fine-lines'];
+const IDS = ['dark-circles'];
 const painted = (tone: keyof typeof SKIN_TONES) => addSyntheticConcerns(syntheticPortrait(SKIN_TONES[tone]), regions);
 
 function render(image: Pixels, ids: string[], start: Tier, landmarks = PORTRAIT_LANDMARKS): AfterResult {
@@ -78,36 +78,20 @@ describe('what each concern actually does', () => {
     expect(raised / n).toBeGreaterThan(0.5);
   });
 
-  it('breakouts: calms redness and leaves brightness alone', () => {
+  it('every other concern draws nothing, even beside dark circles', () => {
     const before = painted('medium');
-    const r = rendered(render(before, ['breakouts'], 2));
-    const a = toLab(before.data, TEST_W, TEST_H);
-    const b = toLab(r.image.data, TEST_W, TEST_H);
-    const cheeks = regions.masks.cheeks;
-    expect(maskedMedian(b.L, cheeks)).toBeCloseTo(maskedMedian(a.L, cheeks), 0);
-    let redBefore = 0;
-    let redAfter = 0;
-    for (let i = 0; i < cheeks.length; i += 1) {
-      if (cheeks[i] > 0.5) {
-        redBefore = Math.max(redBefore, a.a[i]);
-        redAfter = Math.max(redAfter, b.a[i]);
-      }
-    }
-    expect(redAfter).toBeLessThan(redBefore - 1);
-  });
-
-  it('uneven tone: evens blotches without lightening the median', () => {
-    const before = painted('deep');
-    const r = rendered(render(before, ['uneven-tone'], 2));
-    expect(r.invariants.medianLDelta).toBeLessThanOrEqual(0.5);
-    expect(meanChange(before, r.image)).toBeGreaterThan(0.05);
+    const only = rendered(render(before, ['dark-circles'], 2));
+    const mixed = rendered(render(before, ['dark-circles', 'dry-skin', 'dull-skin', 'uneven-tone', 'breakouts', 'fine-lines'], 2));
+    expect(mixed.image.data).toEqual(only.image.data);
+    const alone = render(before, ['dry-skin', 'dull-skin', 'uneven-tone', 'breakouts', 'fine-lines'], 2);
+    expect(alone.status === 'refused' && alone.reason).toBe('nothing-renderable');
   });
 });
 
 describe('time and tier scaling', () => {
   it('a habit plan changes the picture less than everyday products, which change it less than actives', () => {
     const before = painted('medium');
-    const mean = (start: Tier, ids = ['dry-skin', 'dark-circles', 'uneven-tone']) => meanChange(before, rendered(render(before, ids, start)).image);
+    const mean = (start: Tier, ids = ['dark-circles']) => meanChange(before, rendered(render(before, ids, start)).image);
     // Tier 0 plans carry an everyday product, so compare a habit-only plan built by hand
     const habitsOnly = planFor(['dark-circles'], 0);
     habitsOnly.steps = habitsOnly.steps.filter((s) => s.tier === 0);
@@ -122,7 +106,7 @@ describe('time and tier scaling', () => {
 describe('refusals return no image at all', () => {
   const before = painted('medium');
   it('tier 3 only plan', () => {
-    const r = render(before, ['dry-skin', 'dark-circles'], 3);
+    const r = render(before, ['dark-circles'], 3);
     expect(r.status).toBe('refused');
     expect(r).not.toHaveProperty('image');
     expect(r.status === 'refused' && r.reason).toBe('no-home-steps');
@@ -142,14 +126,14 @@ describe('refusals return no image at all', () => {
     expect(r.status === 'refused' && r.reason).toBe('nothing-renderable');
   });
   it('no face map', () => {
-    const r = render(before, ['dry-skin'], 1, PORTRAIT_LANDMARKS.slice(0, 10));
+    const r = render(before, ['dark-circles'], 1, PORTRAIT_LANDMARKS.slice(0, 10));
     expect(r.status === 'refused' && r.reason).toBe('no-face');
   });
   it('every refusal message passes the voice guardrails', () => {
     for (const r of [
-      render(before, ['dry-skin'], 3),
+      render(before, ['dark-circles'], 3),
       render(before, ['neck-and-chest'], 0),
-      render(before, ['dry-skin'], 1, []),
+      render(before, ['dark-circles'], 1, []),
       renderAfterPicture({ image: before, landmarks: PORTRAIT_LANDMARKS, plan: planFor(['dark-circles'], 0, { professional: ['dark-circles'] }), catalogue: CATALOGUE }),
     ]) {
       expect(r.status).toBe('refused');
@@ -160,7 +144,7 @@ describe('refusals return no image at all', () => {
 
 describe('the label', () => {
   it('says illustration, not a promise, and names the plan timeframe', () => {
-    const plan = planFor(['uneven-tone'], 2);
+    const plan = planFor(['dark-circles'], 2);
     const label = rendered(renderAfterPicture({ image: painted('medium'), landmarks: PORTRAIT_LANDMARKS, plan, catalogue: CATALOGUE })).label;
     expect(label).toContain('illustration');
     expect(label).toContain('not a promise');
@@ -173,7 +157,7 @@ describe('the label', () => {
 
 describe('the invariant checker itself', () => {
   const before = painted('medium');
-  const good = rendered(render(before, ['dry-skin'], 1)).image;
+  const good = rendered(render(before, ['dark-circles'], 1)).image;
 
   it('rejects an image whose skin got lighter', () => {
     const lighter = new Uint8ClampedArray(good.data);

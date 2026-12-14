@@ -18,11 +18,11 @@ describe('time factor', () => {
 describe('strength from the plan', () => {
   it('shows less for a habit plan than for everyday products than for targeted actives', () => {
     // A habits only plan: the builder also offers one cheap everyday product at tier 0, so strip it for this comparison
-    const habitsOnly = planFor(['dry-skin'], 0);
+    const habitsOnly = planFor(['dark-circles'], 0);
     habitsOnly.steps = habitsOnly.steps.filter((s) => s.tier === 0);
-    const habit = strengthOf(habitsOnly, 'dry-skin')!;
-    const everyday = strengthOf(planFor(['dry-skin'], 1), 'dry-skin')!;
-    const actives = strengthOf(planFor(['dry-skin'], 2), 'dry-skin')!;
+    const habit = strengthOf(habitsOnly, 'dark-circles')!;
+    const everyday = strengthOf(planFor(['dark-circles'], 1), 'dark-circles')!;
+    const actives = strengthOf(planFor(['dark-circles'], 2), 'dark-circles')!;
     expect(habit).toBeGreaterThan(0);
     expect(habit).toBeLessThan(everyday);
     expect(everyday).toBeLessThan(actives);
@@ -34,9 +34,7 @@ describe('strength from the plan', () => {
     const entry = CATALOGUE.entries.find((e) => e.daysToChange === s.daysToChange && e.concerns.includes('dark-circles'))!;
     expect(entry.tier).toBe(2);
     expect(s.strength).toBeCloseTo(TIER_WEIGHT[2] * timeFactor(plan.checkInAfterDays, s.daysToChange));
-    for (const id of ['dry-skin', 'dull-skin', 'breakouts', 'fine-lines']) {
-      expect(strengthOf(planFor([id], 2), id) ?? 0).toBeLessThanOrEqual(MAX_STRENGTH);
-    }
+    expect(s.strength).toBeLessThanOrEqual(MAX_STRENGTH);
   });
 
   it('a slower step shows less at the same check-in day', () => {
@@ -46,22 +44,22 @@ describe('strength from the plan', () => {
   });
 
   it('uses the strongest step and does not add steps up', () => {
-    const plan = planFor(['dry-skin'], 0);
-    const one = strengthOf(plan, 'dry-skin')!;
+    const plan = planFor(['dark-circles'], 0);
+    const one = strengthOf(plan, 'dark-circles')!;
     const doubled: Plan = { ...plan, steps: [...plan.steps, ...plan.steps] };
-    expect(strengthOf(doubled, 'dry-skin')).toBe(one);
+    expect(strengthOf(doubled, 'dark-circles')).toBe(one);
   });
 });
 
 it('notes that a plan starting at tier 0 already carries one everyday product, so its picture is the tier 1 one', () => {
-  const plan = planFor(['dry-skin'], 0);
+  const plan = planFor(['dark-circles'], 0);
   expect(plan.steps.some((s) => s.tier === 1)).toBe(true);
-  expect(strengthOf(plan, 'dry-skin')).toBe(strengthOf(planFor(['dry-skin'], 1), 'dry-skin'));
+  expect(strengthOf(plan, 'dark-circles')).toBe(strengthOf(planFor(['dark-circles'], 1), 'dark-circles'));
 });
 
 describe('what is never drawn', () => {
   it('refuses a plan that only points to a professional (tier 3)', () => {
-    const plan = planFor(['dry-skin', 'dark-circles'], 3);
+    const plan = planFor(['dark-circles'], 3);
     expect(plan.steps.every((s) => s.tier === 3)).toBe(true);
     const s = strengthsFromPlan(plan, CATALOGUE);
     expect(s.render).toEqual([]);
@@ -81,9 +79,9 @@ describe('what is never drawn', () => {
   });
 
   it('ignores a tier 3 step beside home steps: only the home steps decide the picture', () => {
-    const home = planFor(['dry-skin'], 0);
-    const withPro: Plan = { ...home, steps: [...home.steps, ...planFor(['dry-skin'], 3).steps] };
-    expect(strengthOf(withPro, 'dry-skin')).toBe(strengthOf(home, 'dry-skin'));
+    const home = planFor(['dark-circles'], 0);
+    const withPro: Plan = { ...home, steps: [...home.steps, ...planFor(['dark-circles'], 3).steps] };
+    expect(strengthOf(withPro, 'dark-circles')).toBe(strengthOf(home, 'dark-circles'));
   });
 
   it('refuses a concern that looks medical, however gentle the plan', () => {
@@ -94,11 +92,19 @@ describe('what is never drawn', () => {
     expect(refusalFor(s)).toBe('medical');
   });
 
-  it('skips only the medical concern when others are fine', () => {
+  it('draws only dark circles: every other concern is skipped as not shown honestly, even with gentle steps', () => {
+    const plan = planFor(['dark-circles', 'dry-skin', 'dull-skin', 'uneven-tone', 'breakouts', 'fine-lines'], 1);
+    const s = strengthsFromPlan(plan, CATALOGUE);
+    expect(s.render.map((r) => r.concern)).toEqual(['dark-circles']);
+    expect(s.skipped.map((x) => x.concern).sort()).toEqual(['breakouts', 'dry-skin', 'dull-skin', 'fine-lines', 'uneven-tone']);
+    expect(s.skipped.every((x) => x.why === 'not-shown-honestly')).toBe(true);
+  });
+
+  it('skips a medical dark circles concern and draws nothing', () => {
     const plan = planFor(['dark-circles', 'dry-skin'], 0, { professional: ['dark-circles'] });
     const s = strengthsFromPlan(plan, CATALOGUE);
-    expect(s.render.map((r) => r.concern)).toEqual(['dry-skin']);
-    expect(s.skipped.map((x) => x.concern)).toEqual(['dark-circles']);
+    expect(s.render).toEqual([]);
+    expect(s.skipped).toContainEqual({ concern: 'dark-circles', why: 'medical' });
   });
 
   it('never draws the concerns that would change shape or sit outside the face map', () => {
@@ -115,8 +121,8 @@ describe('what is never drawn', () => {
   });
 
   it('uses the concerns it is given over the plan copy', () => {
-    const plan = planFor(['dry-skin'], 0);
-    const s = strengthsFromPlan(plan, CATALOGUE, [concern('dry-skin', true)]);
+    const plan = planFor(['dark-circles'], 0);
+    const s = strengthsFromPlan(plan, CATALOGUE, [concern('dark-circles', true)]);
     expect(s.render).toEqual([]);
   });
 });

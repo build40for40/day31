@@ -9,11 +9,6 @@ declare global {
     ANTHROPIC_API_KEY?: string;
     LIVE_MODEL?: string;
     RECALL_STRATEGY?: string;
-    /** After picture spike (approach B). Off unless "true". See docs/after-picture.md. */
-    AFTER_PICTURE_ENABLED?: string;
-    GEMINI_API_KEY?: string;
-    AFTER_PICTURE_MODEL?: string;
-    AFTER_PICTURE_API_REVISION?: string;
     /** Optional R2 bucket for storing optional journal pictures. */
     JOURNAL_PHOTOS?: R2Bucket;
     MIRROR_MEMORY: DurableObjectNamespace<MirrorMemory>;
@@ -26,10 +21,6 @@ declare global {
       ANTHROPIC_API_KEY?: string;
       LIVE_MODEL?: string;
       RECALL_STRATEGY?: string;
-      AFTER_PICTURE_ENABLED?: string;
-      GEMINI_API_KEY?: string;
-      AFTER_PICTURE_MODEL?: string;
-      AFTER_PICTURE_API_REVISION?: string;
       JOURNAL_PHOTOS?: R2Bucket;
       MIRROR_MEMORY: DurableObjectNamespace<MirrorMemory>;
     }

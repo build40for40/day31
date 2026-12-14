@@ -1,4 +1,18 @@
-# After picture from the face map: feasibility spike
+# After picture from the face map
+
+## Decision (14 December 2026)
+
+Samira chose **dark circles only**. It ships as an opt-in, on device illustration beside the plan (`apps/landing/src/components/AfterPicture.tsx`):
+
+- Nothing is drawn until the person taps "Show me an illustration", and "Hide it" puts it away. Only offered when there is a scan photo and a dark circles step at tier 0 to 2 that is not flagged for a professional.
+- The renderer draws dark circles and nothing else. Every other concern is skipped as `not-shown-honestly`, even with gentle steps, because the spike found them invisible, filter like or unsafe.
+- The photo never leaves the device. The face map is found on the still with MediaPipe in the browser.
+- The generative (Gemini) route and prompt were removed. Sending a face photo to a third party needs its own decision.
+- Still to check before trusting it widely: real phones and webcams, deeper skin tones on real photos, glasses and hair over the face.
+
+What follows is the original spike report. Where it describes the other concerns or approach B, that code is gone.
+
+## Feasibility spike
 
 Day 31, 14 December 2026. Branch `after-picture-spike`. This is a spike: the report matters as much as the code.
 
@@ -12,7 +26,7 @@ Day 31, 14 December 2026. Branch `after-picture-spike`. This is a spike: the rep
 | --- | --- |
 | Approach A, local renderer (pure TypeScript, no DOM) | `apps/landing/src/lib/afterPicture/` |
 | Dev only page with before/after reveal, hide button, mask overlay, side by side and amplified difference | `apps/landing/src/dev/AfterPictureDev.tsx`, open `/day31/?afterpicture=1` under `pnpm dev` |
-| Approach B scaffold: prompt builder, output gate, Worker route (off), Gemini client (mock tested only) | `src/lib/afterPicture/generativePrompt.ts`, `generative.ts`, `worker/afterPicture.ts` |
+| Approach B scaffold (removed, see the decision above) | none |
 | Face map fixture for the repo's own stock portrait | `src/lib/afterPicture/fixtures/portrait-landmarks.json` |
 | Tests | New test files for strength, regions, render and invariants, the generative prompt and gate, and the Worker route (mock model); the landing suite is 131 tests, all green |
 

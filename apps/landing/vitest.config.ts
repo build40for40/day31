@@ -7,7 +7,7 @@ export default defineConfig({
       {
         test: {
           name: 'unit',
-          include: ['src/**/*.test.ts', 'worker/auth.test.ts', 'worker/afterPicture.test.ts'],
+          include: ['src/**/*.test.ts', 'worker/auth.test.ts'],
           environment: 'node',
         },
       },

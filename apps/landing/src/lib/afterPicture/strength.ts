@@ -15,14 +15,7 @@ export const MAX_STRENGTH = 0.85;
 export const MIN_TIME_FACTOR = 0.15;
 
 /** Concern ids the local renderer can show honestly. Anything else is skipped, with a reason. */
-export const RENDERABLE: readonly RenderableConcern[] = [
-  'dry-skin',
-  'dull-skin',
-  'dark-circles',
-  'uneven-tone',
-  'breakouts',
-  'fine-lines',
-];
+export const RENDERABLE: readonly RenderableConcern[] = ['dark-circles'];
 
 export const isRenderable = (id: string): id is RenderableConcern => (RENDERABLE as readonly string[]).includes(id);
 

@@ -15,14 +15,12 @@ export interface Point {
   z?: number;
 }
 
-/** The concern areas the local renderer can honestly touch. */
-export type RenderableConcern =
-  | 'dry-skin'
-  | 'dull-skin'
-  | 'dark-circles'
-  | 'uneven-tone'
-  | 'breakouts'
-  | 'fine-lines';
+/**
+ * The only concern area the local renderer draws. Decided on 14 December 2026:
+ * dark circles is the one a picture can show honestly. Everything else is
+ * skipped, see docs/after-picture.md.
+ */
+export type RenderableConcern = 'dark-circles';
 
 export type RefusalReason =
   /** No concern has a tier 0 to 2 step in the plan (only see-a-professional, procedures, or nothing). */
