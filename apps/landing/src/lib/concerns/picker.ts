@@ -180,5 +180,5 @@ export function planFromConcerns(
   catalogue: Catalogue,
   now?: Date,
 ): Plan {
-  return buildPlan({ concerns, constraints }, catalogue, now);
+  return buildPlan({ concerns, constraints, useSpare: true }, catalogue, now);
 }
