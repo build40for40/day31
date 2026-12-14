@@ -3,7 +3,8 @@ import { env } from "cloudflare:workers";
 import type { Analysis } from "@day31/journey";
 import { NOT_MEDICAL_ADVICE_NOTE, PERSONALITY_PROMPT, SEE_A_PROFESSIONAL_NOTE } from "@day31/voice";
 import { describe, expect, it } from "vitest";
-import worker, { API_PREFIX } from "../index";
+import { API_PREFIX } from "../api";
+import worker from "../index";
 import {
   AnalysisError,
   analyzePhoto,
@@ -108,11 +109,11 @@ describe("analyzePhoto (unit, DI client)", () => {
               seeAProfessional: false,
             },
             {
-              id: "REDNESS",
-              label: "A little flush",
+              id: "UNEVEN_TONE",
+              label: "A little uneven tone",
               area: "not-a-real-area",
               confidence: -0.3,
-              observation: "Your skin looks a little flushed today, which can happen when it is feeling sensitive.",
+              observation: "Your skin tone looks a little uneven today, which can happen when it is feeling tired.",
               seeAProfessional: false,
             },
           ],
@@ -138,7 +139,7 @@ describe("analyzePhoto (unit, DI client)", () => {
     expect(systemText).toContain(NOT_MEDICAL_ADVICE_NOTE);
     expect(systemText).toContain(SEE_A_PROFESSIONAL_NOTE);
     expect(systemText).toContain("dry-skin");
-    expect(systemText).toContain("redness");
+    expect(systemText).toContain("uneven-tone");
 
     // Image block sent as base64 with the right media_type
     const firstContent = calls[0].messages[0].content;
@@ -166,10 +167,10 @@ describe("analyzePhoto (unit, DI client)", () => {
           seeAProfessional: false,
         },
         {
-          id: "redness",
-          label: "A little flush",
+          id: "uneven-tone",
+          label: "A little uneven tone",
           confidence: 0,
-          observation: "Your skin looks a little flushed today, which can happen when it is feeling sensitive.",
+          observation: "Your skin tone looks a little uneven today, which can happen when it is feeling tired.",
           source: "analysis",
           seeAProfessional: false,
         },
