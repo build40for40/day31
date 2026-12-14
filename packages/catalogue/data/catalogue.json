@@ -1,0 +1,495 @@
+{
+  "schemaVersion": 1,
+  "placeholder": false,
+  "entries": [
+    {
+      "id": "dry-water-habit",
+      "name": "Drink water and shorten hot showers",
+      "tier": 0,
+      "concerns": [
+        "dry-skin"
+      ],
+      "minutesPerDay": 2,
+      "costGBP": 0,
+      "daysToChange": 7,
+      "safetyNotes": "",
+      "description": "Warm rather than hot water and a little more to drink through the day can help your skin hold on to moisture.",
+      "educationOnly": false
+    },
+    {
+      "id": "dry-gentle-cleanse",
+      "name": "Switch to a gentle, unscented cleanser",
+      "tier": 1,
+      "concerns": [
+        "dry-skin"
+      ],
+      "minutesPerDay": 2,
+      "costGBP": 8,
+      "daysToChange": 14,
+      "safetyNotes": "",
+      "description": "A creamy cleanser with no fragrance supports your skin barrier instead of stripping it. Look for ceramides or glycerin on the label.",
+      "educationOnly": false
+    },
+    {
+      "id": "dry-lactic-acid",
+      "name": "Mild lactic acid for flaky patches",
+      "tier": 2,
+      "concerns": [
+        "dry-skin",
+        "dull-skin"
+      ],
+      "minutesPerDay": 1,
+      "costGBP": 12,
+      "daysToChange": 28,
+      "safetyNotes": "Patch test on your inner arm first. Avoid on broken, sore or very irritated skin. Build up slowly, one or two evenings a week. Ask a pharmacist first if you are pregnant or breastfeeding.",
+      "description": "A gentle exfoliating acid that can help smooth rough, flaky areas so moisturiser sits better.",
+      "educationOnly": false
+    },
+    {
+      "id": "dry-see-gp",
+      "name": "See a GP about persistent dry or itchy skin",
+      "tier": 3,
+      "concerns": [
+        "dry-skin"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 0,
+      "daysToChange": 28,
+      "safetyNotes": "If skin is cracked, bleeding, very itchy or has patches that keep coming back, it could be eczema or another skin condition. A GP can check and point you to the right treatment.",
+      "description": "If gentle steps have not helped after a few weeks, a GP can check for eczema or similar and rule out anything medical.",
+      "educationOnly": false
+    },
+    {
+      "id": "circles-sleep-habit",
+      "name": "Wind down earlier and sleep with your head slightly raised",
+      "tier": 0,
+      "concerns": [
+        "dark-circles"
+      ],
+      "minutesPerDay": 5,
+      "costGBP": 0,
+      "daysToChange": 14,
+      "safetyNotes": "",
+      "description": "Steadier sleep and a little extra pillow height can help puffy, tired looking eyes. Dark circles also run in families, so be kind to yourself if they stay.",
+      "educationOnly": false
+    },
+    {
+      "id": "circles-cold-spoons",
+      "name": "Cool compress for puffy eyes",
+      "tier": 0,
+      "concerns": [
+        "dark-circles"
+      ],
+      "minutesPerDay": 3,
+      "costGBP": 0,
+      "daysToChange": 1,
+      "safetyNotes": "",
+      "description": "A clean cool compress or chilled spoons held on the eye area can help morning puffiness feel and look calmer.",
+      "educationOnly": false
+    },
+    {
+      "id": "circles-eye-cream",
+      "name": "Hydrating eye cream with caffeine",
+      "tier": 1,
+      "concerns": [
+        "dark-circles"
+      ],
+      "minutesPerDay": 1,
+      "costGBP": 15,
+      "daysToChange": 28,
+      "safetyNotes": "",
+      "description": "A light eye cream with caffeine and hydrating ingredients can help the area look fresher. Pat on gently with your ring finger.",
+      "educationOnly": false
+    },
+    {
+      "id": "circles-vitamin-c",
+      "name": "Vitamin C serum for a brighter look",
+      "tier": 2,
+      "concerns": [
+        "dark-circles"
+      ],
+      "minutesPerDay": 1,
+      "costGBP": 18,
+      "daysToChange": 56,
+      "safetyNotes": "Patch test first and keep it away from the eyelid itself. Can sting on sensitive skin, so start every other day. Use daily sunscreen alongside it. Ask a pharmacist first if you are pregnant or breastfeeding.",
+      "description": "A vitamin C serum used on the skin just below the eye area can help brighten overall tone. Results are gradual.",
+      "educationOnly": false
+    },
+    {
+      "id": "circles-see-gp",
+      "name": "See a GP about sudden, one sided or swollen dark circles",
+      "tier": 3,
+      "concerns": [
+        "dark-circles"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 0,
+      "daysToChange": 7,
+      "safetyNotes": "If the darkness appears suddenly, affects only one eye, or comes with swelling, pain or vision changes, see a GP. Dark circles can sometimes be linked to allergies or health conditions.",
+      "description": "Most dark circles are harmless, but a GP can check if something looks unusual or if allergies could be playing a part.",
+      "educationOnly": false
+    },
+    {
+      "id": "circles-filler-info",
+      "name": "Under eye filler: what it is and what to weigh up",
+      "tier": 4,
+      "concerns": [
+        "dark-circles"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 300,
+      "daysToChange": 14,
+      "safetyNotes": "Only ever done by a properly trained, registered professional. Risks include bruising, lumps, swelling that lasts, uneven results and, rarely, serious complications. Results are temporary and need topping up. Ask about a first consultation with no commitment.",
+      "description": "A treatment where a professional places a gel under the skin to soften hollowness under the eyes. Shown here so you can make an informed choice, not as a recommendation.",
+      "educationOnly": true
+    },
+    {
+      "id": "breakouts-pillowcase",
+      "name": "Change your pillowcase often and keep hands off",
+      "tier": 0,
+      "concerns": [
+        "breakouts"
+      ],
+      "minutesPerDay": 1,
+      "costGBP": 0,
+      "daysToChange": 14,
+      "safetyNotes": "",
+      "description": "Fresh pillowcases and not picking can help skin settle. It is a small habit that adds up.",
+      "educationOnly": false
+    },
+    {
+      "id": "breakouts-gentle-wash",
+      "name": "Gentle cleanser, twice a day",
+      "tier": 1,
+      "concerns": [
+        "breakouts",
+        "dry-skin"
+      ],
+      "minutesPerDay": 2,
+      "costGBP": 8,
+      "daysToChange": 14,
+      "safetyNotes": "",
+      "description": "A mild cleanser used morning and evening keeps skin clean without over drying it, which can make breakouts worse.",
+      "educationOnly": false
+    },
+    {
+      "id": "breakouts-salicylic",
+      "name": "Salicylic acid for clogged pores",
+      "tier": 2,
+      "concerns": [
+        "breakouts"
+      ],
+      "minutesPerDay": 1,
+      "costGBP": 10,
+      "daysToChange": 56,
+      "safetyNotes": "Patch test first. Can cause dryness and peeling, so start a few evenings a week. Ask a pharmacist first if you are pregnant or breastfeeding. Use daily sunscreen.",
+      "description": "An ingredient that works inside the pore to help keep it clear. Worth giving about eight weeks before judging.",
+      "educationOnly": false
+    },
+    {
+      "id": "breakouts-see-gp",
+      "name": "See a GP or dermatologist for painful or scarring breakouts",
+      "tier": 3,
+      "concerns": [
+        "breakouts"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 0,
+      "daysToChange": 56,
+      "safetyNotes": "If breakouts are deep, painful, leaving marks or scars, or affecting how you feel, see a GP. Prescription options exist and are best chosen with a professional.",
+      "description": "When gentle steps have not worked after about two months, a GP can look at stronger options and refer you on if needed.",
+      "educationOnly": false
+    },
+    {
+      "id": "tone-hands-off",
+      "name": "Avoid picking spots and scabs",
+      "tier": 0,
+      "concerns": [
+        "uneven-tone"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 0,
+      "daysToChange": 56,
+      "safetyNotes": "",
+      "description": "Picking can leave dark marks that last far longer than the spot did. Leaving skin alone helps marks fade sooner. This matters most on deeper skin tones, where marks can linger.",
+      "educationOnly": false
+    },
+    {
+      "id": "tone-daily-spf",
+      "name": "Daily sunscreen, every skin tone",
+      "tier": 1,
+      "concerns": [
+        "uneven-tone",
+        "fine-lines",
+        "sagging-skin",
+        "dull-skin"
+      ],
+      "minutesPerDay": 1,
+      "costGBP": 10,
+      "daysToChange": 90,
+      "safetyNotes": "Needed on every skin tone. Choose one that does not leave a white cast on deeper skin tones, and reapply if you are outside for long.",
+      "description": "The single most useful step for evening out tone, because sun makes dark marks darker and slower to fade.",
+      "educationOnly": false
+    },
+    {
+      "id": "tone-azelaic",
+      "name": "Azelaic acid for dark marks",
+      "tier": 2,
+      "concerns": [
+        "uneven-tone"
+      ],
+      "minutesPerDay": 1,
+      "costGBP": 12,
+      "daysToChange": 84,
+      "safetyNotes": "Patch test first. Can tingle at first. Ask a pharmacist first if you are pregnant or breastfeeding. Often well tolerated on deeper skin tones, but build up slowly. Always pair with daily sunscreen.",
+      "description": "A gentle active that supports a more even tone and can help marks fade over time.",
+      "educationOnly": false
+    },
+    {
+      "id": "tone-see-derm",
+      "name": "See a dermatologist about stubborn dark patches",
+      "tier": 3,
+      "concerns": [
+        "uneven-tone"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 150,
+      "daysToChange": 56,
+      "safetyNotes": "If patches are new, spreading, changing shape or colour, or very dark, get them checked promptly. Ask for someone experienced with deeper skin tones.",
+      "description": "A dermatologist can tell what is causing the patches and suggest safe treatments for your skin tone.",
+      "educationOnly": false
+    },
+    {
+      "id": "tone-peels-lasers-info",
+      "name": "Peels and lasers: what they are and what to weigh up",
+      "tier": 4,
+      "concerns": [
+        "uneven-tone"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 150,
+      "daysToChange": 56,
+      "safetyNotes": "Risks include irritation, burns and, importantly, darker or lighter patches afterwards, which is a higher risk on deeper skin tones. Must be done by a trained professional with experience of your skin tone. Several sessions are often needed.",
+      "description": "Professional treatments that remove or target pigmented skin. Shown here so you understand the benefits and risks, not as a recommendation.",
+      "educationOnly": true
+    },
+    {
+      "id": "lines-sleep-hydrate",
+      "name": "Sleep, hydration and keeping your face relaxed",
+      "tier": 0,
+      "concerns": [
+        "fine-lines"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 0,
+      "daysToChange": 30,
+      "safetyNotes": "",
+      "description": "Good sleep, enough water and noticing when you scrunch your face can all help. Fine lines are a normal part of a life well lived.",
+      "educationOnly": false
+    },
+    {
+      "id": "lines-moisturiser",
+      "name": "Moisturiser with hyaluronic acid",
+      "tier": 1,
+      "concerns": [
+        "fine-lines",
+        "dry-skin",
+        "hollowness",
+        "dull-skin"
+      ],
+      "minutesPerDay": 1,
+      "costGBP": 12,
+      "daysToChange": 14,
+      "safetyNotes": "",
+      "description": "Hydrated skin looks smoother and plumper, so fine lines often look softer. Apply to slightly damp skin.",
+      "educationOnly": false
+    },
+    {
+      "id": "lines-retinol",
+      "name": "Gentle retinol, built up slowly",
+      "tier": 2,
+      "concerns": [
+        "fine-lines",
+        "uneven-tone",
+        "sagging-skin",
+        "neck-and-chest"
+      ],
+      "minutesPerDay": 1,
+      "costGBP": 20,
+      "daysToChange": 84,
+      "safetyNotes": "Not for use in pregnancy or when trying to conceive or breastfeeding. Start two evenings a week and build up. Can cause dryness and peeling. Always use daily sunscreen the next morning. Patch test first.",
+      "description": "A well known ingredient that supports smoother looking skin over time. Slow and steady works best.",
+      "educationOnly": false
+    },
+    {
+      "id": "lines-see-pharmacist-derm",
+      "name": "Talk to a pharmacist or dermatologist about stronger options",
+      "tier": 3,
+      "concerns": [
+        "fine-lines",
+        "neck-and-chest"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 150,
+      "daysToChange": 56,
+      "safetyNotes": "Stronger prescription retinoids are not suitable for everyone, including in pregnancy. A professional can check what is right for you.",
+      "description": "If gentle steps have helped but you want to explore more, a professional can talk through options safely.",
+      "educationOnly": false
+    },
+    {
+      "id": "lines-injectables-info",
+      "name": "Muscle relaxing injections and filler: what they are and what to weigh up",
+      "tier": 4,
+      "concerns": [
+        "fine-lines"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 250,
+      "daysToChange": 14,
+      "safetyNotes": "Only ever done by a properly trained, registered professional. Risks include bruising, asymmetry, a frozen look and, rarely, serious complications. Results are temporary and need repeating, and ongoing costs add up. Take time before deciding, and speak to a GP if you have any doubts.",
+      "description": "Treatments a professional places in or under the skin to soften lines. Shown here for education only, so you can choose from a place of knowledge rather than pressure.",
+      "educationOnly": true
+    },
+    {
+      "id": "hollow-nourish-habit",
+      "name": "Eat enough protein and keep your weight steady",
+      "tier": 0,
+      "concerns": [
+        "hollowness"
+      ],
+      "minutesPerDay": 5,
+      "costGBP": 0,
+      "daysToChange": 60,
+      "safetyNotes": "",
+      "description": "Face fullness comes partly from fat and muscle, so very low intake or fast weight loss can make cheeks look more hollow. If you are losing weight without trying, see a GP.",
+      "educationOnly": false
+    },
+    {
+      "id": "hollow-peptide",
+      "name": "Peptide serum for a firmer, plumper look",
+      "tier": 2,
+      "concerns": [
+        "hollowness",
+        "sagging-skin"
+      ],
+      "minutesPerDay": 1,
+      "costGBP": 25,
+      "daysToChange": 56,
+      "safetyNotes": "Patch test first and stop if it irritates. Ask a pharmacist first if you are pregnant or breastfeeding.",
+      "description": "Supports skin that looks smoother and fuller on the surface, but cannot replace volume lost underneath.",
+      "educationOnly": false
+    },
+    {
+      "id": "hollow-see-gp",
+      "name": "Talk to a GP or dermatologist about changes in face volume",
+      "tier": 3,
+      "concerns": [
+        "hollowness"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 0,
+      "daysToChange": 28,
+      "safetyNotes": "Get changes checked if they are sudden, affect one side only, or come with other symptoms such as weight loss, pain or tiredness.",
+      "description": "If your face has changed shape noticeably, a professional can check whether anything medical is going on and talk through options.",
+      "educationOnly": false
+    },
+    {
+      "id": "hollow-filler-info",
+      "name": "Facial filler: what it is and what to weigh up",
+      "tier": 4,
+      "concerns": [
+        "hollowness"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 350,
+      "daysToChange": 14,
+      "safetyNotes": "Only ever done by a properly trained, registered professional. Risks include bruising, lumps, swelling that lasts, an overfilled look and, rarely, serious complications. Results are temporary and need topping up. Take time before deciding.",
+      "description": "A treatment where a professional places a gel under the skin to restore volume. Shown here so you can make an informed choice, not as a recommendation.",
+      "educationOnly": true
+    },
+    {
+      "id": "sag-sun-sleep-massage",
+      "name": "Protect from the sun, sleep well, try gentle face massage",
+      "tier": 0,
+      "concerns": [
+        "sagging-skin"
+      ],
+      "minutesPerDay": 5,
+      "costGBP": 0,
+      "daysToChange": 90,
+      "safetyNotes": "",
+      "description": "Sun damage breaks down the support in skin, so protection is mostly prevention. Massage can feel lovely and ease puffiness, but it will not lift.",
+      "educationOnly": false
+    },
+    {
+      "id": "sag-see-pro",
+      "name": "Talk to a dermatologist or aesthetic doctor about loose skin",
+      "tier": 3,
+      "concerns": [
+        "sagging-skin"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 150,
+      "daysToChange": 56,
+      "safetyNotes": "Check what is realistic for your skin, age and goals before spending money on any treatment. Choose a registered professional.",
+      "description": "A professional can explain what is likely to help your skin and what is not worth paying for.",
+      "educationOnly": false
+    },
+    {
+      "id": "sag-devices-info",
+      "name": "Skin tightening devices and lifts: what they are and what to weigh up",
+      "tier": 4,
+      "concerns": [
+        "sagging-skin"
+      ],
+      "minutesPerDay": 0,
+      "costGBP": 400,
+      "daysToChange": 84,
+      "safetyNotes": "Only ever done by a trained professional. Risks include burns, uneven results and, for surgery, anaesthetic and recovery time. Results vary and are not always permanent. Take time before deciding.",
+      "description": "Treatments that use heat or surgery to tighten tissue. Shown here for education only, so you can understand the options and the risks.",
+      "educationOnly": true
+    },
+    {
+      "id": "dull-daylight-sleep",
+      "name": "Daylight, a short walk and a good night's sleep",
+      "tier": 0,
+      "concerns": [
+        "dull-skin"
+      ],
+      "minutesPerDay": 10,
+      "costGBP": 0,
+      "daysToChange": 14,
+      "safetyNotes": "",
+      "description": "Fresh air and steadier sleep can help skin look more awake.",
+      "educationOnly": false
+    },
+    {
+      "id": "neck-cover-posture",
+      "name": "Cover up in strong sun and take breaks from looking down at your phone",
+      "tier": 0,
+      "concerns": [
+        "neck-and-chest"
+      ],
+      "minutesPerDay": 2,
+      "costGBP": 0,
+      "daysToChange": 90,
+      "safetyNotes": "",
+      "description": "Neck skin is thinner and often forgotten. Shade and posture breaks help prevent lines.",
+      "educationOnly": false
+    },
+    {
+      "id": "neck-extend-spf",
+      "name": "Take sunscreen and moisturiser down to your neck and chest",
+      "tier": 1,
+      "concerns": [
+        "neck-and-chest"
+      ],
+      "minutesPerDay": 1,
+      "costGBP": 0,
+      "daysToChange": 56,
+      "safetyNotes": "",
+      "description": "Same routine as your face, just a little further. It costs nothing extra if you already use them.",
+      "educationOnly": false
+    }
+  ]
+}
