@@ -1,3 +1,4 @@
+import { VOICES, type VoiceId } from '@day31/voice';
 import {
   formatAuthDisplayName,
   type AuthStatus,
@@ -14,7 +15,9 @@ interface SettingsSheetProps {
   onDisableCamera: () => void;
   voiceSupported: boolean;
   voiceOn: boolean;
+  voiceId: VoiceId;
   onToggleVoice: () => void;
+  onSelectVoice: (id: VoiceId) => void;
   onStartScan: () => void;
   onOpenPlan: () => void;
   onOpenMemory: () => void;
@@ -40,7 +43,9 @@ export function SettingsSheet({
   onDisableCamera,
   voiceSupported,
   voiceOn,
+  voiceId,
   onToggleVoice,
+  onSelectVoice,
   onStartScan,
   onOpenPlan,
   onOpenMemory,
@@ -123,15 +128,38 @@ export function SettingsSheet({
           </button>
 
           {voiceSupported && (
-            <button
-              type="button"
-              className="settings-row"
-              onClick={onToggleVoice}
-              aria-pressed={voiceOn}
-            >
-              <span className="settings-row__label">Voice guide</span>
-              <span className="settings-row__value">{voiceOn ? 'On' : 'Off'}</span>
-            </button>
+            <>
+              <button
+                type="button"
+                className="settings-row"
+                onClick={onToggleVoice}
+                aria-pressed={voiceOn}
+              >
+                <span className="settings-row__label">Voice guide</span>
+                <span className="settings-row__value">{voiceOn ? 'On' : 'Off'}</span>
+              </button>
+
+              {voiceOn && (
+                <div className="settings-voices" role="radiogroup" aria-label="Mirror voice">
+                  {VOICES.map((v) => {
+                    const selected = v.id === voiceId;
+                    return (
+                      <button
+                        key={v.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        className={`settings-voice-option ${selected ? 'is-selected' : ''}`}
+                        onClick={() => onSelectVoice(v.id)}
+                      >
+                        <span className="settings-voice-option__label">{v.label}</span>
+                        <span className="settings-voice-option__summary">{v.summary}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </>
           )}
 
           <button

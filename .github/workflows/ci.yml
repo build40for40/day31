@@ -49,6 +49,7 @@ jobs:
       cancel-in-progress: false
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
     steps:
       - uses: build40for40/actions/setup@v1
         id: setup
@@ -58,4 +59,5 @@ jobs:
           working-directory: apps/landing
           secrets: |
             ANTHROPIC_API_KEY
+            ELEVENLABS_API_KEY
           package-manager: ${{ steps.setup.outputs.package-manager }}
