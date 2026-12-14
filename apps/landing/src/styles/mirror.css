@@ -90,7 +90,6 @@ body,
   width: 100%;
   height: 100%;
   pointer-events: none;
-  transform: scaleX(-1);
 }
 
 /* Whisper-soft edge scrims for side-rail readability without touching the center */
@@ -649,6 +648,8 @@ body,
   stroke: var(--ink);
 }
 
+.scan-oval.is-locked .scan-oval__ring,
+.scan-oval.is-locked .scan-oval__cardinal,
 .scan-oval--capturing .scan-oval__ring,
 .scan-oval--capturing .scan-oval__cardinal {
   stroke: var(--hud-accent);

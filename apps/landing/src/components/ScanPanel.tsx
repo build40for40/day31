@@ -1,13 +1,17 @@
+import type { MeshStatus } from '../hooks/useFaceMesh';
 import { SCAN_STEPS, type UseGuidedScanResult } from '../hooks/useGuidedScan';
+import { HINT_COPY, type AlignmentMetrics } from '../lib/vision/alignment';
 
 interface ScanPanelProps {
   scan: UseGuidedScanResult;
   /** True once a scan has been accepted this session. */
   hasScan: boolean;
+  meshStatus: MeshStatus;
+  alignment: AlignmentMetrics;
 }
 
 /** Guided scan prompts and controls. Lives on the right rail, never over the face. */
-export function ScanPanel({ scan, hasScan }: ScanPanelProps) {
+export function ScanPanel({ scan, hasScan, meshStatus, alignment }: ScanPanelProps) {
   const { phase, stepIndex, frameScores, bestFrame, errorMessage, start, retake, accept, cancel } = scan;
   const scanning = phase === 'aligning' || phase === 'capturing';
 
@@ -23,6 +27,35 @@ export function ScanPanel({ scan, hasScan }: ScanPanelProps) {
           </dd>
         </div>
       ))}
+    </dl>
+  );
+
+  const meshLive = meshStatus === 'ready';
+  // Live geometry from the mesh, in the open, while lining up
+  const meshReadout = meshLive && phase === 'aligning' && (
+    <dl className="hud-readout" aria-label="Face alignment">
+      <div className={`hud-readout__row ${alignment.aligned ? 'is-kept' : ''}`}>
+        <dt>Face</dt>
+        <dd>{alignment.found ? (alignment.aligned ? 'Locked' : 'Tracking') : 'Searching'}</dd>
+      </div>
+      {alignment.found && (
+        <>
+          <div className="hud-readout__row">
+            <dt>Tilt</dt>
+            <dd>{alignment.rollDeg.toFixed(1)}°</dd>
+          </div>
+          <div className="hud-readout__row">
+            <dt>Offset</dt>
+            <dd>
+              {Math.round(alignment.offsetX * 100)},{Math.round(alignment.offsetY * 100)}
+            </dd>
+          </div>
+          <div className="hud-readout__row">
+            <dt>Fill</dt>
+            <dd>{Math.round(alignment.sizeRatio * 100)}%</dd>
+          </div>
+        </>
+      )}
     </dl>
   );
 
@@ -60,8 +93,13 @@ export function ScanPanel({ scan, hasScan }: ScanPanelProps) {
           ))}
         </ol>
         <p className="rail-copy rail-copy--muted scan-hint">
-          {phase === 'capturing' ? 'Snapping now…' : current.hint}
+          {phase === 'capturing'
+            ? 'Snapping now…'
+            : meshLive && current.id !== 'hair'
+              ? HINT_COPY[alignment.hint]
+              : current.hint}
         </p>
+        {meshReadout}
         {telemetry}
         <button type="button" className="mirror-action mirror-action--ghost" onClick={cancel}>
           Stop scan

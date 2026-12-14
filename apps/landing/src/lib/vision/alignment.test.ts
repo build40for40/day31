@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+
+import { coverMapping, measureAlignment, toScreen, type Landmark } from './alignment';
+
+/** A fake 468 point face: a box of points plus the few named ones we read. */
+function fakeFace({ cx, cy, w, h, tilt = 0, noseShift = 0 }: {
+  cx: number; cy: number; w: number; h: number; tilt?: number; noseShift?: number;
+}): Landmark[] {
+  const pts: Landmark[] = [];
+  for (let i = 0; i < 468; i += 1) {
+    const a = (i / 468) * Math.PI * 2;
+    pts.push({ x: cx + (Math.cos(a) * w) / 2, y: cy + (Math.sin(a) * h) / 2 });
+  }
+  pts[33] = { x: cx - w * 0.3, y: cy - h * 0.1 - tilt };
+  pts[263] = { x: cx + w * 0.3, y: cy - h * 0.1 + tilt };
+  pts[234] = { x: cx - w / 2, y: cy };
+  pts[454] = { x: cx + w / 2, y: cy };
+  pts[1] = { x: cx + noseShift, y: cy };
+  return pts;
+}
+
+// A square video in a square stage keeps the maths readable
+const mapping = coverMapping(1000, 1000, 1000, 1000);
+const oval = { x: 350, y: 250, width: 300, height: 400 };
+
+describe('coverMapping and toScreen', () => {
+  it('mirrors x and fills the box', () => {
+    const m = coverMapping(1920, 1080, 390, 844);
+    expect(m.scale).toBeCloseTo(844 / 1080);
+    const left = toScreen({ x: 0, y: 0.5 }, m);
+    const right = toScreen({ x: 1, y: 0.5 }, m);
+    expect(left.x).toBeGreaterThan(right.x);
+    expect(left.y).toBeCloseTo(422);
+  });
+});
+
+describe('measureAlignment', () => {
+  it('reports no face without landmarks', () => {
+    expect(measureAlignment(undefined, mapping, oval).found).toBe(false);
+  });
+
+  it('locks on a centred, level, well sized face', () => {
+    const m = measureAlignment(fakeFace({ cx: 0.5, cy: 0.45, w: 0.26, h: 0.34 }), mapping, oval);
+    expect(m.hint).toBe('locked');
+    expect(m.aligned).toBe(true);
+  });
+
+  it('asks to come closer when the face is small', () => {
+    expect(measureAlignment(fakeFace({ cx: 0.5, cy: 0.45, w: 0.1, h: 0.15 }), mapping, oval).hint).toBe('closer');
+  });
+
+  it('asks to centre when the face is off to one side', () => {
+    expect(measureAlignment(fakeFace({ cx: 0.3, cy: 0.45, w: 0.26, h: 0.34 }), mapping, oval).hint).toBe('centre');
+  });
+
+  it('asks to level a tilted head', () => {
+    const m = measureAlignment(fakeFace({ cx: 0.5, cy: 0.45, w: 0.26, h: 0.34, tilt: 0.04 }), mapping, oval);
+    expect(Math.abs(m.rollDeg)).toBeGreaterThan(7);
+    expect(m.hint).toBe('level');
+  });
+
+  it('asks to face straight on when turned', () => {
+    expect(
+      measureAlignment(fakeFace({ cx: 0.5, cy: 0.45, w: 0.26, h: 0.34, noseShift: 0.06 }), mapping, oval).hint,
+    ).toBe('straight');
+  });
+});
