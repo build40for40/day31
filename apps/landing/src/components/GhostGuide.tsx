@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { GUIDES, guideImage, type GuidePose } from '../lib/guides';
+import { GUIDES, guideImage, guidesForGender, type GuideGender, type GuidePose } from '../lib/guides';
 
 const POSES: readonly GuidePose[] = ['straight', 'left', 'right', 'up', 'down'];
 
@@ -41,7 +41,8 @@ export function GhostGuide({ guideId, pose, locked }: GhostGuideProps) {
   );
 }
 
-export function nextGuideId(current: string): string {
-  const i = GUIDES.findIndex((g) => g.id === current);
-  return GUIDES[(i + 1) % GUIDES.length].id;
+export function nextGuideId(current: string, gender?: GuideGender): string {
+  const pool = gender ? guidesForGender(gender) : GUIDES;
+  const i = pool.findIndex((g) => g.id === current);
+  return pool[(i + 1) % pool.length].id;
 }
