@@ -90,6 +90,11 @@ export interface PlanInput {
    * tier 0. Only tiers 0 to 3 are used.
    */
   startTiers?: Record<ConcernId, Tier>;
+  /**
+   * Optional. When true, spare time and budget go on the next best steps for the same concerns (up
+   * to tier 2), so raising a slider adds steps. Off by default: the plan stays the gentlest that works.
+   */
+  useSpare?: boolean;
 }
 
 export type RoutinePeriod = "morning" | "evening" | "any";

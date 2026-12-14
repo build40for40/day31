@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { devCatalogue, seedCatalogue } from "@day31/catalogue/active";
+import { activeCatalogue, devCatalogue, seedCatalogue } from "@day31/catalogue/active";
 import type { Catalogue, CatalogueEntry } from "@day31/catalogue";
 import type { Concern, PlanInput } from "@day31/journey";
 import { checkGuardrails } from "@day31/voice";
@@ -407,5 +407,45 @@ describe("isPlaceholderCatalogue", () => {
   it("passes through the catalogue flag", () => {
     expect(isPlaceholderCatalogue(devCatalogue)).toBe(true);
     expect(isPlaceholderCatalogue({ ...devCatalogue, placeholder: false })).toBe(false);
+  });
+});
+
+describe("useSpare: raising a slider adds steps", () => {
+  const ids = (p: ReturnType<typeof buildPlan>) => p.steps.map((s) => s.entryId);
+
+  it("off by default: more time and budget change nothing", () => {
+    const small = buildPlan(input(["dry-skin"], 20, 30), activeCatalogue, NOW);
+    const big = buildPlan(input(["dry-skin"], 30, 150), activeCatalogue, NOW);
+    expect(ids(big)).toEqual(ids(small));
+  });
+
+  it("on: more time and budget only ever add steps, and never break the sliders", () => {
+    const grid = [[5, 0], [10, 30], [20, 60], [30, 150]] as const;
+    let previous: string[] = [];
+    for (const [minutes, budget] of grid) {
+      const plan = buildPlan(input(["dry-skin", "dark-circles"], minutes, budget, { useSpare: true }), activeCatalogue, NOW);
+      expect(plan.totalMinutesPerDay).toBeLessThanOrEqual(minutes);
+      expect(plan.totalCostGBP).toBeLessThanOrEqual(budget);
+      expect(plan.steps.every((s) => s.tier <= 2)).toBe(true);
+      expect(ids(plan)).toEqual(expect.arrayContaining(previous.filter((id) => plan.steps.some((s) => s.entryId === id))));
+      expect(plan.steps.length).toBeGreaterThanOrEqual(previous.length);
+      previous = ids(plan);
+    }
+  });
+
+  it("on: a big budget gives more than the gentlest plan", () => {
+    const base = buildPlan(input(["dry-skin", "dark-circles"], 30, 150), activeCatalogue, NOW);
+    const full = buildPlan(input(["dry-skin", "dark-circles"], 30, 150, { useSpare: true }), activeCatalogue, NOW);
+    expect(full.steps.length).toBeGreaterThan(base.steps.length);
+  });
+
+  it("on: never adds education only, tier 3 or tier 4 steps", () => {
+    const plan = buildPlan(input(["dark-circles", "fine-lines"], 30, 500, { useSpare: true }), activeCatalogue, NOW);
+    expect(plan.steps.every((s) => s.tier <= 2)).toBe(true);
+  });
+
+  it("on: respects startTiers on a rebuild", () => {
+    const plan = buildPlan(input(["dry-skin"], 30, 150, { useSpare: true, startTiers: { "dry-skin": 2 } }), activeCatalogue, NOW);
+    expect(plan.steps.every((s) => s.tier >= 2)).toBe(true);
   });
 });

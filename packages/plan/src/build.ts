@@ -148,6 +148,40 @@ export function buildPlan(input: PlanInput, catalogue: Catalogue, now: Date = ne
     minutesLeft -= c.entry.minutesPerDay;
     penceLeft -= toPence(c.entry.costGBP);
   }
+  // 3b. Use what the sliders give. Spare time and budget go on the next best steps for the same
+  // concerns (up to tier 2, never education only, never tier 3 unless a concern is flagged): gentlest
+  // first, then the most concerns helped, then cheapest. So raising a slider can only add steps.
+  const have = new Set(kept.map((c) => c.entry.id));
+  const extras = new Map<string, Candidate>();
+  for (const e of input.useSpare ? catalogue.entries : []) {
+    if (have.has(e.id) || e.educationOnly || e.tier > 2) continue;
+    const helped = concerns.filter((c) => e.concerns.includes(c.id));
+    if (helped.length === 0) continue;
+    // Never go below where a rebuild says to start.
+    if (helped.every((c) => (input.startTiers?.[c.id] ?? 0) > e.tier)) continue;
+    extras.set(e.id, {
+      entry: e,
+      professional: false,
+      concerns: helped.map((c) => c.id),
+      impact: helped.reduce((sum, c) => sum + (Number.isFinite(c.confidence) ? c.confidence : 1), 0),
+      firstConcern: Math.min(...helped.map((c) => concernIndex.get(c.id) ?? 0)),
+    });
+  }
+  const extraRanked = [...extras.values()].sort(
+    (a, b) =>
+      a.entry.tier - b.entry.tier ||
+      b.impact - a.impact ||
+      a.entry.costGBP - b.entry.costGBP ||
+      a.entry.minutesPerDay - b.entry.minutesPerDay ||
+      a.entry.id.localeCompare(b.entry.id),
+  );
+  for (const c of extraRanked) {
+    if (c.entry.minutesPerDay > minutesLeft || toPence(c.entry.costGBP) > penceLeft) continue;
+    kept.push(c);
+    candidates.push(c);
+    minutesLeft -= c.entry.minutesPerDay;
+    penceLeft -= toPence(c.entry.costGBP);
+  }
   for (const e of skipped.values()) {
     if (chosen.has(e.id)) continue;
     drop(e, concerns.filter((c) => e.concerns.includes(c.id)).map((c) => c.id), e.minutesPerDay > maxMinutes ? "minutes" : "budget");
