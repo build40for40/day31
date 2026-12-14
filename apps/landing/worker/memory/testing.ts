@@ -4,7 +4,7 @@ import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { vi } from 'vitest';
 import { WORKOS_CLIENT_IDS } from '../../src/lib/auth/workos';
 import { workosIssuer } from '../auth';
-import { API_PREFIX } from '../index';
+import { API_PREFIX } from '../api';
 import type { MirrorMemory } from './brain';
 
 export type ClaudeBlock =

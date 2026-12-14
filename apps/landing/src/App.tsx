@@ -1,13 +1,28 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AfterPicture } from './components/AfterPicture';
+import { ConcernPicker } from './components/ConcernPicker';
+import { FitControls } from './components/FitControls';
 import { LeftRail } from './components/LeftRail';
 import { MirrorStage } from './components/MirrorStage';
+import { PlanPreview } from './components/PlanPreview';
 import { RightRail } from './components/RightRail';
 import { ScanPanel } from './components/ScanPanel';
 import { useAuth } from './hooks/useAuth';
 import { useFaceMesh, type UseFaceMeshResult } from './hooks/useFaceMesh';
+import { HINT_COPY, NO_FACE } from './lib/vision/alignment';
+import { DONE_LINE, STEP_LINES } from './lib/scan/voiceLines';
+import { useVoiceGuide } from './hooks/useVoiceGuide';
+import { nearestByIta } from './lib/vision/skinTone';
+import { DEFAULT_GUIDE_ID, GUIDES, ROOM_LIGHT_BIAS, type GuidePose } from './lib/guides';
+import { nextGuideId } from './components/GhostGuide';
+import { SCAN_STEPS } from './hooks/useGuidedScan';
 import { FRAME_COUNT, useGuidedScan, type ScanPhoto } from './hooks/useGuidedScan';
 import { useJournal } from './hooks/useJournal';
 import { useMirrorCamera } from './hooks/useMirrorCamera';
+import { activeCatalogue } from '@day31/catalogue/active';
+import { useFreeText } from './hooks/useFreeText';
+import { usePlan } from './hooks/usePlan';
+import { useSpeechInput } from './hooks/useSpeechInput';
 import { useRoutine } from './hooks/useRoutine';
 import { MemoryClient } from './lib/memory/client';
 
@@ -36,10 +51,38 @@ export function App() {
   // The accepted scan photo. Card 8's results screen reads this.
   const [scanPhoto, setScanPhoto] = useState<ScanPhoto | null>(null);
 
+  // Which journey panel is open on the right. Card 8's results screen takes
+  // over the 'plan' view.
+  const [journeyView, setJourneyView] = useState<'none' | 'picker' | 'plan'>('none');
+  const journey = usePlan();
+
+  // "Tell me in your own words": typed or spoken text is matched to catalogue concerns and
+  // pre-selects the chips below it. Signed in people get the assistant with the offline mapper as
+  // fallback; guests only use the offline mapper. It never submits a plan.
+  const freeText = useFreeText({
+    catalogue: activeCatalogue,
+    onUnderstood: journey.addPicks,
+    isAuthenticated: auth.status === 'signed-in',
+    getAccessToken: auth.getAccessToken,
+  });
+  const speech = useSpeechInput();
+  const { setText: setFreeText, text: freeTextValue } = freeText;
+  const toggleDictation = useCallback(() => {
+    if (speech.listening) {
+      speech.stop();
+      return;
+    }
+    const base = freeTextValue.trim();
+    speech.start((heard) => setFreeText(base ? `${base} ${heard}` : heard));
+  }, [speech, freeTextValue, setFreeText]);
+
   // Seam for the rest of the journey: card 4 sends photo.blob to Ben's
-  // /analyze route here, then card 8 shows the results.
+  // /analyze route here and feeds its Concern[] into usePlan, then card 8
+  // shows the results. Until that exists, the scan hands off to the concern
+  // picker (the person taps what they want to work on themselves).
   const handleScanComplete = useCallback((photo: ScanPhoto) => {
     setScanPhoto(photo);
+    setJourneyView('picker');
   }, []);
 
   // The scan reads the mesh and the mesh runs during the scan, so the scan
@@ -48,7 +91,7 @@ export function App() {
   const readAlignment = useCallback(
     () => ({
       available: meshRef.current?.status === 'ready',
-      aligned: meshRef.current?.readMetrics().aligned ?? false,
+      metrics: meshRef.current?.readMetrics() ?? NO_FACE,
     }),
     [],
   );
@@ -68,6 +111,82 @@ export function App() {
     active: scan.phase === 'aligning' || scan.phase === 'capturing',
   });
   meshRef.current = mesh;
+
+  // Guide face: matched once to the measured skin tone, until they swap it
+  const [autoGuideId, setAutoGuideId] = useState<string | null>(null);
+  const [pickedGuideId, setPickedGuideId] = useState<string | null>(null);
+  useEffect(() => {
+    // Camera paused: the next person gets a fresh match
+    if (status !== 'live' && autoGuideId !== null) setAutoGuideId(null);
+  }, [status, autoGuideId]);
+  useEffect(() => {
+    if (autoGuideId === null && mesh.skinIta !== null) {
+      setAutoGuideId(nearestByIta(GUIDES, mesh.skinIta + ROOM_LIGHT_BIAS).id);
+    }
+  }, [autoGuideId, mesh.skinIta]);
+  const guideId = pickedGuideId ?? autoGuideId ?? DEFAULT_GUIDE_ID;
+  const changeGuide = useCallback(() => setPickedGuideId(nextGuideId(guideId)), [guideId]);
+
+  const scanning = scan.phase === 'aligning' || scan.phase === 'capturing';
+  const stepId = SCAN_STEPS[scan.stepIndex]?.id;
+  const ghostPose: GuidePose =
+    stepId === 'left' || stepId === 'right' || stepId === 'up' || stepId === 'down' ? stepId : 'straight';
+  // Wait for a skin tone reading (or a dead mesh) so the guide doesn't swap mid fade in
+  const guideReady = pickedGuideId !== null || autoGuideId !== null || mesh.status !== 'ready';
+
+  // Voice guide: says each step out loud, plus a nudge if you drift
+  const voice = useVoiceGuide();
+  const { say } = voice;
+  const startScan = useCallback(() => {
+    // Speak inside the click so iOS Safari allows it
+    say(STEP_LINES.straight);
+    scan.start();
+  }, [say, scan]);
+  const retakeScan = useCallback(() => {
+    say(STEP_LINES.straight);
+    scan.retake();
+  }, [say, scan]);
+  const spokenStepRef = useRef(-1);
+  useEffect(() => {
+    if (scan.phase === 'aligning') {
+      if (spokenStepRef.current !== scan.stepIndex) {
+        // Step one was already said by the click that started it
+        if (scan.stepIndex > 0) say(STEP_LINES[SCAN_STEPS[scan.stepIndex].id]);
+        spokenStepRef.current = scan.stepIndex;
+      }
+    } else {
+      if (scan.phase === 'done') say(DONE_LINE);
+      if (scan.phase === 'error' && scan.errorMessage) say(scan.errorMessage);
+      spokenStepRef.current = -1;
+    }
+  }, [scan.phase, scan.stepIndex, scan.errorMessage, say]);
+  // Nudges only on straight ahead and hold still, only if the same one has
+  // stuck for a couple of seconds, and never more than every 4 seconds
+  const lastNudgeRef = useRef(0);
+  const hint = mesh.metrics.hint;
+  useEffect(() => {
+    if (scan.phase !== 'aligning' || (stepId !== 'straight' && stepId !== 'still')) return;
+    if (hint === 'locked') return;
+    const t = window.setTimeout(() => {
+      if (Date.now() - lastNudgeRef.current < 4000) return;
+      lastNudgeRef.current = Date.now();
+      say(HINT_COPY[hint]);
+    }, 2200);
+    return () => window.clearTimeout(t);
+  }, [hint, scan.phase, stepId, say]);
+
+  const scanStatus = (() => {
+    const total = SCAN_STEPS.length;
+    if (scan.phase === 'aligning') {
+      const step = SCAN_STEPS[scan.stepIndex];
+      const tracking = mesh.status === 'ready' && (stepId === 'straight' || stepId === 'still');
+      const state = tracking ? (mesh.metrics.aligned ? 'Locked' : mesh.metrics.found ? 'Tracking' : 'Searching') : 'Scanning';
+      return `${state} · ${scan.stepIndex + 1}/${total} · ${step.label}`;
+    }
+    if (scan.phase === 'capturing') return `Capturing · ${Math.min(scan.frameScores.length + 1, FRAME_COUNT)}/${FRAME_COUNT}`;
+    if (scan.phase === 'error') return 'Scan paused';
+    return null;
+  })();
 
   const {
     period,
@@ -107,6 +226,14 @@ export function App() {
         meshStatus={mesh.status}
         meshPoints={mesh.pointCount}
         faceLocked={mesh.metrics.aligned}
+        ghost={
+          scanning && guideReady && stepId !== 'hair'
+            ? { guideId, pose: ghostPose, label: SCAN_STEPS[scan.stepIndex]?.label ?? '' }
+            : null
+        }
+        stepProgress={scan.stepProgress}
+        shots={scan.shots}
+        statusLabel={scanStatus}
       />
 
       <div className="mirror-rails">
@@ -142,10 +269,65 @@ export function App() {
           authError={auth.errorMessage}
           onSignIn={auth.signIn}
           onSignOut={auth.signOut}
+          onPickConcerns={() => setJourneyView('picker')}
           scanActive={scan.phase === 'aligning' || scan.phase === 'capturing' || scan.phase === 'done'}
-          scanSlot={<ScanPanel scan={scan} hasScan={scanPhoto !== null} meshStatus={mesh.status} alignment={mesh.metrics} />}
+          scanSlot={
+            <ScanPanel
+              scan={{ ...scan, start: startScan, retake: retakeScan }}
+              hasScan={scanPhoto !== null}
+              meshStatus={mesh.status}
+              voiceSupported={voice.supported}
+              voiceOn={voice.enabled}
+              onToggleVoice={voice.toggle}
+              alignment={mesh.metrics}
+              guideMatched={pickedGuideId === null && autoGuideId !== null}
+              onChangeGuide={changeGuide}
+              skinIta={mesh.skinIta}
+            />
+          }
         />
       </div>
+
+      {journeyView === 'picker' && (
+        <ConcernPicker
+          options={journey.options}
+          picked={journey.picked}
+          nothing={journey.nothing}
+          answered={journey.answered}
+          onToggle={journey.togglePick}
+          onToggleNothing={journey.toggleNothing}
+          onShowPlan={() => setJourneyView('plan')}
+          onClose={() => setJourneyView('none')}
+          freeText={{
+            text: freeText.text,
+            onTextChange: freeText.setText,
+            working: freeText.working,
+            result: freeText.result,
+            onSubmit: () => void freeText.submit(),
+            speech: {
+              supported: speech.supported,
+              listening: speech.listening,
+              problem: speech.problem,
+              onToggle: toggleDictation,
+            },
+          }}
+        />
+      )}
+
+      {/* STAND-IN: card 8's results screen replaces PlanPreview here. Keep <FitControls>
+          (card 7): render it in the new screen the same way, it only needs plan and constraints. */}
+      {journeyView === 'plan' && (
+        <PlanPreview
+          plan={journey.plan}
+          placeholder={journey.placeholder}
+          controls={
+            <FitControls constraints={journey.constraints} onChange={journey.setConstraints} plan={journey.plan} />
+          }
+          afterPicture={<AfterPicture plan={journey.plan} photo={scanPhoto} />}
+          onEdit={() => setJourneyView('picker')}
+          onClose={() => setJourneyView('none')}
+        />
+      )}
     </main>
   );
 }

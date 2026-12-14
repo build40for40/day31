@@ -1,0 +1,113 @@
+import type { ReactNode } from 'react';
+import type { Plan } from '@day31/journey';
+import { shoppingList } from '@day31/plan';
+import { NOT_MEDICAL_ADVICE_NOTE, SEE_A_PROFESSIONAL_NOTE } from '@day31/voice';
+
+import { formatGBP, formatMinutes, groupByPeriod } from '../lib/plan/preview';
+import '../styles/plan-preview.css';
+
+interface PlanPreviewProps {
+  plan: Plan;
+  /** Show the "Demo data" badge: the catalogue is dummy content. */
+  placeholder: boolean;
+  /** Optional slot for the fit sliders (card 7), shown above the plan. */
+  controls?: ReactNode;
+  /** Optional slot for the opt-in after picture, shown under the steps. */
+  afterPicture?: ReactNode;
+  onEdit: () => void;
+  onClose: () => void;
+}
+
+/**
+ * STAND-IN plan view so the demo runs end to end (scan, pick, plan).
+ * Lawrence's results screen (card 8) replaces this whole file, plus
+ * styles/plan-preview.css and lib/plan/preview.ts. The only wiring is in
+ * App.tsx where <PlanPreview> is rendered from usePlan().plan, so swapping
+ * it is one import and one element.
+ */
+export function PlanPreview({ plan, placeholder, controls, afterPicture, onEdit, onClose }: PlanPreviewProps) {
+  const groups = groupByPeriod(plan);
+  const shopping = shoppingList(plan);
+
+  return (
+    <section className="plan-preview" aria-label="Your plan">
+      <header className="plan-preview__header">
+        <p className="eyebrow">Your plan</p>
+        {placeholder && <span className="plan-preview__badge">Demo data</span>}
+        <button type="button" className="mirror-action mirror-action--ghost" onClick={onClose}>
+          Close
+        </button>
+      </header>
+
+      {controls}
+
+      <div className="plan-preview__body">
+        {plan.leadsWithProfessional && <p className="plan-preview__note">{SEE_A_PROFESSIONAL_NOTE}</p>}
+
+        {plan.steps.length === 0 ? (
+          <p className="rail-copy">
+            {plan.concerns.length === 0
+              ? 'Nothing to change, then. Keep doing what you love, and we will check in again in '
+              : 'We have no steps for that yet. We will check in again in '}
+            {plan.checkInAfterDays} days.
+          </p>
+        ) : (
+          <>
+            <p className="plan-preview__totals">
+              {formatMinutes(plan.totalMinutesPerDay)} a day, {formatGBP(plan.totalCostGBP)} to start. Check in after{' '}
+              {plan.checkInAfterDays} days.
+            </p>
+
+            {groups.map((group) => (
+              <div key={group.period} className="plan-preview__group">
+                <h3 className="plan-preview__heading">
+                  {group.label} <span>{formatMinutes(group.minutes)}</span>
+                </h3>
+                <ul className="plan-preview__steps">
+                  {group.steps.map((step) => (
+                    <li key={step.entryId}>
+                      <span className="plan-preview__step-name">{step.name}</span>
+                      <span className="plan-preview__step-meta">
+                        {formatMinutes(step.minutesPerDay)} · {formatGBP(step.costGBP)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+
+            {shopping.itemCount > 0 && (
+              <div className="plan-preview__group">
+                <h3 className="plan-preview__heading">
+                  Shopping list <span>{formatGBP(shopping.totalGBP)}</span>
+                </h3>
+                {shopping.groups.map((g) => (
+                  <div key={g.tier}>
+                    <p className="plan-preview__tier">{g.label}</p>
+                    <ul className="plan-preview__steps">
+                      {g.items.map((item) => (
+                        <li key={item.entryId}>
+                          <span className="plan-preview__step-name">{item.name}</span>
+                          <span className="plan-preview__step-meta">{formatGBP(item.costGBP)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+
+        {afterPicture}
+      </div>
+
+      <footer className="plan-preview__footer">
+        <button type="button" className="mirror-action mirror-action--primary" onClick={onEdit}>
+          Change my picks
+        </button>
+        <p className="rail-copy rail-copy--muted">{NOT_MEDICAL_ADVICE_NOTE}</p>
+      </footer>
+    </section>
+  );
+}

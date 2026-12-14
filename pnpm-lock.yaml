@@ -177,6 +177,9 @@ importers:
       '@day31/journey':
         specifier: workspace:*
         version: link:../../packages/journey
+      '@day31/plan':
+        specifier: workspace:*
+        version: link:../../packages/plan
       '@day31/voice':
         specifier: workspace:*
         version: link:../../packages/voice

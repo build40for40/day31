@@ -1,6 +1,6 @@
 import { useEffect, useState, type RefObject } from 'react';
 
-import type { ScanPhase } from '../hooks/useGuidedScan';
+import { SCAN_STEPS, type ScanPhase } from '../hooks/useGuidedScan';
 import type { MeshStatus } from '../hooks/useFaceMesh';
 import type { CameraStatus } from '../hooks/useMirrorCamera';
 
@@ -65,7 +65,7 @@ export function HudOverlay({
 
   const phaseDetail =
     scanPhase === 'aligning'
-      ? `Step ${stepIndex + 1}/3`
+      ? `Step ${stepIndex + 1}/${SCAN_STEPS.length}`
       : scanPhase === 'capturing'
         ? `Frame ${Math.min(framesTaken + 1, frameCount)}/${frameCount}`
         : scanPhase === 'done'

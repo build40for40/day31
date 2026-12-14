@@ -1,7 +1,8 @@
 import { env } from 'cloudflare:workers';
 import { runDurableObjectAlarm } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
-import worker, { API_PREFIX } from '../index';
+import { API_PREFIX } from '../api';
+import worker from '../index';
 import { apiFetch, fakeUserId, mockClaude, signTestWorkosToken } from './testing';
 
 describe('MirrorMemory HTTP API (WorkOS-authenticated), Claude turn/ingest loop, and deleteAll wipe', () => {

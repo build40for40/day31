@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { scoreSharpness } from '../lib/scan/sharpness';
+import { NO_FACE, poseReached, type AlignmentMetrics, type TurnPose } from '../lib/vision/alignment';
 
 /**
  * Guided scan (card 1): idle → aligning → capturing → done, or error.
@@ -13,13 +14,17 @@ import { scoreSharpness } from '../lib/scan/sharpness';
 export type ScanPhase = 'idle' | 'aligning' | 'capturing' | 'done' | 'error';
 
 export interface ScanStep {
-  id: 'straight' | 'hair' | 'still';
+  id: 'straight' | TurnPose | 'hair' | 'still';
   label: string;
   hint: string;
 }
 
 export const SCAN_STEPS: readonly ScanStep[] = [
   { id: 'straight', label: 'Look straight ahead', hint: 'Pop your face inside the oval, chin level.' },
+  { id: 'left', label: 'Turn to your left', hint: 'Gently, like you’re checking your profile.' },
+  { id: 'right', label: 'Now to your right', hint: 'Slow and easy, follow your guide.' },
+  { id: 'up', label: 'Chin up a touch', hint: 'Eyes to the ceiling for a second.' },
+  { id: 'down', label: 'Chin down', hint: 'Like you’re reading a good book.' },
   { id: 'hair', label: 'Pull your hair back', hint: 'So we can see your whole face, forehead included.' },
   { id: 'still', label: 'Hold still', hint: 'Three quick snaps, then you can relax.' },
 ];
@@ -35,6 +40,16 @@ export interface ScanPhoto {
   /** Laplacian variance of the chosen frame; higher is sharper. */
   sharpness: number;
   capturedAt: string;
+  /** One frame per head turn, so /analyze can see cheeks and jawline. Empty if skipped. */
+  angles: ScanAngle[];
+}
+
+export interface ScanAngle {
+  pose: TurnPose;
+  blob: Blob;
+  dataUrl: string;
+  /** False when the mesh never saw the turn and we snapped on the timer instead. */
+  confirmed: boolean;
 }
 
 export interface UseGuidedScanOptions {
@@ -46,7 +61,7 @@ export interface UseGuidedScanOptions {
    * available the scan waits for a lock instead of a timer, with a timeout
    * so it never gets stuck. Without it, the timers run as before.
    */
-  readAlignment?: () => { available: boolean; aligned: boolean };
+  readAlignment?: () => { available: boolean; metrics: AlignmentMetrics };
 }
 
 export interface UseGuidedScanResult {
@@ -58,6 +73,10 @@ export interface UseGuidedScanResult {
   frameScores: number[];
   /** Index into frameScores of the frame kept, or -1 before one is chosen. */
   bestFrame: number;
+  /** 0 to 1 through the current step: a hold filling up, or a timer running. */
+  stepProgress: number;
+  /** Bumps every time a photo is taken, so the UI can flash. */
+  shots: number;
   errorMessage: string | null;
   start: () => void;
   retake: () => void;
@@ -65,8 +84,19 @@ export interface UseGuidedScanResult {
   cancel: () => void;
 }
 
-/** How long each aligning prompt stays up before the next one. */
-const ALIGN_STEP_MS = [2200, 2600];
+/** Without the mesh: how long each prompt stays up. */
+const STEP_MS: Record<ScanStep['id'], number> = {
+  straight: 2200,
+  left: 1800,
+  right: 1800,
+  up: 1600,
+  down: 1600,
+  hair: 2600,
+  still: 0,
+};
+/** With the mesh: hold a turn this long before snapping it, or give up after the timeout. */
+const POSE_HOLD_MS = 350;
+const POSE_TIMEOUT_MS = 5000;
 export const FRAME_COUNT = 3;
 const FRAME_GAP_MS = 220;
 const JPEG_QUALITY = 0.88;
@@ -79,19 +109,43 @@ const STILL_TIMEOUT_MS = 3500;
 
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
-/** Resolve once `ok()` has held for holdMs, or after timeoutMs, or when stale. */
-async function waitForHold(ok: () => boolean, holdMs: number, timeoutMs: number, stale: () => boolean) {
+type Progress = (fraction: number) => void;
+
+/**
+ * Resolve once `ok()` has held for holdMs, or after timeoutMs, or when stale.
+ * Reports how far through the hold it is, so the ring can fill as you lock on.
+ */
+async function waitForHold(
+  ok: () => boolean,
+  holdMs: number,
+  timeoutMs: number,
+  stale: () => boolean,
+  onProgress?: Progress,
+) {
   const started = Date.now();
   let heldSince: number | null = null;
   while (!stale() && Date.now() - started < timeoutMs) {
     if (ok()) {
       heldSince ??= Date.now();
-      if (Date.now() - heldSince >= holdMs) return;
+      const held = Date.now() - heldSince;
+      onProgress?.(Math.min(1, held / holdMs));
+      if (held >= holdMs) return;
     } else {
       heldSince = null;
+      onProgress?.(0);
     }
-    await wait(100);
+    await wait(80);
   }
+}
+
+/** A plain timed wait that still reports progress. */
+async function waitTimed(ms: number, stale: () => boolean, onProgress?: Progress) {
+  const started = Date.now();
+  while (!stale() && Date.now() - started < ms) {
+    onProgress?.((Date.now() - started) / ms);
+    await wait(80);
+  }
+  onProgress?.(1);
 }
 
 function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {
@@ -110,6 +164,8 @@ export function useGuidedScan({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [frameScores, setFrameScores] = useState<number[]>([]);
   const [bestFrame, setBestFrame] = useState(-1);
+  const [stepProgress, setStepProgress] = useState(0);
+  const [shots, setShots] = useState(0);
 
   // Bumped on every start, cancel and retake so a stale run quietly stops.
   const runRef = useRef(0);
@@ -127,6 +183,7 @@ export function useGuidedScan({
     setErrorMessage(null);
     setFrameScores([]);
     setBestFrame(-1);
+    setStepProgress(0);
   }, []);
 
   const run = useCallback(async () => {
@@ -140,20 +197,57 @@ export function useGuidedScan({
     setPhase('aligning');
 
     const meshOn = () => alignmentRef.current?.().available ?? false;
-    const locked = () => alignmentRef.current?.().aligned ?? false;
+    const metrics = () => alignmentRef.current?.().metrics ?? NO_FACE;
+    const locked = () => metrics().aligned;
+    const angles: ScanAngle[] = [];
+    // Round to 5% so React doesn't re-render on every tick
+    const progress: Progress = (f) => setStepProgress(Math.round(f * 20) / 20);
+    let baseline: AlignmentMetrics = NO_FACE;
 
-    for (let i = 0; i < ALIGN_STEP_MS.length; i += 1) {
+    for (let i = 0; i < SCAN_STEPS.length - 1; i += 1) {
+      const step = SCAN_STEPS[i];
       setStepIndex(i);
-      // Step one waits for a real lock when the mesh is running
-      if (i === 0 && meshOn()) await waitForHold(locked, LOCK_HOLD_MS, LOCK_TIMEOUT_MS, stale);
-      else await wait(ALIGN_STEP_MS[i]);
+      setStepProgress(0);
+
+      if (step.id === 'straight') {
+        // Wait for a real lock when the mesh is running, and remember how
+        // straight on looks for this face so turns are measured against it
+        if (meshOn()) await waitForHold(locked, LOCK_HOLD_MS, LOCK_TIMEOUT_MS, stale, progress);
+        else await waitTimed(STEP_MS.straight, stale, progress);
+        baseline = metrics();
+      } else if (step.id === 'hair' || step.id === 'still') {
+        await waitTimed(STEP_MS[step.id], stale, progress);
+      } else {
+        const pose = step.id;
+        let confirmed = false;
+        if (meshOn() && baseline.found) {
+          await waitForHold(
+            () => poseReached(pose, metrics(), baseline),
+            POSE_HOLD_MS,
+            POSE_TIMEOUT_MS,
+            stale,
+            progress,
+          );
+          confirmed = poseReached(pose, metrics(), baseline);
+        } else {
+          await waitTimed(STEP_MS[pose], stale, progress);
+        }
+        if (stale()) return;
+        const frame = captureRef.current();
+        const blob = frame ? await canvasToBlob(frame) : null;
+        if (frame && blob) {
+          setShots((n) => n + 1);
+          angles.push({ pose, blob, dataUrl: frame.toDataURL('image/jpeg', JPEG_QUALITY), confirmed });
+        }
+      }
       if (stale()) return;
     }
 
     setStepIndex(SCAN_STEPS.length - 1);
+    setStepProgress(0);
     // Hold still: with the mesh, snap only once they're back in the oval
     if (meshOn()) {
-      await waitForHold(locked, STILL_HOLD_MS, STILL_TIMEOUT_MS, stale);
+      await waitForHold(locked, STILL_HOLD_MS, STILL_TIMEOUT_MS, stale, progress);
       if (stale()) return;
     }
     setPhase('capturing');
@@ -167,6 +261,7 @@ export function useGuidedScan({
       if (!canvas) continue;
       const score = scoreSharpness(canvas);
       scores.push(score);
+      setShots((n) => n + 1);
       setFrameScores([...scores]);
       if (!best || score > best.score) best = { canvas, score, index: scores.length - 1 };
     }
@@ -188,6 +283,7 @@ export function useGuidedScan({
       height: best.canvas.height,
       sharpness: best.score,
       capturedAt: new Date().toISOString(),
+      angles,
     });
     setPhase('done');
   }, []);
@@ -228,6 +324,8 @@ export function useGuidedScan({
     photo,
     frameScores,
     bestFrame,
+    stepProgress,
+    shots,
     errorMessage,
     start,
     retake,

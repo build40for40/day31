@@ -1,5 +1,5 @@
 {
-  "include": ["worker/**/*.ts", "src/lib/auth/workos.ts"],
+  "include": ["worker/**/*.ts", "src/lib/auth/workos.ts", "src/lib/concerns/medical.ts", "src/lib/concerns/text.ts"],
   "exclude": ["worker/**/*.test.ts", "worker/memory/testing.ts"],
   "compilerOptions": {
     "target": "ES2024",
@@ -14,6 +14,8 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
     "noEmit": true
   }
 }

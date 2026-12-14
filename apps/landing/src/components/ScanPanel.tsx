@@ -8,10 +8,39 @@ interface ScanPanelProps {
   hasScan: boolean;
   meshStatus: MeshStatus;
   alignment: AlignmentMetrics;
+  /** Whether the guide face was matched to their measured skin tone. */
+  guideMatched: boolean;
+  onChangeGuide: () => void;
+  /** Measured skin tone (ITA), shown in the open. Null before a reading. */
+  skinIta: number | null;
+  voiceSupported: boolean;
+  voiceOn: boolean;
+  onToggleVoice: () => void;
 }
 
 /** Guided scan prompts and controls. Lives on the right rail, never over the face. */
-export function ScanPanel({ scan, hasScan, meshStatus, alignment }: ScanPanelProps) {
+export function ScanPanel({
+  scan,
+  hasScan,
+  meshStatus,
+  alignment,
+  guideMatched,
+  onChangeGuide,
+  skinIta,
+  voiceSupported,
+  voiceOn,
+  onToggleVoice,
+}: ScanPanelProps) {
+  const voiceToggle = voiceSupported && (
+    <button
+      type="button"
+      className="mirror-action mirror-action--ghost guide-switch"
+      onClick={onToggleVoice}
+      aria-pressed={voiceOn}
+    >
+      {voiceOn ? '◉ Voice guide on' : '○ Voice guide off'}
+    </button>
+  );
   const { phase, stepIndex, frameScores, bestFrame, errorMessage, start, retake, accept, cancel } = scan;
   const scanning = phase === 'aligning' || phase === 'capturing';
 
@@ -54,6 +83,20 @@ export function ScanPanel({ scan, hasScan, meshStatus, alignment }: ScanPanelPro
             <dt>Fill</dt>
             <dd>{Math.round(alignment.sizeRatio * 100)}%</dd>
           </div>
+          <div className="hud-readout__row">
+            <dt>Turn</dt>
+            <dd>{Math.round(alignment.turnX * 100)}</dd>
+          </div>
+          <div className="hud-readout__row">
+            <dt>Nod</dt>
+            <dd>{Math.round(alignment.pitch * 100)}</dd>
+          </div>
+          {skinIta !== null && (
+            <div className="hud-readout__row">
+              <dt>Tone ITA</dt>
+              <dd>{Math.round(skinIta)}°</dd>
+            </div>
+          )}
         </>
       )}
     </dl>
@@ -95,10 +138,14 @@ export function ScanPanel({ scan, hasScan, meshStatus, alignment }: ScanPanelPro
         <p className="rail-copy rail-copy--muted scan-hint">
           {phase === 'capturing'
             ? 'Snapping now…'
-            : meshLive && current.id !== 'hair'
+            : meshLive && (current.id === 'straight' || current.id === 'still')
               ? HINT_COPY[alignment.hint]
               : current.hint}
         </p>
+        <button type="button" className="mirror-action mirror-action--ghost guide-switch" onClick={onChangeGuide}>
+          {guideMatched ? 'Guide matched to your skin tone · Swap' : 'Swap guide'}
+        </button>
+        {voiceToggle}
         {meshReadout}
         {telemetry}
         <button type="button" className="mirror-action mirror-action--ghost" onClick={cancel}>
@@ -121,6 +168,7 @@ export function ScanPanel({ scan, hasScan, meshStatus, alignment }: ScanPanelPro
       <button type="button" className="mirror-action mirror-action--primary" onClick={start}>
         {phase === 'error' ? 'Try the scan again' : hasScan ? 'Scan again' : 'Start a guided scan'}
       </button>
+      {voiceToggle}
     </div>
   );
 }
