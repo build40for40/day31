@@ -1,0 +1,57 @@
+name: Evals (manual, uses API credits)
+
+# Run by hand from the Actions tab. Never on a schedule, never on a pull request,
+# so a fork can never spend the ANTHROPIC_API_KEY org secret. Each run makes real
+# Claude calls: see packages/evals/README.md for how many and roughly what it costs.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: claude (Claude only) or compare (offline and Claude side by side)
+        type: choice
+        options: [compare, claude]
+        default: compare
+      limit:
+        description: Only run this many cases (leave empty for all). Fewer cases cost less.
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evals
+  cancel-in-progress: false
+
+jobs:
+  evals:
+    # workflow_dispatch only runs from this repository, and this guard keeps it that way.
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'build40for40/day31'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      EVAL_MODE: ${{ inputs.mode }}
+      EVAL_LIMIT: ${{ inputs.limit }}
+    steps:
+      - uses: build40for40/actions/setup@v1
+      - name: Offline checks first (free)
+        run: pnpm --filter @day31/evals test
+      - name: Run the evals
+        run: |
+          args=(--mode "$EVAL_MODE" --yes --no-local --name run)
+          if [ -n "$EVAL_LIMIT" ]; then args+=(--limit "$EVAL_LIMIT"); fi
+          pnpm --filter @day31/evals eval "${args[@]}"
+      - name: Put the report in the job summary
+        if: always()
+        run: |
+          if [ -f packages/evals/reports/run.md ]; then cat packages/evals/reports/run.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evals-report
+          path: |
+            packages/evals/reports/run.md
+            packages/evals/reports/run.json
+          if-no-files-found: warn

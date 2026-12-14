@@ -1,0 +1,5 @@
+reports/*
+!reports/.gitkeep
+!reports/sample-offline.md
+!reports/sample-offline.json
+local/
