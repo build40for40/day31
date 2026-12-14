@@ -42,10 +42,29 @@ const mini = (...entries: CatalogueEntry[]): Catalogue => ({
 const DEV_CONCERNS = ["dry-skin", "dullness", "uneven-tone", "breakouts", "redness", "dark-circles", "fine-lines"];
 
 describe("ladder climbing", () => {
-  it("starts at tier 0 and stays there when tier 0 can be used", () => {
+  it("starts at tier 0 and adds one everyday product (tier 1) when there is budget", () => {
+    const plan = buildPlan(input(["dry-skin"], 60, 500), devCatalogue, NOW);
+    expect(plan.steps.some((s) => s.tier === 0)).toBe(true);
+    expect(plan.steps.filter((s) => s.tier === 1)).toHaveLength(1);
+    expect(plan.steps.every((s) => s.tier <= 1)).toBe(true);
+  });
+
+  it("picks the cheapest tier 1 product that fits, and drops it first when sliders are tight", () => {
+    const cat = mini(
+      entry({ id: "example-t0", tier: 0, costGBP: 0 }),
+      entry({ id: "example-t1-dear", tier: 1, costGBP: 20 }),
+      entry({ id: "example-t1-cheap", tier: 1, costGBP: 5 }),
+    );
+    const roomy = buildPlan(input(["c1"], 60, 500), cat, NOW);
+    expect(roomy.steps.map((s) => s.entryId).sort()).toEqual(["example-t0", "example-t1-cheap"]);
+    const tight = buildPlan(input(["c1"], 60, 0), cat, NOW);
+    expect(tight.steps.map((s) => s.entryId)).toEqual(["example-t0"]);
+  });
+
+  it("with the default sliders a plan includes a tier 1 product and a shopping list", () => {
     const plan = buildPlan(input(["dry-skin"]), devCatalogue, NOW);
-    expect(plan.steps.length).toBeGreaterThan(0);
-    expect(plan.steps.every((s) => s.tier === 0)).toBe(true);
+    expect(plan.steps.some((s) => s.tier === 1)).toBe(true);
+    expect(shoppingList(plan).itemCount).toBeGreaterThan(0);
   });
 
   it("starts where startTiers says and does not skip to a higher rung", () => {
