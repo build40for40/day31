@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AfterPicture } from './components/AfterPicture';
 import { ConcernPicker } from './components/ConcernPicker';
 import { FitControls } from './components/FitControls';
 import { LeftRail } from './components/LeftRail';
@@ -286,6 +287,7 @@ export function App() {
           controls={
             <FitControls constraints={journey.constraints} onChange={journey.setConstraints} plan={journey.plan} />
           }
+          afterPicture={<AfterPicture plan={journey.plan} photo={scanPhoto} />}
           onEdit={() => setJourneyView('picker')}
           onClose={() => setJourneyView('none')}
         />
