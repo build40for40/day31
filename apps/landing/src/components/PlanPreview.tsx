@@ -13,6 +13,8 @@ interface PlanPreviewProps {
   placeholder: boolean;
   /** The model is refining the plan. The plan shown is already a complete one. */
   refining?: boolean;
+  /** A short, calm summary of the approach, from the model. Shown above the steps. */
+  summary?: string;
   /** The plan came from the model, choosing only from the catalogue. */
   personalised?: boolean;
   /** Optional slot for the fit sliders (card 7), shown above the plan. */
@@ -30,7 +32,7 @@ interface PlanPreviewProps {
  * App.tsx where <PlanPreview> is rendered from usePlan().plan, so swapping
  * it is one import and one element.
  */
-export function PlanPreview({ plan, refining = false, personalised = false, placeholder, controls, afterPicture, onEdit, onClose }: PlanPreviewProps) {
+export function PlanPreview({ plan, summary, refining = false, personalised = false, placeholder, controls, afterPicture, onEdit, onClose }: PlanPreviewProps) {
   const groups = groupByPeriod(plan);
   const shopping = shoppingList(plan);
   // The concern names the person recognises, from the plan itself, with the catalogue name as the fallback
@@ -57,6 +59,8 @@ export function PlanPreview({ plan, refining = false, personalised = false, plac
 
       <div className="plan-preview__body">
         {plan.leadsWithProfessional && <p className="plan-preview__note">{SEE_A_PROFESSIONAL_NOTE}</p>}
+
+        {summary && <p className="plan-preview__summary">{summary}</p>}
 
         {plan.steps.length === 0 ? (
           <p className="rail-copy">

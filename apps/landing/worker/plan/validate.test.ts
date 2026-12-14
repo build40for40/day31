@@ -211,3 +211,50 @@ describe('property: whatever the model says, the plan stays inside the catalogue
     for (const id of plan.learnMore) expect(byId.get(id)?.educationOnly).toBe(true);
   });
 });
+
+describe('validatePlanAnswer: summary', () => {
+  const req = request(['dry-skin']);
+  const steps: Array<[string, string?]> = [['dry-water-habit']];
+
+  it('keeps a kind summary', () => {
+    expect(run(answer(steps, { summary: 'We begin with water, then check in together.' }), req)?.summary).toBe('We begin with water, then check in together.');
+  });
+
+  it('drops a summary that fails the guardrails, is too long, or is not a string, and still returns the plan', () => {
+    for (const summary of ['Fix those flaws quickly.', 'You must act before it gets worse.', 'Gentle - and slow - wins.', 'Kind words. '.repeat(100), 42]) {
+      const result = run(answer(steps, { summary }), req);
+      expect(result?.summary, String(summary).slice(0, 20)).toBeUndefined();
+      expect(result?.plan.steps).toHaveLength(1);
+    }
+  });
+
+  it('adds the not medical advice note to a summary about skin, so it passes', () => {
+    const result = run(answer(steps, { summary: 'Thirsty skin loves water, so we start there.' }), req);
+    expect(result?.summary).toBeDefined();
+    expect(checkGuardrails(result!.summary!).ok).toBe(true);
+  });
+});
+
+describe('validatePlanAnswer: period suggestions', () => {
+  const withPeriod = (entryId: string, period: unknown) => ({ steps: [{ entryId, why: 'A kind step.', period }], learnMore: [], checkInAfterDays: 14 });
+  const periodOf = (entryId: string, period: unknown, concerns: string[]) => run(withPeriod(entryId, period), request(concerns))?.plan.steps[0].period;
+
+  it('moves a flexible step to the evening when the model asks', () => {
+    expect(periodOf('dry-lactic-acid', 'evening', ['dry-skin'])).toBe('evening');
+    expect(periodOf('dry-lactic-acid', 'morning', ['dry-skin'])).toBe('morning');
+  });
+
+  it('keeps the catalogue rule for sunscreen even when the model suggests the evening', () => {
+    expect(periodOf('tone-daily-spf', 'evening', ['uneven-tone'])).toBe('morning');
+  });
+
+  it('keeps a professional step as "any"', () => {
+    expect(periodOf('dry-see-gp', 'morning', ['dry-skin'])).toBe('any');
+  });
+
+  it('ignores a value that is not an allowed period', () => {
+    const base = periodOf('dry-lactic-acid', undefined, ['dry-skin']);
+    expect(periodOf('dry-lactic-acid', 'midnight', ['dry-skin'])).toBe(base);
+    expect(periodOf('dry-lactic-acid', 7, ['dry-skin'])).toBe(base);
+  });
+});

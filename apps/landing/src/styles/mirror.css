@@ -1232,3 +1232,27 @@ body,
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
   }
 }
+
+.routine-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.routine-meta {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  text-decoration: none;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.routine-note {
+  margin: 12px 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}

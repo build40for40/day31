@@ -271,7 +271,9 @@ export function App() {
       const state = tracking
         ? mesh.metrics.aligned ? 'Locked' : mesh.metrics.found ? 'Tracking' : 'Searching'
         : turning && mesh.status === 'ready'
-          ? scan.stepProgress > 0 ? 'Holding' : scan.retries > 0 ? 'Not seen yet' : 'Watching'
+          ? scan.feedback === 'outside'
+            ? 'Back in the circle'
+            : scan.stepProgress > 0 ? 'Holding' : scan.retries > 0 ? 'Not seen yet' : 'Watching'
           : 'Scanning';
       return `${state} · ${scan.stepIndex + 1}/${total} · ${step.label}`;
     }
@@ -287,7 +289,8 @@ export function App() {
     completedCount,
     totalCount,
     toggleStep,
-  } = useRoutine(memoryClient);
+    followsPlan,
+  } = useRoutine(memoryClient, { plan: journey.plan, loading: journey.loading });
 
   const {
     daysLogged,
@@ -357,6 +360,7 @@ export function App() {
           completedCount={completedCount}
           totalCount={totalCount}
           onToggleStep={toggleStep}
+          followsPlan={followsPlan}
         />
 
         {/* Center column intentionally left open so nothing overlaps the face */}
@@ -419,6 +423,7 @@ export function App() {
             working: freeText.working,
             result: freeText.result,
             onSubmit: () => void freeText.submit(),
+            onAnswerClarify: (answer: string) => void freeText.answerClarify(answer),
             speech: {
               supported: speech.supported,
               listening: speech.listening,
@@ -434,6 +439,7 @@ export function App() {
       {journeyView === 'plan' && (
         <PlanPreview
           plan={journey.plan}
+          summary={journey.summary}
           refining={journey.loading}
           personalised={journey.source === 'model'}
           placeholder={journey.placeholder}

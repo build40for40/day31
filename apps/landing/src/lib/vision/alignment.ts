@@ -201,7 +201,25 @@ export const POSE_THRESHOLD = { turn: 0.09, pitch: 0.03 };
  * baseline? "Left" is their own left, which in a mirror is screen left.
  */
 /** How a turn is going right now, so the voice can coach while you move. */
-export type PoseFeedback = 'reached' | 'partway' | 'not-yet' | 'wrong-way' | 'lost';
+export type PoseFeedback = 'reached' | 'partway' | 'not-yet' | 'wrong-way' | 'outside' | 'lost';
+
+/**
+ * How far out of the oval a face may be mid turn. Looser than the straight
+ * on lock, because turning slides your face sideways, but a turn done off
+ * to one side of the frame doesn't count.
+ */
+export const TURN_FRAME = { offset: 0.24, sizeMin: 0.5, sizeMax: 1.3 };
+
+/** Still in the circle, near enough, while turning? */
+export function inOvalForTurn(m: AlignmentMetrics): boolean {
+  return (
+    m.found &&
+    Math.abs(m.offsetX) <= TURN_FRAME.offset &&
+    Math.abs(m.offsetY) <= TURN_FRAME.offset &&
+    m.sizeRatio >= TURN_FRAME.sizeMin &&
+    m.sizeRatio <= TURN_FRAME.sizeMax
+  );
+}
 
 /**
  * Like poseReached, but tells "started the right way" from "went the wrong
@@ -210,6 +228,8 @@ export type PoseFeedback = 'reached' | 'partway' | 'not-yet' | 'wrong-way' | 'lo
  */
 export function poseFeedback(pose: TurnPose, now: AlignmentMetrics, base: AlignmentMetrics): PoseFeedback {
   if (!now.found) return 'lost';
+  // A turn only counts with your face in the circle
+  if (!inOvalForTurn(now)) return 'outside';
   if (poseReached(pose, now, base)) return 'reached';
   const horizontal = pose === 'left' || pose === 'right';
   const delta = horizontal ? now.turnX - base.turnX : now.pitch - base.pitch;

@@ -27,12 +27,15 @@ export const PRAISE = {
   pose: "That's it, hold there.",
 } as const;
 
+const OUTSIDE_LINE = 'Keep your face inside the circle as you turn.';
+const LOST_LINE = "I've lost you, come back into the frame.";
+
 /** Live coaching while you turn, keyed by what face tracking sees. */
 export const CORRECTIONS: Record<TurnPose, Partial<Record<Exclude<PoseFeedback, 'reached'>, string>>> = {
-  left: { 'wrong-way': 'Other way, to your left.', partway: 'A little further.', lost: "I've lost you, come back into the frame." },
-  right: { 'wrong-way': 'Other way, to your right.', partway: 'A little further.', lost: "I've lost you, come back into the frame." },
-  up: { 'wrong-way': 'Chin up, not down.', partway: 'A touch higher.', lost: "I've lost you, come back into the frame." },
-  down: { 'wrong-way': 'Chin down, not up.', partway: 'A touch lower.', lost: "I've lost you, come back into the frame." },
+  left: { 'wrong-way': 'Other way, to your left.', partway: 'A little further.', outside: OUTSIDE_LINE, lost: LOST_LINE },
+  right: { 'wrong-way': 'Other way, to your right.', partway: 'A little further.', outside: OUTSIDE_LINE, lost: LOST_LINE },
+  up: { 'wrong-way': 'Chin up, not down.', partway: 'A touch higher.', outside: OUTSIDE_LINE, lost: LOST_LINE },
+  down: { 'wrong-way': 'Chin down, not up.', partway: 'A touch lower.', outside: OUTSIDE_LINE, lost: LOST_LINE },
 };
 
 /** Said when a step hasn't been seen for 5 seconds. Honest: it never moves on by itself. */
