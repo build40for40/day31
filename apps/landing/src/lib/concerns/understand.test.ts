@@ -93,9 +93,13 @@ describe('the same Concern shape, so plans work unchanged', () => {
 describe('the remote mapper client', () => {
   const config = { isAuthenticated: true, getAccessToken: async () => 'token' };
 
-  it('is undefined for guests, so no network call is ever made', () => {
-    expect(createRemoteMapper({ isAuthenticated: false, getAccessToken: async () => 'token' })).toBeUndefined();
-    expect(createRemoteMapper({ isAuthenticated: true })).toBeUndefined();
+  it('lets guests ask too, with no token, and a refusal quietly resolves null', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(Response.json({ ids: ['fine-lines'], seeAProfessional: false }));
+    const guest = createRemoteMapper({ isAuthenticated: false, fetchImpl })!;
+    expect(await guest('smoother skin')).toEqual({ ids: ['fine-lines'], seeAProfessional: false });
+    expect(fetchImpl.mock.calls[0][1].headers.Authorization).toBeUndefined();
+    const refused = vi.fn().mockResolvedValue(new Response('{}', { status: 429 }));
+    expect(await createRemoteMapper({ isAuthenticated: false, fetchImpl: refused })!('smoother skin')).toBeNull();
   });
 
   it('posts the text with the bearer token and returns the validated answer', async () => {

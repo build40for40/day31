@@ -20,13 +20,12 @@ export function parseRemoteResult(body: unknown): RemoteMapResult | null {
 }
 
 /**
- * The optional assistant. The route needs a signed in session (like the other
- * memory routes), so guests get undefined and use the local mapper without a
- * network call. Every failure, including a 503 when the assistant has no key,
- * resolves null: the person never sees an error for this.
+ * The assistant, for everyone. Signed in people send their token, guests send
+ * none and the Worker rate limits them by IP. Every failure, including a 401 or
+ * 429 for a guest or a 503 when the assistant has no key, resolves null and the
+ * local mapper answers instead: the person never sees an error for this.
  */
 export function createRemoteMapper(config: RemoteMapperConfig): RemoteMapper | undefined {
-  if (!config.isAuthenticated || !config.getAccessToken) return undefined;
   const base = (config.baseUrl ?? '/day31/api').replace(/\/+$/, '');
   const doFetch = config.fetchImpl ?? ((input, init) => fetch(input, init));
   const getToken = config.getAccessToken;
@@ -35,11 +34,11 @@ export function createRemoteMapper(config: RemoteMapperConfig): RemoteMapper | u
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), config.timeoutMs ?? 8000);
     try {
-      const token = await getToken();
-      if (!token) return null;
+      // Signed in people send their token. Guests send none and are rate limited by the Worker instead.
+      const token = config.isAuthenticated && getToken ? await getToken() : null;
       const response = await doFetch(`${base}${CONCERNS_MAP_PATH}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         body: JSON.stringify({ text }),
         signal: controller.signal,
       });
