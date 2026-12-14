@@ -7,6 +7,8 @@ interface LeftRailProps {
   completedCount: number;
   totalCount: number;
   onToggleStep: (id: string) => void;
+  /** The rows come from the person's plan. */
+  followsPlan?: boolean;
 }
 
 const REFRAME_PROMPTS: Record<RitualPeriod, string> = {
@@ -21,6 +23,7 @@ export function LeftRail({
   completedCount,
   totalCount,
   onToggleStep,
+  followsPlan = false,
 }: LeftRailProps) {
   return (
     <aside className="side-rail side-rail--left" aria-label="Daily ritual">
@@ -68,11 +71,22 @@ export function LeftRail({
                   className="routine-checkbox"
                 />
                 <span className="routine-indicator" aria-hidden="true" />
-                <span className="routine-text">{step.label}</span>
+                <span className="routine-text">
+                  {step.label}
+                  {(step.minutes || step.hint) && (
+                    <span className="routine-meta">
+                      {[step.minutes ? `${step.minutes} min` : '', step.hint ?? ''].filter(Boolean).join(' · ')}
+                    </span>
+                  )}
+                </span>
               </label>
             </li>
           ))}
         </ul>
+        {followsPlan && steps.length === 0 && (
+          <p className="routine-note">Nothing in your plan for this time of day.</p>
+        )}
+        {followsPlan && steps.length > 0 && <p className="routine-note">Your routine follows your plan.</p>}
       </section>
     </aside>
   );
