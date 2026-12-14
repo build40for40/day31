@@ -107,6 +107,21 @@ export function ScanPanel({
       <div className="scan-panel" aria-live="polite">
         <p className="scan-step-label">Here's you today</p>
         <p className="rail-copy">Happy with this one? Next we'll take a gentle look at it together.</p>
+        {scan.photo && (
+          <ul className="scan-angles" aria-label="Angles captured">
+            {(['left', 'right', 'up', 'down'] as const).map((pose) => {
+              const angle = scan.photo?.angles.find((a) => a.pose === pose);
+              return (
+                <li key={pose} className={`scan-angle ${angle?.confirmed ? 'is-confirmed' : ''}`}>
+                  {angle ? <img src={angle.dataUrl} alt={`Your ${pose} angle`} /> : <span className="scan-angle__empty" />}
+                  <span className="scan-angle__label">
+                    {pose} {angle ? (angle.confirmed ? '✓' : '·') : 'skipped'}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
         {telemetry}
         <div className="scan-actions">
           <button type="button" className="mirror-action mirror-action--primary" onClick={accept}>
@@ -140,8 +155,15 @@ export function ScanPanel({
             ? 'Snapping now…'
             : meshLive && (current.id === 'straight' || current.id === 'still')
               ? HINT_COPY[alignment.hint]
-              : current.hint}
+              : scan.retries > 0
+                ? "Not seen yet. Turn a little further and hold it."
+                : current.hint}
         </p>
+        {scan.retries > 0 && current.id !== 'straight' && phase === 'aligning' && (
+          <button type="button" className="mirror-action mirror-action--ghost" onClick={scan.skipStep}>
+            Skip this angle
+          </button>
+        )}
         <button type="button" className="mirror-action mirror-action--ghost guide-switch" onClick={onChangeGuide}>
           {guideMatched ? 'Guide matched to your skin tone · Swap' : 'Swap guide'}
         </button>

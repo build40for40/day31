@@ -1130,3 +1130,49 @@ body,
     padding: 5px 10px;
   }
 }
+
+/* Review: the four turn photos it actually took, ticked when tracking saw the turn */
+.scan-angles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scan-angle {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+}
+
+.scan-angle img,
+.scan-angle__empty {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--hud-faint);
+}
+
+.scan-angle__empty {
+  display: block;
+  background: repeating-linear-gradient(45deg, transparent 0 6px, rgba(255, 255, 255, 0.06) 6px 7px);
+}
+
+.scan-angle.is-confirmed img {
+  border-color: var(--hud-accent);
+}
+
+.scan-angle__label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--hud);
+}
+
+.scan-angle.is-confirmed .scan-angle__label {
+  color: var(--hud-accent);
+}

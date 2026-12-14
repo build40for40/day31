@@ -10,7 +10,7 @@ import { ScanPanel } from './components/ScanPanel';
 import { useAuth } from './hooks/useAuth';
 import { useFaceMesh, type UseFaceMeshResult } from './hooks/useFaceMesh';
 import { HINT_COPY, NO_FACE } from './lib/vision/alignment';
-import { DONE_LINE, STEP_LINES } from './lib/scan/voiceLines';
+import { CONFIRMED_PREFIX, DONE_LINE, RETRY_LINES, SKIP_HINT_LINE, STEP_LINES } from './lib/scan/voiceLines';
 import { useVoiceGuide } from './hooks/useVoiceGuide';
 import { nearestByIta } from './lib/vision/skinTone';
 import { DEFAULT_GUIDE_ID, GUIDES, ROOM_LIGHT_BIAS, type GuidePose } from './lib/guides';
@@ -147,11 +147,18 @@ export function App() {
     scan.retake();
   }, [say, scan]);
   const spokenStepRef = useRef(-1);
+  const lastNudgeRef = useRef(0);
   useEffect(() => {
     if (scan.phase === 'aligning') {
       if (spokenStepRef.current !== scan.stepIndex) {
         // Step one was already said by the click that started it
-        if (scan.stepIndex > 0) say(STEP_LINES[SCAN_STEPS[scan.stepIndex].id]);
+        if (scan.stepIndex > 0) {
+          const line = STEP_LINES[SCAN_STEPS[scan.stepIndex].id];
+          // "Got it" only straight after a turn that face tracking actually saw
+          const prev = SCAN_STEPS[scan.stepIndex - 1].id;
+          const afterTurn = prev === 'left' || prev === 'right' || prev === 'up' || prev === 'down';
+          say(afterTurn && scan.lastOutcome === 'confirmed' ? `${CONFIRMED_PREFIX} ${line}` : line);
+        }
         spokenStepRef.current = scan.stepIndex;
       }
     } else {
@@ -159,10 +166,17 @@ export function App() {
       if (scan.phase === 'error' && scan.errorMessage) say(scan.errorMessage);
       spokenStepRef.current = -1;
     }
-  }, [scan.phase, scan.stepIndex, scan.errorMessage, say]);
+  }, [scan.phase, scan.stepIndex, scan.errorMessage, scan.lastOutcome, say]);
+  // Not seen yet: say so, ask again, and after the second miss offer the skip
+  useEffect(() => {
+    if (scan.phase !== 'aligning' || scan.retries === 0 || !stepId) return;
+    const line = RETRY_LINES[stepId];
+    if (!line) return;
+    lastNudgeRef.current = Date.now();
+    say(scan.retries >= 2 ? `${line} ${SKIP_HINT_LINE}` : line);
+  }, [scan.retries, scan.phase, stepId, say]);
   // Nudges only on straight ahead and hold still, only if the same one has
   // stuck for a couple of seconds, and never more than every 4 seconds
-  const lastNudgeRef = useRef(0);
   const hint = mesh.metrics.hint;
   useEffect(() => {
     if (scan.phase !== 'aligning' || (stepId !== 'straight' && stepId !== 'still')) return;
@@ -180,7 +194,12 @@ export function App() {
     if (scan.phase === 'aligning') {
       const step = SCAN_STEPS[scan.stepIndex];
       const tracking = mesh.status === 'ready' && (stepId === 'straight' || stepId === 'still');
-      const state = tracking ? (mesh.metrics.aligned ? 'Locked' : mesh.metrics.found ? 'Tracking' : 'Searching') : 'Scanning';
+      const turning = stepId === 'left' || stepId === 'right' || stepId === 'up' || stepId === 'down';
+      const state = tracking
+        ? mesh.metrics.aligned ? 'Locked' : mesh.metrics.found ? 'Tracking' : 'Searching'
+        : turning && mesh.status === 'ready'
+          ? scan.stepProgress > 0 ? 'Holding' : scan.retries > 0 ? 'Not seen yet' : 'Watching'
+          : 'Scanning';
       return `${state} · ${scan.stepIndex + 1}/${total} · ${step.label}`;
     }
     if (scan.phase === 'capturing') return `Capturing · ${Math.min(scan.frameScores.length + 1, FRAME_COUNT)}/${FRAME_COUNT}`;
