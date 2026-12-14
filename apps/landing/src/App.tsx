@@ -678,6 +678,7 @@ export function App() {
           summary={journey.summary}
           refining={journey.loading}
           personalised={journey.source === 'model'}
+          standardReason={auth.status === 'signed-in' ? 'unavailable' : 'guest'}
           placeholder={journey.placeholder}
           controls={
             <FitControls constraints={journey.constraints} onChange={journey.setConstraints} plan={journey.plan} />
