@@ -56,7 +56,12 @@ export function App() {
   // over the 'plan' view.
   // 'ask' is the ask first screen: what you'd like to work on, before the scan.
   const [journeyView, setJourneyView] = useState<'none' | 'ask' | 'picker' | 'plan'>('none');
-  const journey = usePlan();
+  // Signed in people get the model plan once they open the plan. Everyone else, and any failure, keeps the catalogue plan.
+  const journey = usePlan({
+    isAuthenticated: auth.status === 'signed-in',
+    getAccessToken: auth.getAccessToken,
+    refine: journeyView === 'plan',
+  });
   const answeredRef = useRef(journey.answered);
   answeredRef.current = journey.answered;
 
@@ -380,6 +385,8 @@ export function App() {
       {journeyView === 'plan' && (
         <PlanPreview
           plan={journey.plan}
+          refining={journey.loading}
+          personalised={journey.source === 'model'}
           placeholder={journey.placeholder}
           controls={
             <FitControls constraints={journey.constraints} onChange={journey.setConstraints} plan={journey.plan} />

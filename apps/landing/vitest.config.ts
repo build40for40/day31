@@ -24,7 +24,7 @@ export default defineConfig({
         ],
         test: {
           name: 'worker',
-          include: ['worker/index.test.ts', 'worker/memory/**/*.test.ts', 'worker/concerns/**/*.test.ts'],
+          include: ['worker/index.test.ts', 'worker/memory/**/*.test.ts', 'worker/concerns/**/*.test.ts', 'worker/plan/**/*.test.ts'],
         },
       },
     ],
