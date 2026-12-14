@@ -849,6 +849,11 @@ body,
     justify-content: flex-start;
   }
 
+  /* Phones have no room under the oval: keep only the headline row */
+  .hud-readout__row + .hud-readout__row {
+    display: none;
+  }
+
   .hud-readout dd {
     text-align: left;
   }
@@ -856,5 +861,101 @@ body,
   .scan-step.is-current,
   .scan-step-label {
     font-size: 1.15rem;
+  }
+}
+
+/* Ghost guide: a see-through face in the oval showing which way to look */
+.ghost-guide {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Fade to nothing at the oval's edge so only the face floats there */
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%);
+  animation: ghost-in 700ms ease both, ghost-flicker 5.5s steps(1, end) 1s infinite;
+  transition: opacity 500ms ease;
+}
+
+.ghost-guide.is-locked {
+  opacity: 0.35;
+}
+
+.ghost-guide__face {
+  position: absolute;
+  left: 50%;
+  /* Images are 2:3 with the face at about 40% down: scale and lift so it fills the oval */
+  height: 232%;
+  top: -43%;
+  transform: translateX(-50%);
+  max-width: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  filter: brightness(1.3) contrast(1.1) saturate(0.55) drop-shadow(0 0 16px rgba(191, 232, 224, 0.55));
+  transition: opacity 650ms ease;
+}
+
+.ghost-guide__face.is-shown {
+  opacity: 0.48;
+}
+
+/* Fine scan lines and a cool tint, so it reads as light not a sticker */
+.ghost-guide__scan {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(to bottom, rgba(191, 232, 224, 0.16) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 40%, rgba(150, 220, 230, 0.18), transparent 70%);
+  mix-blend-mode: screen;
+  animation: ghost-drift 4s linear infinite;
+}
+
+.guide-switch {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@keyframes ghost-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes ghost-flicker {
+  0%,
+  96%,
+  100% {
+    opacity: 1;
+  }
+  97% {
+    opacity: 0.6;
+  }
+  98% {
+    opacity: 0.95;
+  }
+  99% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes ghost-drift {
+  from {
+    background-position: 0 0, 0 0;
+  }
+  to {
+    background-position: 0 40px, 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ghost-guide,
+  .ghost-guide__scan {
+    animation: none;
   }
 }

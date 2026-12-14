@@ -1,5 +1,5 @@
 /**
- * PROPOSAL, open for Samira and Ben to change: the shared types for the
+ * AGREED (Samira confirmed on 14 December 2026): the shared types for the
  * journey scan → analyse → plan → results → routine.
  *
  * Built on top of @day31/catalogue (card 5) rather than replacing it:

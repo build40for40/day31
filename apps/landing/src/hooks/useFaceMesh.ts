@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import type { FaceLandmarker } from '@mediapipe/tasks-vision';
 
 import {
+  CHEEK_SAMPLE_POINTS,
   NO_FACE,
   coverMapping,
   measureAlignment,
@@ -10,6 +11,7 @@ import {
   type Landmark,
   type Rect,
 } from '../lib/vision/alignment';
+import { itaFromRgb, median } from '../lib/vision/skinTone';
 
 /**
  * Card 2b: MediaPipe Face Landmarker on the live mirror.
@@ -30,14 +32,58 @@ const MODEL_URL =
 
 /** How often React state gets the latest metrics. Drawing runs every frame regardless. */
 const METRICS_INTERVAL_MS = 120;
+/** Skin tone sampling: how often, how small a copy, and how many samples to keep. */
+const SKIN_INTERVAL_MS = 400;
+const SKIN_SAMPLE_WIDTH = 200;
+const SKIN_SAMPLES_KEPT = 15;
+
+/** Median ITA over many small skin patches. On device, nothing stored. */
+function sampleSkinIta(video: HTMLVideoElement, landmarks: Landmark[], scratch: HTMLCanvasElement): number | null {
+  const w = SKIN_SAMPLE_WIDTH;
+  const h = Math.round((video.videoHeight / video.videoWidth) * w);
+  scratch.width = w;
+  scratch.height = h;
+  const ctx = scratch.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return null;
+  ctx.drawImage(video, 0, 0, w, h);
+  const { data } = ctx.getImageData(0, 0, w, h);
+
+  const perPoint: number[] = [];
+  for (const i of CHEEK_SAMPLE_POINTS) {
+    const p = landmarks[i];
+    if (!p) continue;
+    const cx = Math.round(p.x * w);
+    const cy = Math.round(p.y * h);
+    let r = 0;
+    let g = 0;
+    let b = 0;
+    let n = 0;
+    for (let dy = -1; dy <= 1; dy += 1) {
+      for (let dx = -1; dx <= 1; dx += 1) {
+        const x = cx + dx;
+        const y = cy + dy;
+        if (x < 0 || y < 0 || x >= w || y >= h) continue;
+        const o = (y * w + x) * 4;
+        r += data[o];
+        g += data[o + 1];
+        b += data[o + 2];
+        n += 1;
+      }
+    }
+    if (n) perPoint.push(itaFromRgb(r / n, g / n, b / n));
+  }
+  return perPoint.length ? median(perPoint) : null;
+}
 
 interface UseFaceMeshOptions {
   videoRef: RefObject<HTMLVideoElement | null>;
   canvasRef: RefObject<HTMLCanvasElement | null>;
   /** Load the model (camera is live). */
   enabled: boolean;
-  /** Run detection and draw (a scan is in progress). */
+  /** Run detection (a scan is in progress). */
   active: boolean;
+  /** Draw the wireframe too. Off now that the ghost guide does the guiding. */
+  drawMesh?: boolean;
 }
 
 export interface UseFaceMeshResult {
@@ -46,6 +92,8 @@ export interface UseFaceMeshResult {
   /** Latest metrics without waiting for a render, for the scan's run loop. */
   readMetrics: () => AlignmentMetrics;
   pointCount: number;
+  /** Median measured skin tone (ITA) this session, or null before a face is seen. */
+  skinIta: number | null;
 }
 
 let landmarkerPromise: Promise<{ landmarker: FaceLandmarker; tesselation: { start: number; end: number }[] }> | null =
@@ -78,12 +126,22 @@ function ovalRect(canvas: HTMLCanvasElement): Rect | null {
   return { x: o.left - c.left, y: o.top - c.top, width: o.width, height: o.height };
 }
 
-export function useFaceMesh({ videoRef, canvasRef, enabled, active }: UseFaceMeshOptions): UseFaceMeshResult {
+export function useFaceMesh({ videoRef, canvasRef, enabled, active, drawMesh = false }: UseFaceMeshOptions): UseFaceMeshResult {
   const [status, setStatus] = useState<MeshStatus>('off');
   const [metrics, setMetrics] = useState<AlignmentMetrics>(NO_FACE);
   const [pointCount, setPointCount] = useState(0);
+  const [skinIta, setSkinIta] = useState<number | null>(null);
+  const skinSamplesRef = useRef<number[]>([]);
   const metricsRef = useRef<AlignmentMetrics>(NO_FACE);
   const modelRef = useRef<Awaited<ReturnType<typeof loadLandmarker>> | null>(null);
+
+  // New camera session, new person maybe: forget earlier skin samples
+  useEffect(() => {
+    if (!enabled) {
+      skinSamplesRef.current = [];
+      setSkinIta(null);
+    }
+  }, [enabled]);
 
   useEffect(() => {
     if (!enabled || modelRef.current) return;
@@ -121,6 +179,8 @@ export function useFaceMesh({ videoRef, canvasRef, enabled, active }: UseFaceMes
     let raf = 0;
     let lastVideoTime = -1;
     let lastPublish = 0;
+    let lastSkin = 0;
+    const scratch = document.createElement('canvas');
 
     const tick = () => {
       raf = requestAnimationFrame(tick);
@@ -156,7 +216,7 @@ export function useFaceMesh({ videoRef, canvasRef, enabled, active }: UseFaceMes
       const next = oval ? measureAlignment(landmarks, mapping, oval) : NO_FACE;
       metricsRef.current = next;
 
-      if (landmarks) {
+      if (landmarks && drawMesh) {
         const pts = landmarks.map((p) => toScreen(p, mapping));
         ctx.lineWidth = 0.6;
         ctx.strokeStyle = next.aligned ? 'rgba(191, 232, 224, 0.42)' : 'rgba(251, 248, 243, 0.26)';
@@ -171,6 +231,16 @@ export function useFaceMesh({ videoRef, canvasRef, enabled, active }: UseFaceMes
         ctx.stroke();
       }
 
+      if (landmarks && now - lastSkin > SKIN_INTERVAL_MS) {
+        lastSkin = now;
+        const sample = sampleSkinIta(video, landmarks, scratch);
+        if (sample !== null) {
+          const kept = [...skinSamplesRef.current, sample].slice(-SKIN_SAMPLES_KEPT);
+          skinSamplesRef.current = kept;
+          setSkinIta(median(kept));
+        }
+      }
+
       if (now - lastPublish > METRICS_INTERVAL_MS) {
         lastPublish = now;
         setMetrics(next);
@@ -183,9 +253,9 @@ export function useFaceMesh({ videoRef, canvasRef, enabled, active }: UseFaceMes
       cancelAnimationFrame(raf);
       clear();
     };
-  }, [active, status, videoRef, canvasRef]);
+  }, [active, status, videoRef, canvasRef, drawMesh]);
 
   const readMetrics = useCallback(() => metricsRef.current, []);
 
-  return { status, metrics, readMetrics, pointCount };
+  return { status, metrics, readMetrics, pointCount, skinIta };
 }
