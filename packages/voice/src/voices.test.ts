@@ -23,7 +23,7 @@ describe("voices", () => {
 
   it("follows house style in every voice prompt, summary, behaviour and example", () => {
     for (const v of VOICES) {
-      const texts = [voicePrompt(v.id), v.summary, v.exampleLine, ...v.behaviours];
+      const texts = [voicePrompt(v.id), v.summary, v.exampleLine, v.planIntro, ...v.behaviours];
       for (const t of texts) expect(rules(`${t} ${NOTE}`)).not.toContain("mid-sentence-dash");
     }
   });

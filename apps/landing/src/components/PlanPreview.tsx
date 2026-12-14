@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react';
 import type { Plan } from '@day31/journey';
-import { shoppingList } from '@day31/plan';
-import { NOT_MEDICAL_ADVICE_NOTE, SEE_A_PROFESSIONAL_NOTE } from '@day31/voice';
+import { NOT_MEDICAL_ADVICE_NOTE, SEE_A_PROFESSIONAL_NOTE, getVoice } from '@day31/voice';
 
 import { labelFor } from '../lib/concerns/picker';
-import { formatGBP, formatMinutes, groupByPeriod } from '../lib/plan/preview';
+import { effortOf, formatGBP, formatMinutes, groupByPeriod, itemsToBuy } from '../lib/plan/preview';
 import '../styles/plan-preview.css';
 
 interface PlanPreviewProps {
@@ -19,7 +18,7 @@ interface PlanPreviewProps {
   personalised?: boolean;
   /** Why the plan is the standard one: a guest (sign in for the personalised plan) or the model did not answer. */
   standardReason?: 'guest' | 'unavailable';
-  /** Optional slot for the fit sliders (card 7), shown above the plan. */
+  /** Optional slot for the fit sliders (card 7), shown under the plan so the suggestion comes first. */
   controls?: ReactNode;
   /** Optional slot for the opt-in after picture, shown under the steps. */
   afterPicture?: ReactNode;
@@ -36,7 +35,8 @@ interface PlanPreviewProps {
  */
 export function PlanPreview({ plan, summary, refining = false, personalised = false, standardReason, placeholder, controls, afterPicture, onEdit, onClose }: PlanPreviewProps) {
   const groups = groupByPeriod(plan);
-  const shopping = shoppingList(plan);
+  const toBuy = itemsToBuy(plan);
+  const intro = getVoice().planIntro;
   // The concern names the person recognises, from the plan itself, with the catalogue name as the fallback
   const nameOf = new Map(plan.concerns.map((c) => [c.id, c.label] as const));
   const forConcerns = (ids: readonly string[]) => ids.map((id) => nameOf.get(id) ?? labelFor(id)).join(', ');
@@ -50,8 +50,6 @@ export function PlanPreview({ plan, summary, refining = false, personalised = fa
           Close
         </button>
       </header>
-
-      {controls}
 
       {!refining && !personalised && standardReason && (
         <p className="rail-copy rail-copy--muted" role="status" aria-live="polite">
@@ -68,6 +66,8 @@ export function PlanPreview({ plan, summary, refining = false, personalised = fa
       )}
 
       <div className="plan-preview__body">
+        <p className="plan-preview__intro">{intro}</p>
+
         {plan.leadsWithProfessional && <p className="plan-preview__note">{SEE_A_PROFESSIONAL_NOTE}</p>}
 
         {summary && <p className="plan-preview__summary">{summary}</p>}
@@ -82,10 +82,47 @@ export function PlanPreview({ plan, summary, refining = false, personalised = fa
         ) : (
           <>
             <p className="plan-preview__totals">
-              {formatMinutes(plan.totalMinutesPerDay)} a day, {formatGBP(plan.totalCostGBP)} to start. Check in after{' '}
-              {plan.checkInAfterDays} days.
+              {formatMinutes(plan.totalMinutesPerDay)} a day, {formatGBP(plan.totalCostGBP)} to start.
             </p>
 
+            <dl className="plan-preview__facts">
+              <div>
+                <dt>Time</dt>
+                <dd>{formatMinutes(plan.totalMinutesPerDay)} a day</dd>
+              </div>
+              <div>
+                <dt>Effort</dt>
+                <dd>{effortOf(plan)}</dd>
+              </div>
+              <div>
+                <dt>Cost</dt>
+                <dd>{formatGBP(plan.totalCostGBP)}</dd>
+              </div>
+              <div>
+                <dt>Check in</dt>
+                <dd>After {plan.checkInAfterDays} days</dd>
+              </div>
+            </dl>
+
+            <div className="plan-preview__group">
+              <h3 className="plan-preview__heading">
+                What you will need <span>{toBuy.length === 0 ? 'Nothing to buy' : formatGBP(plan.totalCostGBP)}</span>
+              </h3>
+              {toBuy.length === 0 ? (
+                <p className="rail-copy rail-copy--muted">This plan is all habits, so there is nothing to buy.</p>
+              ) : (
+                <ul className="plan-preview__steps">
+                  {toBuy.map((item) => (
+                    <li key={item.entryId}>
+                      <span className="plan-preview__step-name">{item.name}</span>
+                      <span className="plan-preview__step-meta">{formatGBP(item.costGBP)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <h3 className="plan-preview__section">The plan</h3>
             {groups.map((group) => (
               <div key={group.period} className="plan-preview__group">
                 <h3 className="plan-preview__heading">
@@ -105,25 +142,11 @@ export function PlanPreview({ plan, summary, refining = false, personalised = fa
               </div>
             ))}
 
-            {shopping.itemCount > 0 && (
-              <div className="plan-preview__group">
-                <h3 className="plan-preview__heading">
-                  Shopping list <span>{formatGBP(shopping.totalGBP)}</span>
-                </h3>
-                {shopping.groups.map((g) => (
-                  <div key={g.tier}>
-                    <p className="plan-preview__tier">{g.label}</p>
-                    <ul className="plan-preview__steps">
-                      {g.items.map((item) => (
-                        <li key={item.entryId}>
-                          <span className="plan-preview__step-name">{item.name}</span>
-                          <span className="plan-preview__step-concern">For: {forConcerns(item.concerns)}</span>
-                          <span className="plan-preview__step-meta">{formatGBP(item.costGBP)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
+            {controls && (
+              <div className="plan-preview__adjust">
+                <h3 className="plan-preview__section">Make it fit your life</h3>
+                <p className="rail-copy rail-copy--muted">More time or budget adds steps. Less takes the smallest wins out.</p>
+                {controls}
               </div>
             )}
           </>
