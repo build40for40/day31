@@ -13,9 +13,12 @@ const modelPlan = (marker: string): Plan => ({ ...catalogue, steps: catalogue.st
 const ok = (plan: Plan, note?: string) => new Response(JSON.stringify({ plan, ...(note ? { note } : {}) }), { status: 200 });
 
 describe('createLlmPlanner', () => {
-  it('is undefined for guests, so no network call is made', () => {
-    expect(createLlmPlanner({ isAuthenticated: false, getAccessToken: async () => 'tok' })).toBeUndefined();
-    expect(createLlmPlanner({ isAuthenticated: true })).toBeUndefined();
+  it('lets guests ask too, with no token, and the route decides', async () => {
+    const fetchImpl = vi.fn(async () => ok(modelPlan('hello'), 'Be kind to yourself.'));
+    const planner = createLlmPlanner({ isAuthenticated: false, fetchImpl })!;
+    expect(await planner(input)).not.toBeNull();
+    const headers = (fetchImpl.mock.calls[0] as unknown as [string, { headers: Record<string, string> }])[1].headers;
+    expect(headers.Authorization).toBeUndefined();
   });
 
   it('posts concerns and constraints with the access token, and puts the persons own concerns back', async () => {

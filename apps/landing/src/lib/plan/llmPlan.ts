@@ -73,7 +73,6 @@ export function parseLlmPlan(body: unknown, input: LlmPlanInput): LlmPlanResult 
  * never sees an error for this.
  */
 export function createLlmPlanner(config: LlmPlannerConfig): LlmPlanner | undefined {
-  if (!config.isAuthenticated || !config.getAccessToken) return undefined;
   const base = (config.baseUrl ?? '/day31/api').replace(/\/+$/, '');
   const doFetch = config.fetchImpl ?? ((input, init) => fetch(input, init));
   const getToken = config.getAccessToken;
@@ -86,11 +85,11 @@ export function createLlmPlanner(config: LlmPlannerConfig): LlmPlanner | undefin
     if (signal?.aborted) controller.abort();
     const timer = setTimeout(() => controller.abort(), config.timeoutMs ?? 30_000);
     try {
-      const token = await getToken();
-      if (!token) return null;
+      // Guests have no token: the route lets them through its rate limit, and turns them away if it has none.
+      const token = config.isAuthenticated && getToken ? await getToken() : null;
       const response = await doFetch(`${base}${PLAN_PATH}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         body: JSON.stringify({
           concerns: input.concerns.map((c) => ({ id: c.id, label: c.label, seeAProfessional: c.seeAProfessional, confidence: c.confidence })),
           constraints: input.constraints,

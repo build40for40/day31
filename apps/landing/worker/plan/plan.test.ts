@@ -3,7 +3,7 @@ import { activeCatalogue } from '@day31/catalogue/active';
 import { PERSONALITY_PROMPT } from '@day31/voice';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { API_PREFIX } from '../api';
+import { API_PREFIX, handleApiRequest } from '../api';
 import worker from '../index';
 import { apiFetch, fakeUserId, mockClaude, signTestWorkosToken } from '../memory/testing';
 import { allowedEntries, planSchema, planSystemPrompt } from './plan';
@@ -30,8 +30,27 @@ const goodAnswer = {
 afterEach(() => vi.restoreAllMocks());
 
 describe('POST /day31/api/plan/build: auth and validation', () => {
-  it('needs a signed in session, so guests get a 401 and keep the catalogue plan', async () => {
-    expect((await post('', body())).status).toBe(401);
+  const asGuest = (limiter: { limit: (o: { key: string }) => Promise<{ success: boolean }> } | undefined) =>
+    handleApiRequest(
+      new Request(`https://build40for40.com${API_PREFIX}${ROUTE}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.7' },
+        body: JSON.stringify(body()),
+      }),
+      { ...env, GUEST_LIMITER: limiter as unknown as RateLimit },
+      async () => null,
+    );
+
+  it('turns guests away with a 401 when there is no rate limiter, so they keep the catalogue plan', async () => {
+    expect((await asGuest(undefined)).status).toBe(401);
+  });
+
+  it('lets guests in through the rate limiter, and a limiter that says no gets a 429', async () => {
+    mockClaude(claudeSays(goodAnswer));
+    const yes = vi.fn().mockResolvedValue({ success: true });
+    expect((await asGuest({ limit: yes })).status).toBe(200);
+    expect(yes).toHaveBeenCalledWith({ key: 'plan:203.0.113.7' });
+    expect((await asGuest({ limit: vi.fn().mockResolvedValue({ success: false }) })).status).toBe(429);
   });
 
   it('only accepts POST', async () => {
@@ -80,11 +99,14 @@ describe('POST /day31/api/plan/build: the model', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('Cache-Control')).toBe('no-store');
     const { plan } = (await res.json()) as { plan: any };
-    expect(plan.steps.map((s: any) => s.entryId)).toEqual(['dry-water-habit', 'circles-sleep-habit']);
+    // The model's two steps come first. Spare time and budget are then filled from the catalogue, so a bigger slider only adds.
+    const ids = plan.steps.map((s: any) => s.entryId);
+    expect(ids).toEqual(expect.arrayContaining(['dry-water-habit', 'circles-sleep-habit']));
+    expect(ids.length).toBeGreaterThan(2);
     expect(plan.steps[0].why).toBe('A glass of water is a lovely way to start the day.');
     expect(plan.learnMore).toEqual(['circles-filler-info']);
-    expect(plan.totalMinutesPerDay).toBe(7);
-    expect(plan.totalCostGBP).toBe(0);
+    expect(plan.totalMinutesPerDay).toBeLessThanOrEqual(15);
+    expect(plan.totalCostGBP).toBeLessThanOrEqual(40);
     expect(plan.constraints).toEqual({ minutesPerDay: 15, budgetGBP: 40 });
     expect(plan.concerns.map((c: any) => c.id)).toEqual(['dry-skin', 'dark-circles']);
     expect(plan.fit).toBeDefined();
