@@ -78,6 +78,16 @@ export function concernFromPick(rawId: ConcernId): Concern {
   return { id, label, confidence: 1, observation, source: 'user', seeAProfessional };
 }
 
+/**
+ * The same concern, with the pointer to a GP or dermatologist added. Used when
+ * the person's own words sounded medical ("tell me in your own words"): the
+ * plan builder then leads with the professional rung and never promises a product fixes it.
+ */
+export function withProfessionalPointer(concern: Concern): Concern {
+  if (concern.seeAProfessional) return concern;
+  return { ...concern, seeAProfessional: true, observation: observationFor(concern.label, true) };
+}
+
 /** Normalised, de-duplicated Concern[] for the picked ids, in pick order. Blank ids are dropped. */
 export function concernsFromPicks(pickedIds: readonly ConcernId[]): Concern[] {
   const seen = new Set<ConcernId>();
@@ -121,7 +131,12 @@ export interface PickerState {
 
 export const EMPTY_PICKS: PickerState = { picked: [], nothing: false };
 
-export type PickerAction = { type: 'toggle'; id: ConcernId } | { type: 'nothing' } | { type: 'clear' };
+export type PickerAction =
+  | { type: 'toggle'; id: ConcernId }
+  /** Adds ids that are not picked yet, keeping everything already picked. Used by "in your own words". */
+  | { type: 'add'; ids: readonly ConcernId[] }
+  | { type: 'nothing' }
+  | { type: 'clear' };
 
 export function pickerReducer(state: PickerState, action: PickerAction): PickerState {
   switch (action.type) {
@@ -130,6 +145,10 @@ export function pickerReducer(state: PickerState, action: PickerAction): PickerS
         ? state.picked.filter((id) => id !== action.id)
         : [...state.picked, action.id];
       return { picked, nothing: false };
+    }
+    case 'add': {
+      const fresh = action.ids.filter((id, i) => id && !state.picked.includes(id) && action.ids.indexOf(id) === i);
+      return fresh.length === 0 ? state : { picked: [...state.picked, ...fresh], nothing: false };
     }
     case 'nothing':
       return state.nothing ? EMPTY_PICKS : { picked: [], nothing: true };

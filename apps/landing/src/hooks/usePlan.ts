@@ -10,6 +10,7 @@ import {
   pickerOptions,
   pickerReducer,
   planFromConcerns,
+  withProfessionalPointer,
   type PickerOption,
 } from '../lib/concerns/picker';
 
@@ -29,6 +30,11 @@ export interface UsePlanResult {
    */
   setConcerns: (concerns: Concern[] | null) => void;
   togglePick: (id: ConcernId) => void;
+  /**
+   * "Tell me in your own words": pre-select these ids, keeping what is already picked. With
+   * seeAProfessional, the concerns the person's words led to lead with the pointer to a GP.
+   */
+  addPicks: (ids: readonly ConcernId[], seeAProfessional?: boolean) => void;
   toggleNothing: () => void;
   clearPicks: () => void;
   /**
@@ -54,15 +60,29 @@ export function usePlan(): UsePlanResult {
   const [constraints, setConstraints] = useState<PlanConstraints>(DEFAULT_CONSTRAINTS);
 
   const [supplied, setConcerns] = useState<Concern[] | null>(null);
+  // Concern ids whose wording (in the free text box) sounded medical.
+  const [flagged, setFlagged] = useState<ConcernId[]>([]);
 
   const options = useMemo(() => pickerOptions(activeCatalogue), []);
-  const concerns = useMemo(() => supplied ?? concernsFromPicks(picks.picked), [supplied, picks.picked]);
+  const concerns = useMemo(
+    () =>
+      supplied ??
+      concernsFromPicks(picks.picked).map((c) => (flagged.includes(c.id) ? withProfessionalPointer(c) : c)),
+    [supplied, picks.picked, flagged],
+  );
   // createdAt is stamped when the inputs change, not on every render.
   const plan = useMemo(() => planFromConcerns(concerns, constraints, activeCatalogue), [concerns, constraints]);
 
   const togglePick = useCallback((id: ConcernId) => dispatch({ type: 'toggle', id }), []);
+  const addPicks = useCallback((ids: readonly ConcernId[], seeAProfessional = false) => {
+    dispatch({ type: 'add', ids });
+    if (seeAProfessional) setFlagged((current) => [...new Set([...current, ...ids])]);
+  }, []);
   const toggleNothing = useCallback(() => dispatch({ type: 'nothing' }), []);
-  const clearPicks = useCallback(() => dispatch({ type: 'clear' }), []);
+  const clearPicks = useCallback(() => {
+    dispatch({ type: 'clear' });
+    setFlagged([]);
+  }, []);
 
   return {
     options,
@@ -72,6 +92,7 @@ export function usePlan(): UsePlanResult {
     concerns,
     setConcerns,
     togglePick,
+    addPicks,
     toggleNothing,
     clearPicks,
     constraints,

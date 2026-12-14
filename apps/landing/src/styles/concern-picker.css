@@ -111,3 +111,144 @@
     font-size: 1.25rem;
   }
 }
+
+/* "Tell me in your own words": a text box and an optional mic above the chips */
+.free-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.free-text__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.1rem;
+}
+
+/* The heading shows the purpose, so the label is for screen readers only */
+.free-text__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.free-text__input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 72px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem; /* 16px stops iOS zooming in on focus */
+  line-height: 1.35;
+  resize: vertical;
+}
+
+.free-text__input:focus-visible,
+.free-text__mic:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.free-text__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.free-text__mic {
+  appearance: none;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface-pill);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.free-text__mic:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.free-text__mic.is-listening {
+  border-color: var(--hud-accent);
+  background: rgba(191, 232, 224, 0.22);
+  color: var(--ink);
+  animation: free-text-pulse 1.4s ease-in-out infinite;
+}
+
+.free-text__send {
+  min-height: 44px;
+  flex: 1 1 auto;
+}
+
+.free-text__status {
+  min-height: 1.2em;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.free-text__status.is-listening {
+  color: var(--hud-accent);
+}
+
+.free-text__heard {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.free-text__heard-label {
+  font-weight: 600;
+}
+
+.free-text__privacy {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+  opacity: 0.85;
+}
+
+.picker-or {
+  margin: 2px 0 -4px;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+@keyframes free-text-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(191, 232, 224, 0.5); }
+  50% { box-shadow: 0 0 0 8px rgba(191, 232, 224, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .free-text__mic.is-listening { animation: none; }
+}
+
+@media (max-width: 760px) {
+  .picker-panel { max-height: 62dvh; }
+}
