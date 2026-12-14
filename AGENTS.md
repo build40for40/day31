@@ -29,7 +29,7 @@ A pnpm workspace, so the day can add artifacts without restructuring.
 
 ## CI and CD
 
-`.github/workflows/ci.yml` runs on every PR and every push to `main`. PRs get a preview link in a comment once the Worker exists, which is after the first deploy. Pushes to `main` deploy the landing page. Deploys use the `CLOUDFLARE_API_TOKEN` organisation secret.
+`.github/workflows/ci.yml` runs on every PR and every push to `main`. PRs get a preview link in a comment once the Worker exists, which is after the first deploy. Pushes to `main` deploy the landing page. Deploys use the `CLOUDFLARE_API_TOKEN` organisation secret, and pass the `ANTHROPIC_API_KEY` organisation secret on to the Worker so the Claude routes work (a missing key leaves the Worker alone and those routes answer 503).
 
 ## Who's doing what
 
