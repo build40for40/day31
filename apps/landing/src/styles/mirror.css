@@ -10,7 +10,16 @@
   --backdrop-fallback: #231f1b;
   --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
   --text-shadow: 0 1px 12px rgba(18, 15, 12, 0.38);
+  --hud: rgba(251, 248, 243, 0.62);
+  --hud-faint: rgba(251, 248, 243, 0.28);
+  --hud-accent: #bfe8e0;
+}
+
+/* Readable at arm's length: rem scales from 16px on phones to 20px on big screens */
+html {
+  font-size: clamp(16px, 0.55vw + 10px, 20px);
 }
 
 *,
@@ -108,7 +117,7 @@ body,
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(210px, 272px) 1fr minmax(210px, 272px);
+  grid-template-columns: minmax(230px, 340px) 1fr minmax(230px, 340px);
   width: 100%;
   height: 100%;
   padding: clamp(24px, 4vw, 44px);
@@ -135,13 +144,14 @@ body,
 }
 
 .rail-block {
-  max-width: 260px;
+  max-width: 330px;
 }
 
 .eyebrow {
   margin: 0 0 8px;
-  font-size: 0.7rem;
-  letter-spacing: 0.16em;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-muted);
 }
@@ -158,7 +168,7 @@ body,
 .reframe-note,
 .rail-copy {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 1rem;
   line-height: 1.55;
   color: var(--ink-soft);
   text-wrap: pretty;
@@ -166,7 +176,7 @@ body,
 
 .rail-copy--muted {
   color: var(--ink-muted);
-  font-size: 0.82rem;
+  font-size: 0.9rem;
 }
 
 /* Routine section */
@@ -192,6 +202,7 @@ body,
   padding: 0;
   color: var(--ink-muted);
   font: inherit;
+  font-family: var(--font-mono);
   font-size: 0.78rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -212,7 +223,8 @@ body,
 }
 
 .quiet-counter {
-  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
   color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -231,7 +243,7 @@ body,
   align-items: center;
   gap: 10px;
   cursor: pointer;
-  font-size: 0.9rem;
+  font-size: 1rem;
   color: var(--ink-soft);
   transition: color 180ms ease, opacity 180ms ease;
 }
@@ -286,7 +298,7 @@ body,
   border-radius: 999px;
   padding: 10px 18px;
   font: inherit;
-  font-size: 0.84rem;
+  font-size: 0.92rem;
   letter-spacing: 0.02em;
   cursor: pointer;
   transition: background-color 180ms ease, border-color 180ms ease, opacity 180ms ease;
@@ -313,7 +325,7 @@ body,
   border: 1px solid transparent;
   padding: 4px 2px;
   color: var(--ink-muted);
-  font-size: 0.78rem;
+  font-size: 0.86rem;
 }
 
 .mirror-action--ghost:hover {
@@ -322,7 +334,7 @@ body,
 
 .rail-error {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.88rem;
   line-height: 1.45;
   color: #ffd7c2;
 }
@@ -373,7 +385,7 @@ body,
   background: rgba(24, 21, 18, 0.36);
   color: var(--ink);
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   line-height: 1.45;
   padding: 8px 10px;
   text-align: left;
@@ -462,7 +474,8 @@ body,
 .rail-footer {
   display: flex;
   gap: 16px;
-  font-size: 0.74rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
   color: var(--ink-muted);
 }
 
@@ -526,5 +539,317 @@ body,
   .reframe-note,
   .rail-footer {
     display: none;
+  }
+}
+
+/* Guided scan (card 1) */
+.scan-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.scan-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.scan-step {
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+  transition: color 300ms ease, opacity 300ms ease;
+}
+
+.scan-step.is-done {
+  opacity: 0.6;
+  text-decoration: line-through;
+  text-decoration-color: var(--line-strong);
+}
+
+.scan-step.is-current,
+.scan-step-label {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  line-height: 1.2;
+  color: var(--ink);
+  opacity: 1;
+  text-decoration: none;
+}
+
+.scan-hint {
+  max-width: 220px;
+}
+
+.scan-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.mirror-scan-preview {
+  z-index: 0;
+  animation: scan-fade-in 400ms ease both;
+}
+
+/* Oval face guide (card 2a): a thin instrument ring in the centre of the stage */
+.scan-oval {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: min(58dvh, 108vw);
+  aspect-ratio: 3 / 4;
+  max-width: 74vw;
+  transform: translate(-50%, -52%);
+  border-radius: 50%;
+  pointer-events: none;
+  transition: filter 400ms ease;
+}
+
+.scan-oval__svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.scan-oval__svg * {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  transition: stroke 400ms ease, opacity 400ms ease;
+}
+
+.scan-oval__ring {
+  stroke: var(--line-strong);
+  stroke-width: 1.25;
+}
+
+.scan-oval__ticks {
+  stroke: var(--hud-faint);
+  stroke-width: 6;
+  stroke-dasharray: 1 11;
+}
+
+.scan-oval__cardinal {
+  stroke: var(--hud);
+  stroke-width: 1.5;
+}
+
+.scan-oval--aligning {
+  animation: scan-breathe 2.4s ease-in-out infinite;
+}
+
+.scan-oval--aligning .scan-oval__ring {
+  stroke: var(--ink);
+}
+
+.scan-oval--capturing .scan-oval__ring,
+.scan-oval--capturing .scan-oval__cardinal {
+  stroke: var(--hud-accent);
+}
+
+.scan-oval--capturing {
+  filter: drop-shadow(0 0 14px rgba(191, 232, 224, 0.45));
+}
+
+@keyframes scan-breathe {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 6px rgba(251, 248, 243, 0.08));
+  }
+  50% {
+    filter: drop-shadow(0 0 16px rgba(251, 248, 243, 0.32));
+  }
+}
+
+@keyframes scan-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* HUD: the instrument layer. Mono, thin, honest about what it's doing */
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hud);
+  text-shadow: var(--text-shadow);
+}
+
+.hud-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: var(--hud-faint);
+  border-style: solid;
+  border-width: 0;
+}
+
+.hud.is-live .hud-corner {
+  border-color: var(--hud);
+}
+
+.hud-corner--tl { top: 12px; left: 12px; border-top-width: 1px; border-left-width: 1px; }
+.hud-corner--tr { top: 12px; right: 12px; border-top-width: 1px; border-right-width: 1px; }
+.hud-corner--bl { bottom: 12px; left: 12px; border-bottom-width: 1px; border-left-width: 1px; }
+.hud-corner--br { bottom: 12px; right: 12px; border-bottom-width: 1px; border-right-width: 1px; }
+
+.hud-line {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.hud-line--top {
+  top: clamp(20px, 3.5vh, 40px);
+}
+
+.hud-line--bottom {
+  bottom: clamp(20px, 3.5vh, 40px);
+}
+
+.hud-sep {
+  color: var(--hud-faint);
+}
+
+.hud-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--hud);
+}
+
+.hud-dot.is-on {
+  background: #ff6b5e;
+  border-color: #ff6b5e;
+  box-shadow: 0 0 8px rgba(255, 107, 94, 0.7);
+  animation: hud-blink 1.6s steps(2, start) infinite;
+}
+
+.hud--capturing .hud-line--bottom {
+  color: var(--hud-accent);
+}
+
+/* A soft horizontal sweep while the frames are taken */
+.hud-scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(to right, transparent, var(--hud-accent), transparent);
+  box-shadow: 0 0 16px rgba(191, 232, 224, 0.6);
+  opacity: 0.7;
+  animation: hud-sweep 0.9s ease-in-out infinite alternate;
+}
+
+/* Frame sharpness readout on the rail */
+.hud-readout {
+  margin: 4px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.hud-readout__row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.hud-readout dt,
+.hud-readout dd {
+  margin: 0;
+}
+
+.hud-readout dd {
+  min-width: 7.5ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-readout__row.is-kept {
+  color: var(--hud-accent);
+}
+
+@keyframes hud-sweep {
+  from {
+    top: 18%;
+  }
+  to {
+    top: 82%;
+  }
+}
+
+@keyframes hud-blink {
+  to {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-oval--aligning,
+  .mirror-scan-preview,
+  .hud-dot.is-on,
+  .hud-scanline {
+    animation: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .scan-panel,
+  .scan-steps {
+    align-items: flex-start;
+  }
+
+  /* Mid scan on a phone, only the scan prompts stay on the bottom rail */
+  .side-rail--scanning .journal-section,
+  .side-rail--scanning .account-section,
+  .scan-step:not(.is-current) {
+    display: none;
+  }
+
+  .scan-oval {
+    height: min(50dvh, 100vw);
+  }
+
+  /* Phones: rails sit top and bottom, so the HUD keeps to brackets only */
+  .hud-line {
+    display: none;
+  }
+
+  .hud-readout__row {
+    justify-content: flex-start;
+  }
+
+  .hud-readout dd {
+    text-align: left;
+  }
+
+  .scan-step.is-current,
+  .scan-step-label {
+    font-size: 1.15rem;
   }
 }

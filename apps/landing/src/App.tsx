@@ -1,8 +1,10 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { LeftRail } from './components/LeftRail';
 import { MirrorStage } from './components/MirrorStage';
 import { RightRail } from './components/RightRail';
+import { ScanPanel } from './components/ScanPanel';
 import { useAuth } from './hooks/useAuth';
+import { FRAME_COUNT, useGuidedScan, type ScanPhoto } from './hooks/useGuidedScan';
 import { useJournal } from './hooks/useJournal';
 import { useMirrorCamera } from './hooks/useMirrorCamera';
 import { useRoutine } from './hooks/useRoutine';
@@ -26,8 +28,24 @@ export function App() {
     videoRef,
     enableCamera,
     disableCamera,
+    captureFrame,
     captureSnapshot,
   } = useMirrorCamera();
+
+  // The accepted scan photo. Card 8's results screen reads this.
+  const [scanPhoto, setScanPhoto] = useState<ScanPhoto | null>(null);
+
+  // Seam for the rest of the journey: card 4 sends photo.blob to Ben's
+  // /analyze route here, then card 8 shows the results.
+  const handleScanComplete = useCallback((photo: ScanPhoto) => {
+    setScanPhoto(photo);
+  }, []);
+
+  const scan = useGuidedScan({
+    captureFrame,
+    cameraLive: status === 'live',
+    onScanComplete: handleScanComplete,
+  });
 
   const {
     period,
@@ -55,7 +73,15 @@ export function App() {
 
   return (
     <main className="mirror-shell">
-      <MirrorStage status={status} videoRef={videoRef} />
+      <MirrorStage
+        status={status}
+        videoRef={videoRef}
+        scanPhase={scan.phase}
+        scanPreviewSrc={scan.phase === 'done' ? (scan.photo?.dataUrl ?? null) : null}
+        scanStepIndex={scan.stepIndex}
+        framesTaken={scan.frameScores.length}
+        frameCount={FRAME_COUNT}
+      />
 
       <div className="mirror-rails">
         <LeftRail
@@ -90,6 +116,8 @@ export function App() {
           authError={auth.errorMessage}
           onSignIn={auth.signIn}
           onSignOut={auth.signOut}
+          scanActive={scan.phase === 'aligning' || scan.phase === 'capturing' || scan.phase === 'done'}
+          scanSlot={<ScanPanel scan={scan} hasScan={scanPhoto !== null} />}
         />
       </div>
     </main>

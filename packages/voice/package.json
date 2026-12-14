@@ -1,0 +1,21 @@
+{
+  "name": "@day31/voice",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "How the Day 31 mirror talks: the personality prompt, approved reframes, banned patterns and a guardrail checker.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.0"
+  }
+}

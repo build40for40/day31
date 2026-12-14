@@ -1,7 +1,7 @@
 import { rebuildLinks, writeFile } from "./vault";
 import { appendLog, INDEX_MD, SCHEMA_MD } from "./wiki";
 
-/** Starter wiki conventions for Still (Day 31 — Mirror on the Wall). */
+/** Starter wiki conventions for Still (Day 31: Mirror on the Wall). */
 export const STARTER_SCHEMA = `# Schema
 
 How Still's memory wiki is laid out for this person. It's yours to evolve: when a better structure fits, or when they ask for something to be kept differently, update this page and move pages to match.
@@ -13,7 +13,7 @@ How Still's memory wiki is laid out for this person. It's yours to evolve: when 
 - \`wiki/reframes.md\`: thoughts, gratitude prompts, and reframes around confidence and aging that resonate with them.
 - \`wiki/topics/<topic>.md\`: recurring themes, looks they enjoy, seasonal shifts, or experiments worth remembering.
 - \`wiki/sessions/<yyyy-mm-dd>-<topic>.md\`: one page per conversation: what came up, what shifted, and links to pages updated.
-- \`wiki/lessons.md\`: how to be a better mirror companion for them — tone, pacing, what worked and what didn't.
+- \`wiki/lessons.md\`: how to be a better mirror companion for them: tone, pacing, what worked and what didn't.
 
 ## Rules
 

@@ -1,0 +1,7 @@
+id,name,tier,concerns,minutes_per_day,cost_gbp,days_to_change,safety_notes,description,education_only
+example-habit-a,EXAMPLE habit A (replace me),0,example-concern-a; example-concern-b,2,0,14,,EXAMPLE ONLY. Not real advice. A tier 0 habit or natural remedy goes here.,no
+example-habit-b,EXAMPLE habit B (replace me),0,example-concern-c,5,0,21,,EXAMPLE ONLY. Not real advice. Another tier 0 entry so every concern has a starting rung.,no
+example-product-a,EXAMPLE everyday product by ingredient (replace me),1,example-concern-a,3,12.50,28,,EXAMPLE ONLY. Not real advice. Tier 1 names an ingredient type and never a brand.,no
+example-active-a,EXAMPLE targeted active (replace me),2,example-concern-b,3,25,56,EXAMPLE ONLY. Tier 2 and above need a safety note: say who should check first or avoid it.,EXAMPLE ONLY. Not real advice. A stronger targeted ingredient for when gentler steps are not enough.,no
+example-pro-a,EXAMPLE see a professional (replace me),3,example-concern-c,0,60,0,EXAMPLE ONLY. Say what to look for in a professional and when to go sooner.,EXAMPLE ONLY. Not real advice. Tier 3 is about booking an appointment with a qualified person.,no
+example-procedure-a,EXAMPLE procedure for education (replace me),4,example-concern-a,0,300,90,EXAMPLE ONLY. Tier 4 always needs a safety note covering risks and recovery.,EXAMPLE ONLY. Not real advice. Tier 4 is explained so people are informed. The app never recommends it.,yes

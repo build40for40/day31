@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   formatAuthDisplayName,
   type AuthStatus,
@@ -30,6 +30,10 @@ interface RightRailProps {
   authError: string | null;
   onSignIn: () => void;
   onSignOut: () => void;
+  /** Guided scan controls, shown while the camera is live. */
+  scanSlot?: ReactNode;
+  /** A scan is aligning, capturing or waiting for review: keep the rail quiet. */
+  scanActive?: boolean;
 }
 
 export function RightRail({
@@ -52,6 +56,8 @@ export function RightRail({
   authError,
   onSignIn,
   onSignOut,
+  scanSlot,
+  scanActive = false,
 }: RightRailProps) {
   const isLive = cameraStatus === 'live';
   const isRequesting = cameraStatus === 'requesting';
@@ -67,7 +73,9 @@ export function RightRail({
   };
 
   return (
-    <aside className="side-rail side-rail--right" aria-label="Mirror controls and journal">
+    <aside
+      className={`side-rail side-rail--right ${scanActive ? 'side-rail--scanning' : ''}`}
+      aria-label="Mirror controls and journal">
       <section className="rail-block camera-section">
         <p className="eyebrow">
           {isLive ? 'Live reflection' : 'Preview'}
@@ -89,17 +97,20 @@ export function RightRail({
           </>
         ) : (
           <div className="live-actions">
-            <button
-              type="button"
-              className="mirror-action mirror-action--primary"
-              onClick={() => handleSave(true)}
-            >
-              {justCaptured
-                ? 'Check-in saved'
-                : hasCheckedInToday
-                  ? 'Save with photo'
-                  : 'Log check-in + photo'}
-            </button>
+            {scanSlot}
+            {!scanActive && (
+              <button
+                type="button"
+                className="mirror-action mirror-action--primary"
+                onClick={() => handleSave(true)}
+              >
+                {justCaptured
+                  ? 'Check-in saved'
+                  : hasCheckedInToday
+                    ? 'Save with photo'
+                    : 'Log check-in + photo'}
+              </button>
+            )}
             <button
               type="button"
               className="mirror-action mirror-action--ghost"
@@ -152,7 +163,7 @@ export function RightRail({
         </div>
         <p className="rail-copy rail-copy--muted">
           {daysLogged === 0
-            ? 'Capture daily, reflect weekly — so progress stays calm and grounded.'
+            ? 'Capture daily, reflect weekly, so progress stays calm and grounded.'
             : daysUntilReveal === 0
               ? 'Your weekly reflection window is ready.'
               : `${daysUntilReveal} more ${daysUntilReveal === 1 ? 'day' : 'days'} until your next reflection.`}

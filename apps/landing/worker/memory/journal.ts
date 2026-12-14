@@ -167,7 +167,7 @@ export function renderJournalSummary(summary: JournalSummary): string {
     summary.days_logged === 0
       ? "No days logged yet."
       : summary.weekly_reveal_ready
-        ? `${summary.days_logged} days logged — weekly reflection window is ready.`
+        ? `${summary.days_logged} days logged, and your weekly reflection window is ready.`
         : `${summary.days_logged} days logged (${summary.days_until_reveal} more until the next weekly reflection).`;
 
   if (!summary.entries.length) return cadence;

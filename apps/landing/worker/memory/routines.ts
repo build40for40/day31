@@ -207,7 +207,7 @@ export function renderRoutines(view: RoutineDayView): string {
   const formatPeriod = (title: string, steps: RoutineStepRecord[]) => {
     if (!steps.length) return `## ${title}\nNone set.`;
     return `## ${title}\n${steps
-      .map((s) => `- [${s.done ? "x" : " "}] ${s.label} (id: ${s.id})${s.notes ? ` — ${s.notes}` : ""}`)
+      .map((s) => `- [${s.done ? "x" : " "}] ${s.label} (id: ${s.id})${s.notes ? `: ${s.notes}` : ""}`)
       .join("\n")}`;
   };
   return `Date: ${view.date_key}\n\n${formatPeriod("Morning", view.morning)}\n\n${formatPeriod("Evening", view.evening)}`;
