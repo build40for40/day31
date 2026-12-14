@@ -1,9 +1,11 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
+import { activeCatalogue } from '@day31/catalogue/active';
 import type { Plan } from '@day31/journey';
 import { shoppingList } from '@day31/plan';
 import { NOT_MEDICAL_ADVICE_NOTE, SEE_A_PROFESSIONAL_NOTE } from '@day31/voice';
 
 import { labelFor } from '../lib/concerns/picker';
+import { diffPlans, diffSummary, learnMoreItems } from '../lib/plan/planDiff';
 import { formatGBP, formatMinutes, groupByPeriod } from '../lib/plan/preview';
 import '../styles/plan-preview.css';
 
@@ -21,6 +23,8 @@ interface PlanPreviewProps {
   standardReason?: 'guest' | 'unavailable';
   /** Optional slot for the fit sliders (card 7), shown above the plan. */
   controls?: ReactNode;
+  /** Catalogue the learn more names come from. Defaults to the active one. */
+  catalogue?: typeof activeCatalogue;
   /** Optional slot for the opt-in after picture, shown under the steps. */
   afterPicture?: ReactNode;
   onEdit: () => void;
@@ -34,8 +38,22 @@ interface PlanPreviewProps {
  * App.tsx where <PlanPreview> is rendered from usePlan().plan, so swapping
  * it is one import and one element.
  */
-export function PlanPreview({ plan, summary, refining = false, personalised = false, standardReason, placeholder, controls, afterPicture, onEdit, onClose }: PlanPreviewProps) {
+export function PlanPreview({ plan, summary, refining = false, personalised = false, standardReason, placeholder, controls, catalogue = activeCatalogue, afterPicture, onEdit, onClose }: PlanPreviewProps) {
   const groups = groupByPeriod(plan);
+  // The plan before the last change, so a slider move can say what it did.
+  const seen = useRef<{ current: Plan; previous: Plan | null }>({ current: plan, previous: null });
+  // Only move on when the steps really changed, so a rebuild with the same steps keeps the line showing.
+  if (seen.current.current !== plan) {
+    const moved = diffPlans(seen.current.current, plan);
+    seen.current = moved.added.length + moved.removed.length > 0
+      ? { current: plan, previous: seen.current.current }
+      : { ...seen.current, current: plan };
+  }
+  const previous = seen.current.previous;
+  const diff = diffPlans(previous, plan);
+  const changeLine = diffSummary(diff, previous, plan);
+  const waiting = plan.fit?.dropped ?? [];
+  const learn = learnMoreItems(plan, catalogue);
   const shopping = shoppingList(plan);
   // The concern names the person recognises, from the plan itself, with the catalogue name as the fallback
   const nameOf = new Map(plan.concerns.map((c) => [c.id, c.label] as const));
@@ -53,6 +71,28 @@ export function PlanPreview({ plan, summary, refining = false, personalised = fa
 
       {controls}
 
+      {changeLine && (
+        <p className="plan-preview__change" role="status" aria-live="polite">
+          {changeLine}
+        </p>
+      )}
+
+      {waiting.length > 0 && (
+        <details className="plan-preview__waiting">
+          <summary>Would fit with more time or money</summary>
+          <ul className="plan-preview__steps">
+            {waiting.map((d) => (
+              <li key={d.entryId}>
+                <span className="plan-preview__step-name">{d.name}</span>
+                <span className="plan-preview__step-meta">
+                  {formatMinutes(d.minutesPerDay)} · {formatGBP(d.costGBP)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
       {!refining && !personalised && standardReason && (
         <p className="rail-copy rail-copy--muted" role="status" aria-live="polite">
           {standardReason === 'guest'
@@ -61,13 +101,19 @@ export function PlanPreview({ plan, summary, refining = false, personalised = fa
         </p>
       )}
 
-      {(refining || personalised) && (
-        <p className="rail-copy rail-copy--muted" role="status" aria-live="polite">
-          {refining ? 'Refining your plan' : 'Personalised for you'}
+      {refining && (
+        <p className="plan-preview__thinking" role="status" aria-live="polite">
+          Thinking about your plan...
         </p>
       )}
 
-      <div className="plan-preview__body">
+      {!refining && personalised && (
+        <p className="rail-copy rail-copy--muted" role="status" aria-live="polite">
+          Personalised for you
+        </p>
+      )}
+
+      <div className={`plan-preview__body${refining ? ' is-refining' : ''}`} aria-busy={refining}>
         {plan.leadsWithProfessional && <p className="plan-preview__note">{SEE_A_PROFESSIONAL_NOTE}</p>}
 
         {summary && <p className="plan-preview__summary">{summary}</p>}
@@ -93,8 +139,9 @@ export function PlanPreview({ plan, summary, refining = false, personalised = fa
                 </h3>
                 <ul className="plan-preview__steps">
                   {group.steps.map((step) => (
-                    <li key={step.entryId}>
+                    <li key={step.entryId} className={step.tier === 3 ? 'is-pointer' : undefined}>
                       <span className="plan-preview__step-name">{step.name}</span>
+                      {step.tier === 3 && <span className="plan-preview__pointer">See a professional</span>}
                       <span className="plan-preview__step-concern">For: {forConcerns(step.concerns)}</span>
                       <span className="plan-preview__step-meta">
                         {formatMinutes(step.minutesPerDay)} · {formatGBP(step.costGBP)}
@@ -127,6 +174,21 @@ export function PlanPreview({ plan, summary, refining = false, personalised = fa
               </div>
             )}
           </>
+        )}
+
+        {learn.length > 0 && (
+          <div className="plan-preview__group plan-preview__learn">
+            <h3 className="plan-preview__heading">Learn more</h3>
+            <p className="rail-copy rail-copy--muted">Just for reading. Nothing here is on your to do list.</p>
+            <ul className="plan-preview__steps">
+              {learn.map((item) => (
+                <li key={item.id}>
+                  <span className="plan-preview__step-name">{item.name}</span>
+                  <span className="plan-preview__step-concern">{item.description}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
 
         {afterPicture}

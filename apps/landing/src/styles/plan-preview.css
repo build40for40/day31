@@ -146,3 +146,58 @@
   line-height: 1.5;
   color: var(--ink-soft);
 }
+
+/* Slider feedback: loading, what changed, what is waiting, reading only. */
+.plan-preview__body {
+  transition: opacity 200ms ease;
+}
+
+.plan-preview__body.is-refining {
+  opacity: 0.55;
+}
+
+.plan-preview__thinking {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--hud-accent);
+  animation: plan-preview-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes plan-preview-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan-preview__thinking {
+    animation: none;
+  }
+}
+
+.plan-preview__change {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink);
+}
+
+.plan-preview__waiting summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.plan-preview__pointer {
+  display: block;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--hud-accent);
+}
+
+.plan-preview__learn .rail-copy {
+  margin: 0 0 6px;
+}
