@@ -229,7 +229,8 @@ export class MirrorMemory extends DurableObject<Env> {
 
   /** Deletes everything this Durable Object holds (wiki, versions, routines, journal, sessions, and alarm). */
   async wipe(): Promise<string[]> {
-    const photoKeys = this.ready ? listPhotoKeys(this.sql) : [];
+    this.init();
+    const photoKeys = listPhotoKeys(this.sql);
     // Compatibility date >= 2026-02-24 guarantees deleteAll() clears any scheduled alarm too.
     await this.ctx.storage.deleteAll();
     this.ready = false;

@@ -3,6 +3,9 @@ export type JsonValue = string | number | boolean | null | JsonValue[] | { [key:
 export const RITUAL_PERIODS = ["morning", "evening"] as const;
 export type RitualPeriod = (typeof RITUAL_PERIODS)[number];
 
+export const MAKEUP_STATES = ["bare", "made-up"] as const;
+export type MakeupState = (typeof MAKEUP_STATES)[number];
+
 /** A tool the assistant ran during a turn. */
 export interface ToolCall {
   id: string;
