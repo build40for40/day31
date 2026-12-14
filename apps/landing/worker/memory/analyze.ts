@@ -18,8 +18,12 @@ const ALLOWED_IMAGE_TYPE_SET: ReadonlySet<string> = new Set(ALLOWED_IMAGE_TYPES)
 
 /** 5 MiB ceiling, matching Anthropic's vision image limit. */
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+export const MAX_FREE_TEXT_CHARS = 1_000;
 export const MAX_CONCERNS = 5;
 export const ANALYZE_MAX_TOKENS = 2048;
+
+export const ANGLE_POSES = ["left", "right", "up", "down"] as const;
+export type AnglePose = (typeof ANGLE_POSES)[number];
 
 export const FACE_AREAS: readonly FaceArea[] = [
   "forehead",
@@ -49,11 +53,22 @@ export interface ParsedPhoto {
   mediaType: AllowedImageType;
 }
 
+export interface ParsedAnglePhoto extends ParsedPhoto {
+  pose: AnglePose;
+}
+
+export interface ParsedAnalyzeInput extends ParsedPhoto {
+  angles: ParsedAnglePhoto[];
+  freeText?: string;
+}
+
 export interface AnalyzePhotoInput {
   client: AnalyzeClient;
   model: string;
   bytes: Uint8Array;
   mediaType: AllowedImageType;
+  angles?: readonly ParsedAnglePhoto[];
+  freeText?: string;
   catalogue?: Catalogue;
   now?: () => string;
 }
@@ -70,11 +85,41 @@ export interface FieldViolation {
   violation: Violation;
 }
 
+async function parseImageFile(entry: string | File, label: string): Promise<ParsedPhoto> {
+  if (typeof entry === "string") {
+    throw new ToolError(`${label} must be an image file.`);
+  }
+
+  const mediaType = entry.type.toLowerCase().trim();
+  if (!ALLOWED_IMAGE_TYPE_SET.has(mediaType)) {
+    throw new ToolError(`${label} must be a JPEG, PNG, or WebP image.`);
+  }
+
+  if (entry.size === 0) {
+    throw new ToolError(`${label} file is empty.`);
+  }
+  if (entry.size > MAX_PHOTO_BYTES) {
+    throw new ToolError(`${label} must be ${MAX_PHOTO_BYTES / (1024 * 1024)} MB or smaller.`);
+  }
+
+  const buffer = await entry.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+  if (bytes.byteLength === 0) {
+    throw new ToolError(`${label} file is empty.`);
+  }
+  if (bytes.byteLength > MAX_PHOTO_BYTES) {
+    throw new ToolError(`${label} must be ${MAX_PHOTO_BYTES / (1024 * 1024)} MB or smaller.`);
+  }
+
+  return { bytes, mediaType: mediaType as AllowedImageType };
+}
+
 /**
- * Extracts and validates the `photo` file field from a `multipart/form-data` request.
+ * Extracts and validates the `photo` file field plus optional `angle_{left,right,up,down}`
+ * image files and optional `free_text` from a `multipart/form-data` request.
  * Throws `ToolError` (mapped to HTTP 400) if missing, wrong MIME type, empty, or oversized.
  */
-export async function parsePhotoFromMultipart(request: Request): Promise<ParsedPhoto> {
+export async function parsePhotoFromMultipart(request: Request): Promise<ParsedAnalyzeInput> {
   const contentType = request.headers.get("Content-Type") ?? "";
   if (!/^multipart\/form-data\b/i.test(contentType)) {
     throw new ToolError("Expected multipart/form-data with a photo file field.");
@@ -92,28 +137,32 @@ export async function parsePhotoFromMultipart(request: Request): Promise<ParsedP
     throw new ToolError("Missing photo file field.");
   }
 
-  const mediaType = entry.type.toLowerCase().trim();
-  if (!ALLOWED_IMAGE_TYPE_SET.has(mediaType)) {
-    throw new ToolError("Photo must be a JPEG, PNG, or WebP image.");
+  const primary = await parseImageFile(entry, "Photo");
+
+  const angles: ParsedAnglePhoto[] = [];
+  for (const pose of ANGLE_POSES) {
+    const angleEntry = formData.get(`angle_${pose}`);
+    if (angleEntry === null) continue;
+    const parsed = await parseImageFile(angleEntry, `angle_${pose}`);
+    angles.push({ pose, ...parsed });
   }
 
-  if (entry.size === 0) {
-    throw new ToolError("Photo file is empty.");
-  }
-  if (entry.size > MAX_PHOTO_BYTES) {
-    throw new ToolError(`Photo must be ${MAX_PHOTO_BYTES / (1024 * 1024)} MB or smaller.`);
+  let freeText: string | undefined;
+  const rawFreeText = formData.get("free_text");
+  if (rawFreeText !== null) {
+    if (typeof rawFreeText !== "string") {
+      throw new ToolError("free_text must be a text field.");
+    }
+    const trimmed = rawFreeText.trim();
+    if (trimmed.length > MAX_FREE_TEXT_CHARS) {
+      throw new ToolError(`free_text must be at most ${MAX_FREE_TEXT_CHARS} characters.`);
+    }
+    if (trimmed) {
+      freeText = trimmed;
+    }
   }
 
-  const buffer = await entry.arrayBuffer();
-  const bytes = new Uint8Array(buffer);
-  if (bytes.byteLength === 0) {
-    throw new ToolError("Photo file is empty.");
-  }
-  if (bytes.byteLength > MAX_PHOTO_BYTES) {
-    throw new ToolError(`Photo must be ${MAX_PHOTO_BYTES / (1024 * 1024)} MB or smaller.`);
-  }
-
-  return { bytes, mediaType: mediaType as AllowedImageType };
+  return { ...primary, angles, ...(freeText ? { freeText } : {}) };
 }
 
 /** Encodes raw bytes to base64 in 32 KiB chunks to avoid call stack overflows on large images. */
@@ -135,7 +184,7 @@ export function buildAnalysisSystemPrompt(validConcerns: readonly ConcernId[]): 
 
 ## Photo analysis task
 
-You are looking at a single face photo from a mirror check-in. Return ONLY a single valid JSON object (no markdown fences, no commentary before or after) with this exact shape:
+You are looking at face photo(s) from a mirror check-in (a straight-ahead photo, plus optional angled views if provided). Return ONLY a single valid JSON object (no markdown fences, no commentary before or after) with this exact shape:
 
 {
   "strengths": ["Short, warm observation of what is working well."],
@@ -160,7 +209,8 @@ Rules for the JSON:
 - "confidence" must be a number between 0 and 1.
 - Never use flaw or shame language, never use fear framing, never recommend injectables or procedures, and never use dashes in the middle of a sentence (use a full stop, comma or colon instead).
 - If anything looks medical (such as a changing mole, bleeding, spreading rash, swelling, signs of infection, or a persistent flare), set "seeAProfessional": true and include this note in the observation: "${SEE_A_PROFESSIONAL_NOTE}"
-- Always include this note in "summary": "${NOT_MEDICAL_ADVICE_NOTE}"`;
+- Always include this note in "summary": "${NOT_MEDICAL_ADVICE_NOTE}"
+- If the person shared what they would like to work on in their own words, honour their priorities and reflect kindly on what they mentioned alongside what you see.`;
 }
 
 function extractText(message: Anthropic.Message): string {
@@ -414,6 +464,8 @@ export async function analyzePhoto({
   model,
   bytes,
   mediaType,
+  angles = [],
+  freeText,
   catalogue = activeCatalogue,
   now = () => new Date().toISOString(),
 }: AnalyzePhotoInput): Promise<Analysis> {
@@ -422,22 +474,47 @@ export async function analyzePhoto({
   const systemPrompt = buildAnalysisSystemPrompt(validConcernList);
   const base64Image = bytesToBase64(bytes);
 
-  const initialUserMessage: Anthropic.MessageParam = {
-    role: "user",
-    content: [
+  const userContent: Anthropic.ContentBlockParam[] = [
+    {
+      type: "image",
+      source: {
+        type: "base64",
+        media_type: mediaType,
+        data: base64Image,
+      },
+    },
+  ];
+
+  for (const angle of angles) {
+    userContent.push(
+      {
+        type: "text",
+        text: `Additional angled view (${angle.pose}):`,
+      },
       {
         type: "image",
         source: {
           type: "base64",
-          media_type: mediaType,
-          data: base64Image,
+          media_type: angle.mediaType,
+          data: bytesToBase64(angle.bytes),
         },
       },
-      {
-        type: "text",
-        text: "Please look at this check-in photo and respond with the JSON analysis.",
-      },
-    ],
+    );
+  }
+
+  const trimmedFreeText = freeText?.trim();
+  const instructionText = trimmedFreeText
+    ? `Please look at the check-in photo(s) above and respond with the JSON analysis.\n\nWhat the person shared in their own words:\n${trimmedFreeText}`
+    : "Please look at this check-in photo and respond with the JSON analysis.";
+
+  userContent.push({
+    type: "text",
+    text: instructionText,
+  });
+
+  const initialUserMessage: Anthropic.MessageParam = {
+    role: "user",
+    content: userContent,
   };
 
   const callClaude = async (messages: Anthropic.MessageParam[]): Promise<string> => {
