@@ -149,7 +149,7 @@ export function RightRail({
         </div>
         <p className="rail-copy rail-copy--muted">
           {daysLogged === 0
-            ? 'Capture daily, reflect weekly — so progress stays calm and grounded.'
+            ? 'Capture daily, reflect weekly, so progress stays calm and grounded.'
             : daysUntilReveal === 0
               ? 'Your weekly reflection window is ready.'
               : `${daysUntilReveal} more ${daysUntilReveal === 1 ? 'day' : 'days'} until your next reflection.`}
