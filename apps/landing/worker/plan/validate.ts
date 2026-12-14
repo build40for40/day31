@@ -8,6 +8,8 @@ import type { Catalogue, CatalogueEntry, ConcernId } from '@day31/catalogue';
 import type { Concern, DroppedStep, Plan, PlanConstraints, PlanFit, PlanStep, RoutinePeriod } from '@day31/journey';
 import { EMPTY_PLAN_CHECK_IN_DAYS, MAX_CHECK_IN_DAYS, MIN_CHECK_IN_DAYS, passGuardrails, periodFor, writeWhy } from '@day31/plan';
 
+import { canJoin } from './clash';
+
 /** Most steps the model may propose. A plan longer than this is not a gentle one. */
 export const MAX_STEPS = 12;
 /** A why longer than this is replaced rather than shown. */
@@ -54,7 +56,15 @@ function parse(raw: unknown): Record<string, unknown> | null {
     try {
       value = JSON.parse(raw);
     } catch {
-      return null;
+      // Tolerate a code fence or a line of chatter around the object.
+      const start = raw.indexOf('{');
+      const end = raw.lastIndexOf('}');
+      if (start === -1 || end <= start) return null;
+      try {
+        value = JSON.parse(raw.slice(start, end + 1));
+      } catch {
+        return null;
+      }
     }
   }
   return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
@@ -89,9 +99,10 @@ export function allowedPeriods(entry: CatalogueEntry): RoutinePeriod[] {
  * Turns the model's answer into a real Plan, or null when it is unusable (the
  * route then answers 503 and the app keeps the catalogue plan).
  *
- * Dropped quietly: ids that are not in the catalogue, duplicates, entries that
- * help none of the person's concerns. Rejected outright: an educationOnly or
- * tier 4 entry in the steps, which means the model ignored the ladder.
+ * Dropped quietly, never rejecting the whole answer: ids that are not in the
+ * catalogue, duplicates, entries that help none of the person's concerns, an
+ * educationOnly or tier 4 entry in the steps (moved to learnMore when relevant),
+ * and the lower value step of any clashing actives (see clash.ts).
  */
 export function validatePlanAnswer(
   raw: unknown,
@@ -116,6 +127,7 @@ export function validatePlanAnswer(
 
   // 1. Read the steps: catalogue ids only.
   const candidates = new Map<string, Candidate>();
+  const misplacedEducation = new Set<string>();
   let order = 0;
   for (const item of answer.steps.slice(0, MAX_STEPS * 2)) {
     if (!item || typeof item !== 'object') continue;
@@ -123,7 +135,11 @@ export function validatePlanAnswer(
     if (typeof entryId !== 'string') continue;
     const entry = byId.get(entryId.trim());
     if (!entry) continue;
-    if (entry.educationOnly || entry.tier === 4) return null;
+    if (entry.educationOnly || entry.tier === 4) {
+      // Never a step, but still worth reading about.
+      misplacedEducation.add(entry.id);
+      continue;
+    }
     if (!relevant.has(entry.id) || candidates.has(entry.id)) continue;
     candidates.set(entry.id, makeCandidate(entry, typeof why === 'string' ? why : null, order++, period));
     if (candidates.size >= MAX_STEPS) break;
@@ -153,21 +169,29 @@ export function validatePlanAnswer(
     if (pro && !candidates.has(pro.id)) candidates.set(pro.id, makeCandidate(pro, null, order++));
   }
 
+  const valueOrder = (a: Candidate, b: Candidate): number =>
+    Number(b.professional) - Number(a.professional) ||
+    a.entry.tier - b.entry.tier ||
+    b.impact - a.impact ||
+    a.firstConcern - b.firstConcern ||
+    a.entry.costGBP - b.entry.costGBP ||
+    a.entry.minutesPerDay - b.entry.minutesPerDay ||
+    a.order - b.order;
+
+  // 2b. Clash backstop: keep the most valuable first, and drop any active that clashes with one already kept
+  // (two exfoliating acids, a retinoid with an acid) or that would take the plan past two tier 2 actives.
+  const accepted: Candidate[] = [];
+  for (const c of [...candidates.values()].sort(valueOrder)) {
+    if (canJoin(c.entry, accepted.map((a) => a.entry))) accepted.push(c);
+    else candidates.delete(c.entry.id);
+  }
+
   const all = [...candidates.values()];
   const unknownConcerns = concerns.filter((c) => !catalogue.entries.some((e) => e.concerns.includes(c.id))).map((c) => c.id);
   if (all.length === 0) return null;
 
   // 3. Enforce time and budget: keep the most valuable first (professional, gentlest, most helpful, cheapest).
-  const ranked = [...all].sort(
-    (a, b) =>
-      Number(b.professional) - Number(a.professional) ||
-      a.entry.tier - b.entry.tier ||
-      b.impact - a.impact ||
-      a.firstConcern - b.firstConcern ||
-      a.entry.costGBP - b.entry.costGBP ||
-      a.entry.minutesPerDay - b.entry.minutesPerDay ||
-      a.order - b.order,
-  );
+  const ranked = [...all].sort(valueOrder);
   let minutesLeft = maxMinutes;
   let penceLeft = maxPence;
   const kept: Candidate[] = [];
@@ -210,6 +234,7 @@ export function validatePlanAnswer(
   for (const c of extras) {
     if (kept.length >= MAX_STEPS) break;
     if (c.entry.minutesPerDay > minutesLeft || toPence(c.entry.costGBP) > penceLeft) continue;
+    if (!canJoin(c.entry, kept.map((k) => k.entry))) continue;
     kept.push(c);
     minutesLeft -= c.entry.minutesPerDay;
     penceLeft -= toPence(c.entry.costGBP);
@@ -260,6 +285,7 @@ export function validatePlanAnswer(
     }
     for (const e of catalogue.entries) if (named.has(e.id) && e.educationOnly && relevant.has(e.id)) learnMore.push(e.id);
   }
+  for (const id of misplacedEducation) if (!learnMore.includes(id)) learnMore.push(id);
 
   // 6. Every number is recomputed from the catalogue.
   const totalMinutesPerDay = ordered.reduce((n, c) => n + c.entry.minutesPerDay, 0);

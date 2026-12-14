@@ -45,8 +45,37 @@ describe('validatePlanAnswer', () => {
     expect(out?.plan.steps.map((s) => s.entryId)).toEqual(['dry-water-habit']);
   });
 
-  it('rejects the whole answer when an educationOnly or tier 4 entry is a step', () => {
-    expect(run(answer([['dry-water-habit'], ['circles-filler-info']]), request(['dry-skin', 'dark-circles']))).toBeNull();
+  it('drops an educationOnly or tier 4 step but keeps the rest, and offers it as learn more', () => {
+    const out = run(answer([['dry-water-habit'], ['circles-filler-info']]), request(['dry-skin', 'dark-circles']));
+    expect(out?.plan.steps.map((s) => s.entryId)).toEqual(['dry-water-habit']);
+    expect(out?.plan.learnMore).toContain('circles-filler-info');
+  });
+
+  it('repairs a missing why, reads JSON wrapped in a code fence, and still answers null when nothing usable is left', () => {
+    const req = request(['dry-skin']);
+    const noWhy = run({ steps: [{ entryId: 'dry-water-habit' }], checkInAfterDays: 14 }, req);
+    expect(noWhy?.plan.steps[0]?.why.length).toBeGreaterThan(0);
+    expect(run('```json\n' + JSON.stringify(answer([['dry-water-habit']])) + '\n```', req)?.plan.steps).toHaveLength(1);
+    expect(run(answer([['circles-filler-info']]), request(['dark-circles']))).toBeNull();
+  });
+
+  it('never stacks two exfoliating acids: the lower value one is dropped', () => {
+    const out = run(answer([['dry-lactic-acid'], ['breakouts-salicylic']]), request(['dry-skin', 'breakouts']));
+    expect(out?.plan.steps.map((s) => s.entryId)).toEqual(['dry-lactic-acid']);
+  });
+
+  it('never stacks a retinoid with an exfoliating acid', () => {
+    const out = run(answer([['lines-retinol'], ['dry-lactic-acid']]), request(['fine-lines', 'dry-skin']));
+    expect(out?.plan.steps.filter((s) => s.tier === 2)).toHaveLength(1);
+  });
+
+  it('keeps at most two tier 2 actives in total, and the fill never adds a clash', () => {
+    const ids = ['circles-vitamin-c', 'tone-azelaic', 'hollow-peptide'];
+    const req = request(['dark-circles', 'uneven-tone', 'hollowness']);
+    expect(run(answer(ids.map((id) => [id] as [string])), req)?.plan.steps.filter((s) => s.tier === 2)).toHaveLength(2);
+    const filled = validatePlanAnswer(answer([['dry-lactic-acid']]), activeCatalogue, request(['dry-skin', 'breakouts', 'fine-lines']), new Date(), { fillSpare: true });
+    const acids = filled?.plan.steps.filter((s) => ['dry-lactic-acid', 'breakouts-salicylic', 'lines-retinol'].includes(s.entryId)) ?? [];
+    expect(acids).toHaveLength(1);
   });
 
   it('puts named educationOnly entries in learnMore, only for the concerns asked about', () => {
