@@ -1,0 +1,71 @@
+import { LeftRail } from './components/LeftRail';
+import { MirrorStage } from './components/MirrorStage';
+import { RightRail } from './components/RightRail';
+import { useJournal } from './hooks/useJournal';
+import { useMirrorCamera } from './hooks/useMirrorCamera';
+import { useRoutine } from './hooks/useRoutine';
+
+export function App() {
+  const {
+    status,
+    errorMessage,
+    videoRef,
+    enableCamera,
+    disableCamera,
+    captureSnapshot,
+  } = useMirrorCamera();
+
+  const {
+    period,
+    setPeriod,
+    steps,
+    completedCount,
+    totalCount,
+    toggleStep,
+  } = useRoutine();
+
+  const {
+    daysLogged,
+    hasCheckedInToday,
+    daysUntilReveal,
+    justCaptured,
+    recordCheckIn,
+  } = useJournal();
+
+  const handleCaptureCheckIn = () => {
+    const snapshot = captureSnapshot();
+    recordCheckIn(snapshot);
+  };
+
+  return (
+    <main className="mirror-shell">
+      <MirrorStage status={status} videoRef={videoRef} />
+
+      <div className="mirror-rails">
+        <LeftRail
+          period={period}
+          onPeriodChange={setPeriod}
+          steps={steps}
+          completedCount={completedCount}
+          totalCount={totalCount}
+          onToggleStep={toggleStep}
+        />
+
+        {/* Center column intentionally left open so nothing overlaps the face */}
+        <div className="mirror-clear-center" aria-hidden="true" />
+
+        <RightRail
+          cameraStatus={status}
+          errorMessage={errorMessage}
+          onEnableCamera={enableCamera}
+          onDisableCamera={disableCamera}
+          onCaptureCheckIn={handleCaptureCheckIn}
+          daysLogged={daysLogged}
+          hasCheckedInToday={hasCheckedInToday}
+          daysUntilReveal={daysUntilReveal}
+          justCaptured={justCaptured}
+        />
+      </div>
+    </main>
+  );
+}

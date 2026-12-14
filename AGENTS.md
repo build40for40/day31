@@ -12,7 +12,8 @@ Shared 40 for 40 context, services and rules live in `../AGENTS.md`.
 
 A pnpm workspace, so the day can add artifacts without restructuring.
 
-- `apps/landing`: the landing page. Plain HTML in `public/day31/`, served as static assets by a Cloudflare Worker named `day31`. The folder is named after the URL path so the files match it.
+- `apps/landing`: the Mirror web app, which is also the landing page. Built with Vite + React + TypeScript, outputting to `dist/day31/` and served as static assets by the Cloudflare Worker named `day31`.
+- `docs/architecture.md`: the architecture brief (format, mirror UI layout, TBC vision/analysis decisions, and stretch goals).
 - `apps/`, `workers/` and `packages/`: where the day's other apps, Workers and shared code go.
 
 `pnpm-workspace.yaml` lists the packages, the only lockfile is the root `pnpm-lock.yaml`, and the pnpm version is pinned in the root `package.json`. Run `pnpm install` from the root and `pnpm --filter <package> add <dep>` to add a dependency. Never npm or yarn, and never a `package-lock.json`. A new dependency with an install script needs an entry under `allowBuilds` in `pnpm-workspace.yaml`.
@@ -67,6 +68,8 @@ Pulled from Superthread page 237 ("Day 31 - plan and brief").
 
 ## Decided
 
-- Start the MVP as a camera-enabled web page, not hardware.
+- Start the MVP as a camera-enabled web app, not hardware.
+- The web app is also the landing page (`apps/landing`, Vite + React + TypeScript on Cloudflare Worker static assets at `build40for40.com/day31/`).
+- Full-screen mirrored webcam UI with a calm stock image until the user approves camera access, and minimalist writing placed on the sides so it never overlaps the face.
 - Build the routine to-do list + daily photo journal foundation before adding separate feature lanes.
-- Don't record architecture, design or tech choices here until the team has made them.
+- Background blur behind side-rail text is a future stretch goal; face tracking/overlay training and face analysis remain TBC (see `docs/architecture.md`).
