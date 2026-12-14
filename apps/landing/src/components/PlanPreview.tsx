@@ -1,7 +1,7 @@
 import { useEffect, useMemo, type ReactNode } from 'react';
 import type { Plan } from '@day31/journey';
 import { shoppingList } from '@day31/plan';
-import { SEE_A_PROFESSIONAL_NOTE } from '@day31/voice';
+import { SEE_A_PROFESSIONAL_NOTE, type VoiceId } from '@day31/voice';
 
 import { formatGBP, formatMinutes } from '../lib/plan/preview';
 import { routineFromPlan } from '../lib/routine/fromPlan';
@@ -9,6 +9,8 @@ import '../styles/plan-preview.css';
 
 interface PlanPreviewProps {
   plan: Plan;
+  /** Kept for caller compatibility. */
+  voiceId?: VoiceId;
   /** Kept for caller compatibility. */
   placeholder?: boolean;
   /** The model is refining the plan. The plan shown is already a complete one. */
@@ -25,6 +27,9 @@ interface PlanPreviewProps {
   afterPicture?: ReactNode;
   onEdit?: () => void;
   onClose: () => void;
+  /** In the main check-in flow: saves the plan and goes on to the ritual. */
+  onStart?: () => void;
+  startLabel?: string;
 }
 
 const EMPTY_DONE = new Set<string>();
@@ -38,7 +43,7 @@ function stepMinutes(minutes?: number): number {
  * Time & budget sliders, Morning & Night routines with estimated duration,
  * compact shopping list, and a single Save plan action.
  */
-export function PlanPreview({ plan, refining = false, controls, onClose }: PlanPreviewProps) {
+export function PlanPreview({ plan, refining = false, controls, onClose, onStart }: PlanPreviewProps) {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -141,7 +146,7 @@ export function PlanPreview({ plan, refining = false, controls, onClose }: PlanP
       </div>
 
       <footer className="plan-preview__footer">
-        <button type="button" className="plan-preview__save" onClick={onClose}>
+        <button type="button" className="plan-preview__save" onClick={onStart ?? onClose}>
           Save plan
         </button>
       </footer>

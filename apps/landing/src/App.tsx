@@ -5,6 +5,7 @@ import { AfterPicture } from './components/AfterPicture';
 import { AltimeterDial } from './components/AltimeterDial';
 import { AmbientHeader, type WeatherInfo } from './components/AmbientHeader';
 import { BottomDock } from './components/BottomDock';
+import { FreeTextBox } from './components/FreeTextBox';
 import { ConcernPicker } from './components/ConcernPicker';
 import { DevStateBar, type MirrorPreviewState } from './components/DevStateBar';
 import { FitControls } from './components/FitControls';
@@ -33,7 +34,7 @@ import { DEFAULT_GUIDE_ID, GUIDES, ROOM_LIGHT_BIAS, type GuidePose } from './lib
 import { addDays, getDayRecord, toDateKey } from './lib/mirror/demoHistory';
 import { MemoryClient } from './lib/memory/client';
 import { wipeEverything } from './lib/memory/wipe';
-import { CORRECTIONS, DONE_LINE, PRAISE, RETRY_LINES, SKIP_HINT_LINE, STEP_LINES } from './lib/scan/voiceLines';
+import { scanLines } from './lib/scan/voiceLines';
 import { HINT_COPY, NO_FACE, inOvalForTurn } from './lib/vision/alignment';
 import { nearestByIta } from './lib/vision/skinTone';
 import './styles/minimal-mirror.css';
@@ -62,7 +63,8 @@ const IS_DEV = import.meta.env.DEV;
 function getInitialMirrorState(): MirrorPreviewState {
   if (IS_DEV) return 'morning';
   const hour = new Date().getHours();
-  return hour >= 5 && hour < 17 ? 'morning' : 'night';
+  // Morning until 2pm, then the evening routine
+  return hour >= 4 && hour < 14 ? 'morning' : 'night';
 }
 
 export function App() {
@@ -133,6 +135,9 @@ export function App() {
   });
   const voice = useVoiceGuide({ getAccessToken: auth.getAccessToken });
   const { say, stop: stopVoice, setVoiceId } = voice;
+  // The scan lines in the chosen tone of voice, read through a ref so changing voice never re-says a line
+  const linesRef = useRef(scanLines(voice.voiceId));
+  linesRef.current = scanLines(voice.voiceId);
   const handleSelectVoice = useCallback(
     (id: VoiceId) => {
       setVoiceId(id);
@@ -223,7 +228,7 @@ export function App() {
   }, [say]);
   const runScan = useCallback(() => {
     // Speak inside the click so iOS Safari allows it
-    say(STEP_LINES.straight);
+    say(linesRef.current.steps.straight);
     scan.start();
   }, [say, scan]);
   const startScan = useCallback(() => {
@@ -242,13 +247,25 @@ export function App() {
   useEffect(() => {
     if (status === 'live' && !askedRef.current && !journey.answered && scan.phase === 'idle') openAsk();
   }, [status, journey.answered, scan.phase, openAsk]);
+  // The main button's check-in: camera, the question (first time), the scan,
+  // the plan, then the ritual. checkInRef is true while it's under way, and
+  // pendingScanRef waits for the camera to open before scanning.
+  const checkInRef = useRef(false);
+  const pendingScanRef = useRef(false);
+  useEffect(() => {
+    if (!pendingScanRef.current || status !== 'live' || scan.phase !== 'idle') return;
+    pendingScanRef.current = false;
+    if (journey.answered || askDone) runScan();
+    else if (!askedRef.current) openAsk();
+    // Otherwise the ask effect above has just opened the question
+  }, [status, scan.phase, journey.answered, askDone, runScan, openAsk]);
   // Read back what it understood, while the ask screen is up
   useEffect(() => {
     // Their own words first, so they know they've been heard, then the match
     if (journeyView === 'ask' && freeText.result?.spoken) say(freeText.result.spoken);
   }, [journeyView, freeText.result, say]);
   const retakeScan = useCallback(() => {
-    say(STEP_LINES.straight);
+    say(linesRef.current.steps.straight);
     scan.retake();
   }, [say, scan]);
 
@@ -263,13 +280,13 @@ export function App() {
       if (spokenStepRef.current !== scan.stepIndex) {
         // Step one was already said by the click that started it
         if (scan.stepIndex > 0) {
-          const line = STEP_LINES[SCAN_STEPS[scan.stepIndex].id];
+          const line = linesRef.current.steps[SCAN_STEPS[scan.stepIndex].id];
           say(line, { queue: Date.now() - praisedAtRef.current < 2500 });
         }
         spokenStepRef.current = scan.stepIndex;
       }
     } else {
-      if (scan.phase === 'done') say(DONE_LINE);
+      if (scan.phase === 'done') say(linesRef.current.done);
       if (scan.phase === 'error' && scan.errorMessage) say(scan.errorMessage);
       spokenStepRef.current = -1;
     }
@@ -285,7 +302,7 @@ export function App() {
     praisedStepRef.current = scan.stepIndex;
     praisedAtRef.current = Date.now();
     // Queued: never cut off the instruction they're still hearing
-    say(turning ? PRAISE.pose : PRAISE.locked, { queue: true });
+    say(turning ? linesRef.current.praise.pose : linesRef.current.praise.locked, { queue: true });
   }, [scan.phase, scan.stepIndex, scan.feedback, stepId, meshLocked, say]);
 
   // Doing it wrong: tell them straight away what to do instead. Wrong way and
@@ -294,7 +311,7 @@ export function App() {
   useEffect(() => {
     if (scan.phase !== 'aligning' || !scan.feedback || scan.feedback === 'reached' || scan.feedback === 'not-yet') return;
     if (stepId !== 'left' && stepId !== 'right' && stepId !== 'up' && stepId !== 'down') return;
-    const line = CORRECTIONS[stepId][scan.feedback];
+    const line = linesRef.current.corrections[stepId][scan.feedback];
     if (!line) return;
     const t = window.setTimeout(() => {
       if (Date.now() - lastNudgeRef.current < 2500) return;
@@ -306,10 +323,10 @@ export function App() {
   // Not seen yet: say so, ask again, and after the second miss offer the skip
   useEffect(() => {
     if (scan.phase !== 'aligning' || scan.retries === 0 || !stepId) return;
-    const line = RETRY_LINES[stepId];
+    const line = linesRef.current.retries[stepId];
     if (!line) return;
     lastNudgeRef.current = Date.now();
-    say(scan.retries >= 2 ? `${line} ${SKIP_HINT_LINE}` : line);
+    say(scan.retries >= 2 ? `${line} ${linesRef.current.skipHint}` : line);
   }, [scan.retries, scan.phase, stepId, say]);
   // Nudges only on straight ahead and hold still, only if the same one has
   // stuck for a couple of seconds, and never more than every 4 seconds
@@ -504,16 +521,61 @@ export function App() {
     };
   }, [effectiveMirrorState, allStepsDone]);
 
-  const handlePrimaryCta = useCallback(() => {
-    if (effectiveMirrorState === 'pre-setup') {
-      setJourneyView('picker');
+  // The routine follows the mirror's time of day (dev starts on the morning preset)
+  useEffect(() => {
+    setPeriod(mirrorState === 'night' ? 'evening' : 'morning');
+    // Only on load: the dev switcher sets both itself
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const beginRitual = useCallback(() => {
+    if (steps.length === 0) {
+      // A plan with nothing for this time of day: say so instead of an empty card
+      showToast(period === 'morning' ? 'Nothing on your morning list today' : 'Nothing on your evening list tonight');
       return;
     }
     const firstIncomplete = steps.findIndex((s) => !s.done);
     setActiveStepIndex(firstIncomplete === -1 ? 0 : firstIncomplete);
     setPhotoPromptOpen(false);
     setRitualActive(true);
-  }, [effectiveMirrorState, steps]);
+  }, [steps, period, showToast]);
+
+  // End of the check-in (plan closed or started): on to the ritual
+  const finishCheckIn = useCallback(() => {
+    setJourneyView('none');
+    if (!checkInRef.current) return;
+    checkInRef.current = false;
+    beginRitual();
+  }, [beginRitual]);
+
+  // Camera refused: no scan today, so the ritual goes ahead without it
+  useEffect(() => {
+    if (!pendingScanRef.current || (status !== 'denied' && status !== 'unsupported')) return;
+    pendingScanRef.current = false;
+    checkInRef.current = false;
+    beginRitual();
+  }, [status, beginRitual]);
+
+  const handlePrimaryCta = useCallback(() => {
+    if (effectiveMirrorState === 'pre-setup') {
+      setJourneyView('picker');
+      return;
+    }
+    // Scanned already this visit, ritual done, or no camera to scan with:
+    // straight to the steps
+    const noCamera = status === 'unsupported' || status === 'denied';
+    if (scanPhoto !== null || allStepsDone || noCamera) {
+      beginRitual();
+      return;
+    }
+    checkInRef.current = true;
+    if (status === 'live') {
+      startScan();
+      return;
+    }
+    pendingScanRef.current = true;
+    void enableCamera();
+  }, [effectiveMirrorState, status, scanPhoto, allStepsDone, beginRitual, startScan, enableCamera]);
 
   const handleCompleteCurrentStep = useCallback(() => {
     const current = steps[activeStepIndex];
@@ -766,10 +828,21 @@ export function App() {
           }}
           onClose={() => {
             // Closing the question counts as "not now": don't ask again this visit
-            if (journeyView === 'ask') setAskDone(true);
-            setJourneyView('none');
+            if (journeyView === 'ask') {
+              setAskDone(true);
+              setJourneyView('none');
+            } else {
+              finishCheckIn();
+            }
           }}
-          freeText={{
+                  />
+      )}
+
+      {/* The chat box: fixed at the bottom of the screen on every step of the journey, so it never moves */}
+      {(journeyView === 'ask' || journeyView === 'picker' || journeyView === 'plan') && !scanActive && !ritualActive && (
+        <div className="chat-dock">
+          <FreeTextBox
+            {...{
             text: freeText.text,
             onTextChange: freeText.setText,
             working: freeText.working,
@@ -783,13 +856,15 @@ export function App() {
               onToggle: toggleConcernDictation,
             },
           }}
-        />
+          />
+        </div>
       )}
 
       {/* Plan Preview + Fit Controls + After Picture */}
       {journeyView === 'plan' && (
         <PlanPreview
           plan={journey.plan}
+          voiceId={voice.voiceId}
           summary={journey.summary}
           refining={journey.loading}
           personalised={journey.source === 'model'}
@@ -800,7 +875,8 @@ export function App() {
           }
           afterPicture={<AfterPicture plan={journey.plan} photo={scanPhoto} />}
           onEdit={() => setJourneyView('picker')}
-          onClose={() => setJourneyView('none')}
+          onClose={finishCheckIn}
+          onStart={checkInRef.current ? finishCheckIn : undefined}
         />
       )}
 

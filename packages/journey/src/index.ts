@@ -115,6 +115,8 @@ export interface PlanStep {
   why: string;
   /** From the entry. Empty string when none. */
   safetyNotes: string;
+  /** Where the step came from. Missing means the catalogue; "mirror" is a step the mirror added itself. */
+  origin?: "catalogue" | "mirror";
 }
 
 /** Why a catalogue entry is not in the steps, so card 7 can say it kindly. */

@@ -60,16 +60,17 @@ export function tokenise(text: string): Token[] {
   // Clause boundaries are full stops, commas, semicolons, colons, question and exclamation marks, line breaks.
   for (const chunk of normaliseText(text).split(/[.,;:!?\n\r]+/)) {
     const words = chunk.match(/[a-z0-9]+/g) ?? [];
-    for (const word of words) {
+    words.forEach((word, w) => {
       tokens.push({
         stem: stem(word),
         surface: word,
-        negation: NEGATION_WORDS.has(word),
+        // "used to have acne" is a past concern. A bare "used" ("used a roller") is not a cue.
+        negation: NEGATION_WORDS.has(word) || (word === 'used' && words[w + 1] === 'to'),
         breaker: SCOPE_BREAKERS.has(word),
         clause,
         filler: FILLER.has(word),
       });
-    }
+    });
     if (words.length) clause += 1;
   }
   return tokens;
@@ -100,6 +101,8 @@ export function withinOneEdit(a: string, b: string): boolean {
 /** Do a word from the text and a word from a phrase count as the same? Typos only for longer words. */
 export function sameWord(textStem: string, phraseStem: string): boolean {
   if (textStem === phraseStem) return true;
+  // One letter apart but different things: "injection" must never read as "infection".
+  if (textStem === 'injection' || textStem === 'injections') return false;
   return phraseStem.length >= 7 && textStem.length >= 6 && withinOneEdit(textStem, phraseStem);
 }
 
@@ -152,19 +155,42 @@ export function findPhrase(tokens: Token[], spec: PhraseSpec): PhraseHit[] {
       start,
       end,
       surface: tokens.slice(start, end + 1).map((t) => t.surface).join(' '),
-      negated: isNegated(tokens, start),
+      negated: isNegated(tokens, start, end),
     });
   }
   return hits;
 }
 
-/** Looks back at most four words in the same clause for a negation cue, stopping at "but" or "and". */
-function isNegated(tokens: Token[], start: number): boolean {
-  for (let i = start - 1; i >= 0 && start - i <= 4; i -= 1) {
+/** Words that do not use up the look back, so "do not have fine lines or sagging" still reaches "not". */
+const TRANSPARENT = new Set(['or', 'nor', 'have', 'has', 'had', 'any', 'get', 'got', 'to', 'be']);
+
+/** Words after a concern that say it has resolved: "my acne is gone", "the spots cleared up", "no longer". */
+const RESOLVED_AFTER = new Set(['gone', 'cleared', 'vanished', 'disappeared', 'resolved', 'longer']);
+
+/** Words straight before a one word concern that make it past: "marks from old spots". */
+const PAST_BEFORE = new Set(['old', 'former', 'previous', 'past']);
+
+/**
+ * Looks back at most four counted words in the same clause for a negation cue,
+ * stopping at "but" or "and". Also negated when the concern is followed by a
+ * resolved cue ("X is gone", "X cleared up") before the clause or a breaker ends.
+ */
+function isNegated(tokens: Token[], start: number, end: number): boolean {
+  let counted = 0;
+  for (let i = start - 1; i >= 0 && counted <= 4; i -= 1) {
     const t = tokens[i];
-    if (t.clause !== tokens[start].clause) return false;
+    if (t.clause !== tokens[start].clause) break;
     if (t.negation) return true;
-    if (t.breaker) return false;
+    if (t.breaker) break;
+    if (end === start && PAST_BEFORE.has(t.surface) && i === start - 1) return true;
+    if (!t.filler && !TRANSPARENT.has(t.surface)) counted += 1;
+  }
+  let after = 0;
+  for (let i = end + 1; i < tokens.length && after < 4; i += 1) {
+    const t = tokens[i];
+    if (t.clause !== tokens[end].clause || t.breaker) break;
+    if (RESOLVED_AFTER.has(t.surface)) return true;
+    if (!t.filler) after += 1;
   }
   return false;
 }

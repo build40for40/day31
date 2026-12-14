@@ -19,12 +19,16 @@ import type Anthropic from '@anthropic-ai/sdk';
 
 import { MAX_BUDGET, MAX_LABEL_CHARS, MAX_MINUTES, MAX_PLAN_CONCERNS, MIN_BUDGET, MIN_MINUTES } from '../../src/lib/plan/limits';
 import { createClient, liveModel, thinkingFor } from '../memory/claude';
+import { MAX_OWN_COST_GBP, MAX_OWN_MINUTES, MAX_OWN_NAME_CHARS, MAX_OWN_STEPS, MAX_OWN_WHY_CHARS } from './own';
 import { MAX_REFLECTION_CHARS, MAX_STEPS, MAX_WORDS_CHARS, relevantEntries, validatePlanAnswer, type PlanRequest } from './validate';
 
 export const PLAN_ROUTE = '/plan/build';
 const MAX_BODY_BYTES = 20_480;
-const TIMEOUT_MS = 40_000;
-const MAX_OUTPUT_TOKENS = 4_500;
+/** Total budget for the model call, retry included. */
+const TIMEOUT_MS = 35_000;
+/** Thinking tokens share this cap, so it is generous. */
+const MAX_OUTPUT_TOKENS = 8_000;
+const RETRY_OUTPUT_TOKENS = 6_000;
 
 export const isPlanRoute = (route: string): boolean => route === PLAN_ROUTE;
 
@@ -63,12 +67,16 @@ ${EXPERT_PROMPT}
 
 # Your job right now
 
-Build a gentle plan for the person, choosing ONLY from the catalogue entries below. You choose which entries, and you write one short "why" for each in the mirror's voice. You do not write anything else about them: names, times and prices come from the catalogue.
+Build a gentle plan for the person. Prefer Jade's catalogue entries below: they are vetted, and they are the core of the plan. You choose which entries, and you write one short "why" for each in the mirror's voice. Names, times and prices of catalogue entries come from the catalogue.
+
+You may also add up to ${MAX_OWN_STEPS} "ownSteps" of your own, but only when they genuinely serve the person's own words better than anything in the catalogue, and only things a thoughtful dermatologist and a holistic skin healer would both suggest: a gentle habit, a generic kind of product, or a mild active. Each own step needs an honest minutesPerDay (whole minutes, 0 to ${MAX_OWN_MINUTES}) and costGBP (0 to ${MAX_OWN_COST_GBP}), a period, and a short why. Own steps count towards the same time and budget as catalogue steps, and a catalogue step always wins when the two would do the same job. An own step of kind "active" must have a safetyNote (patch test, build up slowly, ask a pharmacist if pregnant or breastfeeding). Own steps are shown as the mirror's idea, so be honest and modest about them.
+
+HARD NEVER rules, for catalogue and own steps alike (anything that breaks one is thrown away): never a prescription only medicine (tretinoin, isotretinoin, antibiotics, steroids, hydroquinone and the like); never a procedure or injectable as a step (botox, filler, laser, a peel at a clinic, microneedling and the like); never a named brand, only generic product types; never diagnose; never claim a cure; never use fear or comparison. A concern with seeAProfessional true still leads with the catalogue tier 3 pointer.
 
 They have ${constraints.minutesPerDay} minutes a day and £${constraints.budgetGBP} to get started. Never go over either, adding up the minutesPerDay and costGBP of the steps you choose.
 
 How to think about it (reason it through before you answer):
-- Use only entry ids from the catalogue, copied exactly. Never invent an id.
+- For catalogue steps use only entry ids from the catalogue, copied exactly. Never invent an id. Your own ideas go in ownSteps, never in steps.
 - Order by what the person cares about most. Their concerns are listed in their own order of priority, and their own words, when given, say what matters and why. Serve the first concerns first.
 - Start with the gentlest rung. Tier 0 habits first, then tier 1 everyday products. Climb to tier 2 only when a concern really needs it or the gentler steps are not enough, and say to read the safety note.
 - Respect the minutes and the budget by choosing the best value steps, not by cramming. Prefer one step that serves several of their concerns over several that each serve one. Use the time and budget they have given you: when the sliders are generous, build a fuller plan with more useful steps, and when they are small, keep to the few steps that help most. A person who raises a slider should see more in their plan, and a person who lowers it should see it shrink. If a lot will not fit, keep the steps that help the most important concerns and the cheapest effective ones, and say so kindly in the summary. At most ${MAX_STEPS} steps.
@@ -103,6 +111,24 @@ export function planSchema(stepIds: readonly string[], learnIds: readonly string
           period: { type: 'string', enum: ['morning', 'evening', 'any'] },
         },
         required: ['entryId', 'why'],
+        additionalProperties: false,
+      },
+    },
+    ownSteps: {
+      type: 'array',
+      description: `Optional. At most ${MAX_OWN_STEPS} steps of your own, only when they serve the person better than the catalogue. Never a prescription medicine, procedure, injectable or named brand.`,
+      items: {
+        type: 'object',
+        properties: {
+          name: { type: 'string', description: `A generic name, at most ${MAX_OWN_NAME_CHARS} characters. No brands.` },
+          why: { type: 'string', description: `One or two kind sentences, at most ${MAX_OWN_WHY_CHARS} characters.` },
+          kind: { type: 'string', enum: ['habit', 'product', 'active'] },
+          minutesPerDay: { type: 'integer', description: `Whole minutes a day, 0 to ${MAX_OWN_MINUTES}.` },
+          costGBP: { type: 'number', description: `Honest cost to get started in pounds, 0 to ${MAX_OWN_COST_GBP}.` },
+          period: { type: 'string', enum: ['morning', 'evening', 'any'] },
+          safetyNote: { type: 'string', description: 'Required when kind is active: patch test, build up slowly, pregnancy advice.' },
+        },
+        required: ['name', 'why', 'kind', 'minutesPerDay', 'costGBP', 'period'],
         additionalProperties: false,
       },
     },
@@ -249,16 +275,29 @@ export async function handlePlan(
       ...(input.words ? { theirWords: input.words } : {}),
       ...(input.reflection ? { mirrorSaidEarlier: input.reflection } : {}),
     });
-    const message = await client.messages
-      .stream({
-        model,
-        max_tokens: MAX_OUTPUT_TOKENS,
-        system: planSystemPrompt(entries, input.constraints),
-        messages: [{ role: 'user', content: `<person_data>${personData}</person_data>` }],
-        output_config: { effort: 'medium', format: { type: 'json_schema', schema: planSchema(stepIds, learnIds) } },
-        ...(thinking ? { thinking } : {}),
-      })
-      .finalMessage();
+    const started = Date.now();
+    const ask = (effort: 'low' | 'medium', maxTokens: number, brief: boolean, timeout = TIMEOUT_MS) =>
+      client.messages
+        .stream({
+          model,
+          max_tokens: maxTokens,
+          system: planSystemPrompt(entries, input.constraints),
+          messages: [
+            {
+              role: 'user',
+              content: `<person_data>${personData}</person_data>${brief ? '\n\nKeep every why to one short sentence, and keep the summary to two sentences.' : ''}`,
+            },
+          ],
+          output_config: { effort, format: { type: 'json_schema', schema: planSchema(stepIds, learnIds) } },
+          ...(thinking ? { thinking } : {}),
+        }, { timeout })
+        .finalMessage();
+
+    let message = await ask('medium', MAX_OUTPUT_TOKENS, false);
+    if (message.stop_reason === 'max_tokens') {
+      console.warn(JSON.stringify({ event: 'plan_retry', reason: 'max_tokens' }));
+      message = await ask('low', RETRY_OUTPUT_TOKENS, true, Math.max(5_000, TIMEOUT_MS - (Date.now() - started)));
+    }
 
     if (message.stop_reason === 'refusal' || message.stop_reason === 'max_tokens') {
       console.warn(JSON.stringify({ event: 'plan_failed', reason: 'stop_reason', stopReason: message.stop_reason }));

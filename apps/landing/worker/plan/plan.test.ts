@@ -141,14 +141,63 @@ describe('POST /day31/api/plan/build: the model', () => {
   it('answers 503 for an unusable answer, an educationOnly step, or a Claude error', async () => {
     mockClaude(claudeSays('Here is a lovely plan!'));
     expect((await post(fakeUserId(), body())).status).toBe(503);
-    mockClaude(claudeSays({ steps: [{ entryId: 'circles-filler-info', why: 'Try it.' }], learnMore: [], checkInAfterDays: 14 }));
-    expect((await post(fakeUserId(), body())).status).toBe(503);
     mockClaude(claudeSays({ steps: [{ entryId: 'invented', why: 'x' }], learnMore: [], checkInAfterDays: 14 }));
     expect((await post(fakeUserId(), body())).status).toBe(503);
     mockClaude({ status: 500, message: 'boom' }, { status: 500, message: 'boom' });
     const res = await post(fakeUserId(), body());
     expect(res.status).toBe(503);
     expect(((await res.json()) as { error: string }).error).toBe('assistant_unavailable');
+  });
+
+  it('drops a tier 4 step instead of failing the whole plan', async () => {
+    mockClaude(
+      claudeSays({
+        steps: [
+          { entryId: 'dry-water-habit', why: 'A glass of water is a lovely start.' },
+          { entryId: 'circles-filler-info', why: 'Try it.' },
+        ],
+        learnMore: [],
+        checkInAfterDays: 14,
+      }),
+    );
+    const res = await post(fakeUserId(), body());
+    expect(res.status).toBe(200);
+    const { plan } = (await res.json()) as { plan: { steps: { entryId: string }[]; learnMore: string[] } };
+    expect(plan.steps.map((s) => s.entryId)).not.toContain('circles-filler-info');
+    expect(plan.steps.map((s) => s.entryId)).toContain('dry-water-habit');
+    expect(plan.learnMore).toContain('circles-filler-info');
+  });
+
+  it('retries once when the first answer stops at max_tokens, then answers', async () => {
+    const mock = mockClaude({ ...claudeSays('{"steps": [{"entryId": "dry-wa'), stop_reason: 'max_tokens' }, claudeSays(goodAnswer));
+    const res = await post(fakeUserId(), body());
+    expect(res.status).toBe(200);
+    expect(mock.requests).toHaveLength(2);
+    expect(mock.requests[0].max_tokens).toBeGreaterThanOrEqual(8000);
+    expect(mock.requests[1].output_config.effort).toBe('low');
+  });
+
+  it('answers 503 when the retry also stops at max_tokens', async () => {
+    const cut = { ...claudeSays('{"steps": ['), stop_reason: 'max_tokens' as const };
+    mockClaude(cut, cut);
+    expect((await post(fakeUserId(), body())).status).toBe(503);
+  });
+
+  it('drops one of two exfoliating acids the model chose', async () => {
+    mockClaude(
+      claudeSays({
+        steps: [
+          { entryId: 'dry-lactic-acid', why: 'A gentle acid can soften flaky patches. Read the safety note first.' },
+          { entryId: 'breakouts-salicylic', why: 'Salicylic acid can help clear pores. Read the safety note first.' },
+        ],
+        learnMore: [],
+        checkInAfterDays: 21,
+      }),
+    );
+    const res = await post(fakeUserId(), body({ concerns: [concern('dry-skin'), concern('breakouts')] }));
+    const { plan } = (await res.json()) as { plan: { steps: { entryId: string }[] } };
+    const acids = plan.steps.filter((s) => ['dry-lactic-acid', 'breakouts-salicylic'].includes(s.entryId));
+    expect(acids).toHaveLength(1);
   });
 
   it('keeps the person data out of the logs', async () => {
