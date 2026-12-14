@@ -146,3 +146,53 @@
   line-height: 1.5;
   color: var(--ink-soft);
 }
+
+/* Baseline first: the suggestion, then the plan, then the sliders */
+.plan-preview__intro {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.plan-preview__facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.plan-preview__facts div {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+
+.plan-preview__facts dt {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.plan-preview__facts dd {
+  margin: 2px 0 0;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.plan-preview__section {
+  margin: 4px 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 400;
+}
+
+.plan-preview__adjust {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
