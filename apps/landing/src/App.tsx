@@ -35,7 +35,8 @@ import { DEFAULT_GUIDE_ID, ROOM_LIGHT_BIAS, guidesForGender, type GuideGender, t
 import { addDays, getDayRecord, toDateKey } from './lib/mirror/demoHistory';
 import { MemoryClient } from './lib/memory/client';
 import { wipeEverything } from './lib/memory/wipe';
-import { scanLines } from './lib/scan/voiceLines';
+import { playShutter, playTick, primeScanAudio } from './lib/scan/sounds';
+import { GOT_IT_LINE, scanLines } from './lib/scan/voiceLines';
 import { HINT_COPY, NO_FACE, inOvalForTurn } from './lib/vision/alignment';
 import { nearestByIta } from './lib/vision/skinTone';
 import './styles/minimal-mirror.css';
@@ -60,6 +61,8 @@ const STATE_TIME_AND_WEATHER: Record<MirrorPreviewState, { time: string; weather
 };
 
 const IS_DEV = import.meta.env.DEV;
+/** No corrections in the first moments of a step: they're still coming out of the last pose. */
+const CORRECTION_GRACE_MS = 2500;
 
 function getInitialMirrorState(): MirrorPreviewState {
   if (IS_DEV) return 'morning';
@@ -261,7 +264,8 @@ export function App() {
     say(ASK_SPOKEN);
   }, [say]);
   const runScan = useCallback(() => {
-    // Speak inside the click so iOS Safari allows it
+    // Speak inside the click so iOS Safari allows it (and the scan sounds)
+    primeScanAudio();
     say(linesRef.current.steps.straight);
     scan.start();
   }, [say, scan]);
@@ -299,6 +303,7 @@ export function App() {
     if (journeyView === 'ask' && freeText.result?.spoken) say(freeText.result.spoken);
   }, [journeyView, freeText.result, say]);
   const retakeScan = useCallback(() => {
+    primeScanAudio();
     say(linesRef.current.steps.straight);
     scan.retake();
   }, [say, scan]);
@@ -326,18 +331,44 @@ export function App() {
     }
   }, [scan.phase, scan.stepIndex, scan.errorMessage, say]);
 
-  // Doing it right: say so the moment face tracking sees it, once per step
+  // Doing it right on straight ahead: say so the moment it locks, once.
+  // Turns get no praise mid hold (too much talk at once): the shutter and
+  // "Got it" below say it, once the photo is really taken
   const meshLocked = mesh.metrics.aligned;
   useEffect(() => {
     if (scan.phase !== 'aligning' || praisedStepRef.current === scan.stepIndex) return;
-    const turning = stepId === 'left' || stepId === 'right' || stepId === 'up' || stepId === 'down';
-    const hit = turning ? scan.feedback === 'reached' : stepId === 'straight' && meshLocked;
-    if (!hit) return;
+    if (stepId !== 'straight' || !meshLocked) return;
     praisedStepRef.current = scan.stepIndex;
     praisedAtRef.current = Date.now();
     // Queued: never cut off the instruction they're still hearing
-    say(turning ? linesRef.current.praise.pose : linesRef.current.praise.locked, { queue: true });
-  }, [scan.phase, scan.stepIndex, scan.feedback, stepId, meshLocked, say]);
+    say(linesRef.current.praise.locked, { queue: true });
+  }, [scan.phase, scan.stepIndex, stepId, meshLocked, say]);
+
+  // Each shot: a shutter, the flash (in MirrorStage) and "Got it". The next
+  // instruction queues behind it while the 3, 2, 1 counts in
+  const soundOn = voice.enabled;
+  useEffect(() => {
+    if (!scan.gotIt) return;
+    if (soundOn && stepId !== 'straight') playShutter();
+    praisedAtRef.current = Date.now();
+    say(GOT_IT_LINE, { queue: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scan.gotIt]);
+  useEffect(() => {
+    if (scan.countdown !== null && soundOn) playTick(scan.countdown === 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scan.countdown]);
+  // The main photo at the end gets the shutter too
+  useEffect(() => {
+    if (scan.phase === 'capturing' && soundOn) playShutter();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scan.phase]);
+  // A new step starts with them still in the last pose (turned left when
+  // asked to turn right). Give them time to hear it and move before any correction
+  const stepStartedAtRef = useRef(0);
+  useEffect(() => {
+    stepStartedAtRef.current = Date.now();
+  }, [scan.stepIndex]);
 
   // Doing it wrong: tell them straight away what to do instead. Wrong way and
   // lost after a beat, stopped short after a longer one, never more than
@@ -351,7 +382,7 @@ export function App() {
       if (Date.now() - lastNudgeRef.current < 2500) return;
       lastNudgeRef.current = Date.now();
       say(line);
-    }, scan.feedback === 'partway' ? 1500 : 600);
+    }, Math.max(scan.feedback === 'partway' ? 1500 : 600, stepStartedAtRef.current + CORRECTION_GRACE_MS - Date.now()));
     return () => window.clearTimeout(t);
   }, [scan.feedback, scan.phase, stepId, say]);
   // Not seen yet: say so, ask again, and after the second miss offer the skip
@@ -378,6 +409,10 @@ export function App() {
 
   const scanStatus = (() => {
     const total = SCAN_STEPS.length;
+    if (scan.phase === 'aligning' && scan.gotIt) return 'Got it ✓';
+    if (scan.phase === 'aligning' && scan.countdown !== null) {
+      return `Hold it · ${scan.countdown}`;
+    }
     if (scan.phase === 'aligning') {
       const step = SCAN_STEPS[scan.stepIndex];
       const tracking = mesh.status === 'ready' && (stepId === 'straight' || stepId === 'still');
@@ -702,6 +737,8 @@ export function App() {
         }
         stepProgress={scan.stepProgress}
         shots={scan.shots}
+        countdown={scan.phase === 'aligning' ? scan.countdown : null}
+        gotIt={scan.phase === 'aligning' && scan.gotIt}
         statusLabel={scanStatus}
       />
 

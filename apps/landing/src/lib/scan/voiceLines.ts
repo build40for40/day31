@@ -144,3 +144,5 @@ export const CORRECTIONS = CORPORATE_BABE.corrections;
 export const RETRY_LINES = CORPORATE_BABE.retries;
 export const SKIP_HINT_LINE = CORPORATE_BABE.skipHint;
 export const DONE_LINE = CORPORATE_BABE.done;
+/** Said with the shutter after each photo, before the next instruction. */
+export const GOT_IT_LINE = 'Got it.';
