@@ -13,6 +13,7 @@
   },
   // Secrets (set with `pnpm --filter landing wrangler secret put <NAME>` and in .dev.vars locally):
   //   ANTHROPIC_API_KEY  (required for /day31/api/chat, ingest, and lint; chat answers 503 until set)
+  //   ELEVENLABS_API_KEY (optional for /day31/api/voice/speak; falls back to browser speechSynthesis until set)
   //   WORKOS_CLIENT_ID   (optional local override; production picks by hostname)
   // Guests may use the concerns assistant, a few requests a minute each (by IP). Without this binding they get a 401.
   "ratelimits": [{ "name": "GUEST_LIMITER", "namespace_id": "3101", "simple": { "limit": 10, "period": 60 } }],

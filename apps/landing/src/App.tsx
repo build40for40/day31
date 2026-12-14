@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { activeCatalogue } from '@day31/catalogue/active';
+import { getVoice, type VoiceId } from '@day31/voice';
 import { AfterPicture } from './components/AfterPicture';
 import { AltimeterDial } from './components/AltimeterDial';
 import { AmbientHeader, type WeatherInfo } from './components/AmbientHeader';
@@ -127,6 +128,16 @@ export function App() {
     isAuthenticated: auth.status === 'signed-in',
     getAccessToken: auth.getAccessToken,
   });
+  const voice = useVoiceGuide({ getAccessToken: auth.getAccessToken });
+  const { say, stop: stopVoice, setVoiceId } = voice;
+  const handleSelectVoice = useCallback(
+    (id: VoiceId) => {
+      setVoiceId(id);
+      say(getVoice(id).exampleLine, { voiceId: id });
+    },
+    [say, setVoiceId],
+  );
+
   const concernSpeech = useSpeechInput();
   const { setText: setFreeText, text: freeTextValue } = freeText;
   const toggleConcernDictation = useCallback(() => {
@@ -135,10 +146,10 @@ export function App() {
       return;
     }
     // Hush the mirror's own voice so the mic doesn't hear it
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    stopVoice();
     const base = freeTextValue.trim();
     concernSpeech.start((heard) => setFreeText(base ? `${base} ${heard}` : heard));
-  }, [concernSpeech, freeTextValue, setFreeText]);
+  }, [concernSpeech, freeTextValue, setFreeText, stopVoice]);
 
   const handleScanComplete = useCallback((photo: ScanPhoto) => {
     setScanPhoto(photo);
@@ -198,8 +209,6 @@ export function App() {
     stepId === 'left' || stepId === 'right' || stepId === 'up' || stepId === 'down' ? stepId : 'straight';
   const guideReady = pickedGuideId !== null || autoGuideId !== null || mesh.status !== 'ready';
 
-  const voice = useVoiceGuide();
-  const { say } = voice;
   // Ask first, then scan (Jade's order). Asked once per visit; "just look"
   // or an answer lets the scan go ahead without asking again.
   const [askDone, setAskDone] = useState(false);
@@ -629,7 +638,9 @@ export function App() {
         onDisableCamera={disableCamera}
         voiceSupported={voice.supported}
         voiceOn={voice.enabled}
+        voiceId={voice.voiceId}
         onToggleVoice={voice.toggle}
+        onSelectVoice={handleSelectVoice}
         onStartScan={startScan}
         onOpenPlan={() => setJourneyView('picker')}
         onOpenMemory={() => setMemoryOpen(true)}

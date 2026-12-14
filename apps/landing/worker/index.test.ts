@@ -83,6 +83,7 @@ describe('landing worker API', () => {
       ok: true,
       service: 'day31',
       ai_configured: false,
+      voice_configured: false,
       photos_bucket_configured: false,
     });
   });
@@ -110,6 +111,22 @@ describe('landing worker API', () => {
       );
       expect(res.status).toBe(401);
     }
+  });
+
+  it('returns 503 voice_not_configured on POST /day31/api/voice/speak when key is missing', async () => {
+    const res = await handleApiRequest(
+      new Request('http://localhost:8787/day31/api/voice/speak', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: 'Morning.', voiceId: 'corporate-babe' }),
+      }),
+      {
+        GUEST_LIMITER: { limit: async () => ({ success: true }) } as unknown as RateLimit,
+      },
+      (req, opts) => verifyWorkosRequest(req, { ...opts, keys: testKeys }),
+    );
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({ error: 'voice_not_configured' });
   });
 
   it('returns 404 for unknown API routes', async () => {

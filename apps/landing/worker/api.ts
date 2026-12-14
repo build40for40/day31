@@ -12,6 +12,7 @@ import {
 import { handleConcernsMap, isConcernsRoute } from './concerns/map';
 import { handlePlan, isPlanRoute } from './plan/plan';
 import { handleMemoryRequest, isMemoryRoute } from './memory/handler';
+import { handleVoiceSpeak, isVoiceRoute } from './voice/speak';
 import { handleWeatherRequest } from './weather';
 
 export const API_PREFIX = '/day31/api';
@@ -46,6 +47,7 @@ export async function handleApiRequest(
       ok: true,
       service: 'day31',
       ai_configured: Boolean(env.ANTHROPIC_API_KEY?.trim()),
+      voice_configured: Boolean(env.ELEVENLABS_API_KEY?.trim()),
       photos_bucket_configured: Boolean(env.JOURNAL_PHOTOS),
     });
   }
@@ -84,6 +86,18 @@ export async function handleApiRequest(
       if (!success) return json({ error: 'Too many requests. Try again in a minute.' }, 429);
     }
     return handleConcernsMap(request, env);
+  }
+
+  if (isVoiceRoute(route)) {
+    const session = await verify(request, { clientId });
+    if (!session) {
+      const limiter = (env as Env).GUEST_LIMITER;
+      if (!limiter) return json({ error: 'Sign in to continue.' }, 401);
+      const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+      const { success } = await limiter.limit({ key: `voice:${ip}` });
+      if (!success) return json({ error: 'Too many requests. Try again in a minute.' }, 429);
+    }
+    return handleVoiceSpeak(request, env);
   }
 
   // The model as the brain of the plan, choosing only from the catalogue. Same rules as the route above:

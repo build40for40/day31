@@ -7,6 +7,8 @@ declare global {
     WORKOS_CLIENT_ID?: string;
     /** Required for /day31/api/chat, ingest, and lint; chat answers 503 until set. */
     ANTHROPIC_API_KEY?: string;
+    /** Optional ElevenLabs key for /day31/api/voice/speak; falls back to browser speechSynthesis until set. */
+    ELEVENLABS_API_KEY?: string;
     LIVE_MODEL?: string;
     RECALL_STRATEGY?: string;
     /** Rate limit for guests using the concerns assistant, keyed by IP. No binding means guests are turned away. */
@@ -21,6 +23,7 @@ declare global {
       ASSETS?: Fetcher;
       WORKOS_CLIENT_ID?: string;
       ANTHROPIC_API_KEY?: string;
+      ELEVENLABS_API_KEY?: string;
       LIVE_MODEL?: string;
       RECALL_STRATEGY?: string;
       GUEST_LIMITER?: RateLimit;
