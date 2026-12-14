@@ -11,6 +11,10 @@ interface PlanPreviewProps {
   plan: Plan;
   /** Show the "Demo data" badge: the catalogue is dummy content. */
   placeholder: boolean;
+  /** The model is refining the plan. The plan shown is already a complete one. */
+  refining?: boolean;
+  /** The plan came from the model, choosing only from the catalogue. */
+  personalised?: boolean;
   /** Optional slot for the fit sliders (card 7), shown above the plan. */
   controls?: ReactNode;
   /** Optional slot for the opt-in after picture, shown under the steps. */
@@ -26,7 +30,7 @@ interface PlanPreviewProps {
  * App.tsx where <PlanPreview> is rendered from usePlan().plan, so swapping
  * it is one import and one element.
  */
-export function PlanPreview({ plan, placeholder, controls, afterPicture, onEdit, onClose }: PlanPreviewProps) {
+export function PlanPreview({ plan, refining = false, personalised = false, placeholder, controls, afterPicture, onEdit, onClose }: PlanPreviewProps) {
   const groups = groupByPeriod(plan);
   const shopping = shoppingList(plan);
   // The concern names the person recognises, from the plan itself, with the catalogue name as the fallback
@@ -44,6 +48,12 @@ export function PlanPreview({ plan, placeholder, controls, afterPicture, onEdit,
       </header>
 
       {controls}
+
+      {(refining || personalised) && (
+        <p className="rail-copy rail-copy--muted" role="status" aria-live="polite">
+          {refining ? 'Refining your plan' : 'Personalised for you'}
+        </p>
+      )}
 
       <div className="plan-preview__body">
         {plan.leadsWithProfessional && <p className="plan-preview__note">{SEE_A_PROFESSIONAL_NOTE}</p>}

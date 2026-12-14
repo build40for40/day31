@@ -47,14 +47,13 @@ function draft(entry: CatalogueEntry, concerns: readonly ConcernId[], profession
 const SAFE_FALLBACK = "A gentle step for your routine, at your own pace.";
 
 /**
- * The step's `why`, in the mirror's voice, from plain templates. Guardrail
- * handling happens here, once, for every step: if the text comments on skin we
- * add NOT_MEDICAL_ADVICE_NOTE, if it sounds medical we add SEE_A_PROFESSIONAL_NOTE,
- * and if it still breaks a rule (say a catalogue description with a banned
- * word) we fall back to a plain safe sentence rather than show it.
+ * Makes any text pass the guardrails if a note can fix it: adds
+ * NOT_MEDICAL_ADVICE_NOTE or SEE_A_PROFESSIONAL_NOTE when that is the only
+ * thing missing. Returns the (possibly extended) text, or null when it still
+ * breaks a rule, such as a banned word. Used for model written text too.
  */
-export function writeWhy(entry: CatalogueEntry, concerns: readonly ConcernId[], professional: boolean): string {
-  let text = draft(entry, concerns, professional);
+export function passGuardrails(input: string): string | null {
+  let text = input;
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const result = checkGuardrails(text);
     if (result.ok) return text;
@@ -70,6 +69,16 @@ export function writeWhy(entry: CatalogueEntry, concerns: readonly ConcernId[], 
     }
     if (!changed) break;
   }
-  if (checkGuardrails(text).ok) return text;
-  return SAFE_FALLBACK;
+  return checkGuardrails(text).ok ? text : null;
+}
+
+/**
+ * The step's `why`, in the mirror's voice, from plain templates. Guardrail
+ * handling happens here, once, for every step: if the text comments on skin we
+ * add NOT_MEDICAL_ADVICE_NOTE, if it sounds medical we add SEE_A_PROFESSIONAL_NOTE,
+ * and if it still breaks a rule (say a catalogue description with a banned
+ * word) we fall back to a plain safe sentence rather than show it.
+ */
+export function writeWhy(entry: CatalogueEntry, concerns: readonly ConcernId[], professional: boolean): string {
+  return passGuardrails(draft(entry, concerns, professional)) ?? SAFE_FALLBACK;
 }

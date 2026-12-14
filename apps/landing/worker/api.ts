@@ -10,6 +10,7 @@ import {
   type WorkosSession,
 } from './auth';
 import { handleConcernsMap, isConcernsRoute } from './concerns/map';
+import { handlePlan, isPlanRoute } from './plan/plan';
 import { handleMemoryRequest, isMemoryRoute } from './memory/handler';
 
 export const API_PREFIX = '/day31/api';
@@ -73,6 +74,16 @@ export async function handleApiRequest(
       return json({ error: 'Sign in to continue.' }, 401);
     }
     return handleConcernsMap(request, env);
+  }
+
+  // The model as the brain of the plan, choosing only from the catalogue. Same rules as the route above:
+  // signed in only, guests keep the deterministic builder in the browser. Any failure is a 503 and the app keeps its plan.
+  if (isPlanRoute(route)) {
+    const session = await verify(request, { clientId });
+    if (!session) {
+      return json({ error: 'Sign in to continue.' }, 401);
+    }
+    return handlePlan(request, env);
   }
 
   if (isMemoryRoute(route)) {

@@ -1,8 +1,10 @@
-import { useCallback, useMemo, useReducer, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { activeCatalogue } from '@day31/catalogue/active';
 import { DEFAULT_CONSTRAINTS, type Concern, type ConcernId, type Plan, type PlanConstraints } from '@day31/journey';
 import { isPlaceholderCatalogue } from '@day31/plan';
 
+import { createLlmPlanner } from '../lib/plan/llmPlan';
+import { createPlanRefiner } from '../lib/plan/refine';
 import {
   EMPTY_PICKS,
   concernsFromPicks,
@@ -13,6 +15,14 @@ import {
   withProfessionalPointer,
   type PickerOption,
 } from '../lib/concerns/picker';
+
+export interface UsePlanOptions {
+  /** Signed in people can get the model plan. Guests only ever see the catalogue plan. */
+  isAuthenticated?: boolean;
+  getAccessToken?: () => Promise<string | null>;
+  /** Ask the model for the plan. Pass true once the person has asked for it (the plan screen is open). */
+  refine?: boolean;
+}
 
 export interface UsePlanResult {
   /** The tappable concerns, from the active catalogue. */
@@ -45,6 +55,10 @@ export interface UsePlanResult {
   setConstraints: (constraints: PlanConstraints) => void;
   /** The plan for the current picks and constraints, memoised. */
   plan: Plan;
+  /** 'model' when the plan came from the model (choosing only catalogue entries), else 'catalogue', the deterministic builder. */
+  source: 'model' | 'catalogue';
+  /** True while the model plan is being fetched. The catalogue plan is already showing. */
+  loading: boolean;
   /** True when the catalogue is dummy content, so the UI shows a "Demo data" badge. */
   placeholder: boolean;
 }
@@ -55,7 +69,8 @@ export interface UsePlanResult {
  * same Concern[] in place of the picks; card 7 plugs sliders into
  * setConstraints; card 9 reads `plan`.
  */
-export function usePlan(): UsePlanResult {
+export function usePlan(planOptions: UsePlanOptions = {}): UsePlanResult {
+  const { isAuthenticated = false, getAccessToken, refine = false } = planOptions;
   const [picks, dispatch] = useReducer(pickerReducer, EMPTY_PICKS);
   const [constraints, setConstraints] = useState<PlanConstraints>(DEFAULT_CONSTRAINTS);
 
@@ -71,7 +86,52 @@ export function usePlan(): UsePlanResult {
     [supplied, picks.picked, flagged],
   );
   // createdAt is stamped when the inputs change, not on every render.
-  const plan = useMemo(() => planFromConcerns(concerns, constraints, activeCatalogue), [concerns, constraints]);
+  const catalogueRoute = useMemo(() => planFromConcerns(concerns, constraints, activeCatalogue), [concerns, constraints]);
+
+  // The model plan. The catalogue plan above is always built and always the fallback: the model plan is
+  // swapped in only when it is for exactly the current concerns and sliders, so a stale one never shows.
+  const [modelResult, setModelResult] = useState<{ key: string; plan: Plan } | null>(null);
+  const [loading, setLoading] = useState(false);
+  const inputKey = useMemo(
+    () =>
+      JSON.stringify([
+        concerns.map((c) => [c.id, c.label, c.seeAProfessional, c.confidence]),
+        constraints.minutesPerDay,
+        constraints.budgetGBP,
+      ]),
+    [concerns, constraints],
+  );
+  const planner = useMemo(() => createLlmPlanner({ isAuthenticated, getAccessToken }), [isAuthenticated, getAccessToken]);
+  const refiner = useMemo(
+    () =>
+      planner
+        ? createPlanRefiner(planner, (state) => {
+            setLoading(state.loading);
+            if (state.plan && state.key) setModelResult({ key: state.key, plan: state.plan });
+          })
+        : null,
+    [planner],
+  );
+  const latest = useRef({ concerns, constraints });
+  latest.current = { concerns, constraints };
+  const requestedWhileOpen = useRef(false);
+  const modelKey = modelResult?.key;
+
+  useEffect(() => {
+    if (!refine || !refiner || concerns.length === 0) {
+      refiner?.cancel();
+      if (!refine) requestedWhileOpen.current = false;
+      return;
+    }
+    if (modelKey === inputKey) return;
+    // The first ask goes straight away. After that it waits for the sliders to settle.
+    refiner.request(inputKey, latest.current, !requestedWhileOpen.current);
+    requestedWhileOpen.current = true;
+    return () => refiner.cancel();
+  }, [refine, refiner, inputKey, modelKey, concerns.length]);
+
+  const useModel = modelResult !== null && modelResult.key === inputKey;
+  const plan = useModel ? modelResult.plan : catalogueRoute;
 
   const togglePick = useCallback((id: ConcernId) => dispatch({ type: 'toggle', id }), []);
   const addPicks = useCallback((ids: readonly ConcernId[], seeAProfessional = false) => {
@@ -98,6 +158,8 @@ export function usePlan(): UsePlanResult {
     constraints,
     setConstraints,
     plan,
+    source: useModel ? 'model' : 'catalogue',
+    loading,
     placeholder: isPlaceholderCatalogue(activeCatalogue),
   };
 }
