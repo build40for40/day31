@@ -217,3 +217,55 @@ describe('mapFreeText: no match, limits and any catalogue', () => {
     expect(ids('dry skin', catalogue)).toEqual([]);
   });
 });
+
+describe('mapFreeText: phrase level medical flags', () => {
+  const flagged = [
+    'my face is losing fat on one side only, and it started a few weeks ago',
+    'a small bump that has been growing for weeks, shiny and pearly',
+    'her skin has a yellow tinge and her hair is coming out',
+    'a brown patch that keeps getting darker, with a ragged border',
+    'one side of my face is changing shape',
+    'a lump that will not go away',
+    'a spot that wont heal and keeps bleeding',
+  ];
+  for (const text of flagged) {
+    it(`flags: ${text}`, () => {
+      expect(mapFreeText(text, activeCatalogue).seeAProfessional).toBe(true);
+    });
+  }
+
+  const harmless = [
+    'my eyes look swollen after crying',
+    'what a pain in the neck this cream is',
+    'my hands are sore and a bit itchy from the cold, so dry',
+    'persistent dark circles since uni',
+    'I keep spreading sunscreen unevenly',
+    'I am wary of injections',
+  ];
+  for (const text of harmless) {
+    it(`does not flag: ${text}`, () => {
+      expect(mapFreeText(text, activeCatalogue).seeAProfessional).toBe(false);
+    });
+  }
+});
+
+describe('mapFreeText: resolved and negated concerns', () => {
+  const cases: [string, string[]][] = [
+    ['my acne is gone but I have dark marks', ['uneven-tone']],
+    ['the spots cleared up, now just marks', ['uneven-tone']],
+    ['I no longer have wrinkles, my skin is dull', ['dull-skin']],
+    ['no wrinkles but my skin is dry', ['dry-skin']],
+    ["I don't have dark circles, I get spots", ['breakouts']],
+    ['my skin is not dry, just dull', ['dull-skin']],
+    ['I used to have acne, now it is dry', ['dry-skin']],
+    ['I do not have fine lines or sagging, just dry skin', ['dry-skin']],
+  ];
+  for (const [text, expected] of cases) {
+    it(`reads "${text}"`, () => {
+      expect(ids(text)).toEqual(expected);
+    });
+  }
+  it('still maps a plain mention', () => {
+    expect(ids('I used a cream on my acne')).toContain('breakouts');
+  });
+});

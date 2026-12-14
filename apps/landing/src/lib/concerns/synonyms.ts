@@ -47,7 +47,7 @@ export const SYNONYMS: Readonly<Record<ConcernId, readonly string[]>> = {
   'uneven-tone': [
     'red cheek', 'red face', 'red patch', 'red skin', 'rosy cheek', 'uneven tone', 'uneven skin tone', 'uneven complexion', 'uneven', 'patchy', 'blotchy', 'blotchiness',
     'pigmentation', 'hyperpigmentation', 'dark spot', 'dark mark', 'dark patch', 'dark marks', 'age spot',
-    'sun spot', 'sunspot', 'melasma', 'acne mark', 'acne scar', 'post acne mark', 'red mark', 'discolouration',
+    'sun spot', 'sunspot', 'melasma', 'acne mark', 'acne scar', 'acne scarring', 'post acne mark', 'red mark', 'discolouration',
     'sun damage', 'sun damaged', 'sun mark', 'sun freckle', 'even out', 'evener', 'even skin', 'even colour', 'even color', 'discoloration', 'discoloured', 'discolored', 'mark', 'scar', 'scarring', 'redness', 'flushed',
     'flushing', 
   ],
